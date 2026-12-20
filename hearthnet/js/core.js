@@ -354,11 +354,13 @@ function slowLine() {
   const count = status.querySelector(".line-status__n");
 
   const queue = [];
-  let running = false, batch = 0, got = 0, offTimer = 0;
+  let running = false, got = 0, offTimer = 0;
+  // the count is what is on screen: blocks already in plus those still on their way
   const show = () => {
-    const n = Math.round((got / batch) * cells.length);
+    const total = Math.max(1, got + queue.filter((el) => visible.has(el)).length);
+    const n = Math.round((got / total) * cells.length);
     cells.forEach((c, i) => c.classList.toggle("on", i < n));
-    count.textContent = `${got}/${batch}`;
+    count.textContent = `${got}/${total}`;
   };
 
   const rowPx = () => parseFloat(getComputedStyle(document.body).lineHeight) || 21;
@@ -376,19 +378,20 @@ function slowLine() {
       requestAnimationFrame(frame);
     });
   }
-  async function arrive(el) {
+  async function arrive(el, waiting) {
     // catch up when a long run of blocks is waiting, the way a page sped up once the big pictures were in
-    const pace = queue.length > 4 ? 0.3 : queue.length > 1 ? 0.6 : 1;
+    const pace = waiting > 4 ? 0.3 : waiting > 1 ? 0.6 : 1;
     const pictures = (el.matches("canvas") ? [el] : [...el.querySelectorAll("canvas")]).filter((c) => c._art);
     const words = el.matches("canvas") ? null : el;
     if (pictures.length) pictures.forEach((c) => { c._loading = true; paint(c, c._art, c._opts, 0); });
     el.classList.remove("is-pending");
     if (words) {
       const rows = Math.max(1, Math.round(el.offsetHeight / rowPx()));
-      const ms = Math.min(900, Math.max(140, rows * 55)) * pace;
+      const ms = Math.min(600, Math.max(120, rows * 38)) * pace;
       await el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: ms, easing: `steps(${rows}, end)` }).finished.catch(() => {});
     }
-    for (const c of pictures) await interlace(c, 1100 * pace);
+    // pictures come in behind the words and do not hold up the next block
+    pictures.forEach((c) => interlace(c, 900));
   }
   async function run() {
     if (running) return;
@@ -396,24 +399,33 @@ function slowLine() {
     clearTimeout(offTimer);
     document.documentElement.classList.add("is-fetching");
     status.classList.add("is-on");
-    while (queue.length) {
-      queue.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-      await arrive(queue.shift());
+    // only what is on screen comes down the line, top first; blocks a fast scroll or a page jump
+    // flew past wait for their next visit instead of holding up the ones in view
+    for (;;) {
+      const ready = queue.filter((el) => visible.has(el));
+      if (!ready.length) break;
+      ready.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const el = ready[0];
+      queue.splice(queue.indexOf(el), 1);
+      io.unobserve(el);
+      visible.delete(el);
+      await arrive(el, ready.length - 1);
       got++;
       show();
     }
+    queue.length = 0;
     running = false;
     document.documentElement.classList.remove("is-fetching");
     count.textContent = "Done";
-    offTimer = setTimeout(() => { status.classList.remove("is-on"); batch = got = 0; }, 900);
+    offTimer = setTimeout(() => { status.classList.remove("is-on"); got = 0; }, 900);
   }
 
+  const visible = new Set();
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) {
-      if (!en.isIntersecting) continue;
-      io.unobserve(en.target);
-      queue.push(en.target);
-      batch++;
+      if (!en.isIntersecting) { visible.delete(en.target); continue; }
+      visible.add(en.target);
+      if (!queue.includes(en.target)) queue.push(en.target);
     }
     show();
     run();
