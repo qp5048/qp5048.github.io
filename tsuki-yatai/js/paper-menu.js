@@ -1,11 +1,13 @@
 // =========================================================
 // The menu arrives as a crumpled wad of paper. Scrolling through the
-// fold smooths it out flat; at the end the real menu, printed on the
-// same creased sheet, takes over from the 3D paper.
+// fold smooths it out flat; the paper carries the printed menu all the
+// way (sheet-print.js), and at the end the real HTML menu, on the same
+// creased sheet, takes over from the 3D paper.
 // =========================================================
 
 import * as THREE from "three";
 import { createCrumple } from "./crumple.js";
+import { printSheet, isClean } from "./sheet-print.js";
 import { DEVICE } from "./stage3d.js";
 
 const PAPER = "#e8e2d2";
@@ -55,17 +57,21 @@ export function paperTexture(crumple, { width = 1000 } = {}) {
 }
 
 const VERT = /* glsl */ `
+  attribute float aEdge;
   varying vec2 vUv;
   varying vec3 vView;
+  varying float vEdge;
   void main() {
     vUv = uv;
+    vEdge = aEdge;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vView = mv.xyz;
     gl_Position = projectionMatrix * mv;
   }`;
 
-// Facets shaded by one hard light from the top left; at uShade = 0 the
-// paper shows its texture exactly, so it can hand over to the HTML sheet.
+// Facets shaded by a soft light from the top left, every crease pressed a
+// little darker; at uShade = 0 the paper shows its texture exactly, so it
+// can hand over to the HTML sheet.
 const FRAG = /* glsl */ `
   uniform sampler2D uMap;
   uniform vec3 uBack;
@@ -73,19 +79,27 @@ const FRAG = /* glsl */ `
   uniform float uShade;
   varying vec2 vUv;
   varying vec3 vView;
+  varying float vEdge;
   void main() {
     vec3 n = normalize(cross(dFdx(vView), dFdy(vView)));
     vec3 base = gl_FrontFacing ? texture2D(uMap, vUv).rgb : uBack;
     // soft light from above, as in a photo of paper on a table: facing up is
     // bright, every fold that leans away falls off gently
-    float lit = 0.5 + 0.56 * max(dot(n, uLight), 0.0) - 0.08 * (1.0 - n.z);
+    float lit = 0.58 + 0.48 * max(dot(n, uLight), 0.0) - 0.07 * (1.0 - n.z);
+    lit *= 1.0 - 0.2 * vEdge;
     gl_FragColor = vec4(base * mix(1.0, lit, uShade), 1.0);
     #include <colorspace_fragment>
   }`;
 
 export function setupPaperMenu({ fold, stage, canvas, sheet, reduceMotion }) {
-  const crumple = createCrumple({ seed: 11, cells: DEVICE.isMobile ? 260 : 400, segX: DEVICE.isMobile ? 70 : 96, segY: DEVICE.isMobile ? 98 : 134 });
-  const art = paperTexture(crumple);
+  // big facets leaning gently: a sheet balled up in a fist, not torn into flakes
+  // on a tall phone the sheet is as long as the screen, so it reaches the bottom before the menu takes over
+  const sheetW0 = sheet.getBoundingClientRect().width || 1000;
+  const height = Math.min(2.4, Math.max(1.4, (stage.clientHeight - headerH()) / sheetW0));
+  const crumple = createCrumple({ seed: 11, cells: DEVICE.isMobile ? 120 : 150, tilt: 0.95, height, segX: DEVICE.isMobile ? 70 : 96, segY: Math.round((DEVICE.isMobile ? 70 : 96) * height) });
+  // the 3D paper's texture keeps one size; the print is scaled into it whenever the sheet changes width
+  const texW = Math.round(Math.min(2048 / Math.max(1, height / 1.4), Math.max(1000, Math.round(sheetW0 * Math.min(2, DEVICE.pixelRatio)))));
+  const art = paperTexture(crumple, { width: texW });
   sheet.style.setProperty("--crease", `url(${art.toDataURL("image/jpeg", 0.86)})`);
 
   const flatOnly = () => {
@@ -106,14 +120,32 @@ export function setupPaperMenu({ fold, stage, canvas, sheet, reduceMotion }) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
-  const tex = new THREE.CanvasTexture(art);
+  // the paper as printed: creases, then the menu on top
+  const printed = document.createElement("canvas");
+  printed.width = art.width;
+  printed.height = art.height;
+  const pg = printed.getContext("2d");
+  const tex = new THREE.CanvasTexture(printed);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  let dirty = true, printing = 0;
+  function print() {
+    dirty = false;
+    const id = ++printing;
+    const sheetW = sheet.getBoundingClientRect().width;
+    pg.drawImage(art, 0, 0);
+    const { later } = printSheet(pg, sheet, printed.width, sheetW * crumple.height);
+    if (!isClean(pg)) pg.drawImage(art, 0, 0); // a photo came without CORS: plain paper is better than no menu
+    tex.needsUpdate = true;
+    // photos still on their way: print again once they are here, unless a newer print started
+    later?.then(() => { if (id === printing) { print(); draw(last); } });
+  }
 
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(crumple.flat.length);
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
   geometry.setAttribute("uv", new THREE.BufferAttribute(crumple.uv, 2));
+  geometry.setAttribute("aEdge", new THREE.BufferAttribute(Float32Array.from(crumple.borderDistance, (d) => Math.exp(-((d / 0.012) ** 2))), 1));
   geometry.setIndex(new THREE.BufferAttribute(crumple.index, 1));
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
 
@@ -149,29 +181,30 @@ export function setupPaperMenu({ fold, stage, canvas, sheet, reduceMotion }) {
     camera.position.set(0, 0, dist);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
+    dirty = true;
     draw(last);
   }
 
   // ---- the crumple follows the scroll through the fold ----
   let last = 0;
   const key = new THREE.Vector3(-0.3, 0.4, 0.86).normalize();
-  const STEPS = 14; // stop-motion: the paper moves in frames, not smoothly
   function draw(p) {
     last = p;
-    const step = Math.round(Math.min(1, p / 0.9) * STEPS);
-    const amount = 1 - step / STEPS; // flat a little before the end
-    // each frame of the animation lies a touch differently on the table
-    const wob = step > 0 && step < STEPS ? Math.sin(step * 12.9898) : 0;
+    const shown = p >= 0.97;
+    // the menu may have changed under the flat paper (a tab, a filter): print it again before the paper shows
+    if (dirty && !shown) print();
+    const t = Math.min(1, p / 0.9);
+    const amount = 1 - t * t * (3 - 2 * t); // flat a little before the end, easing in and out
     crumple.positionsAt(amount, positions);
     geometry.attributes.position.needsUpdate = true;
-    holder.position.set(wob * 0.006 * scale, flatY + (wadY - flatY) * Math.min(1, amount * 1.6), 0);
+    // the wad turns a little as it opens, as if pulled apart by two hands
+    holder.position.set(0, flatY + (wadY - flatY) * Math.min(1, amount * 1.6), 0);
     holder.scale.setScalar(scale);
-    holder.rotation.set(0, 0, wob * 0.035 * amount);
+    holder.rotation.set(0, 0, 0.12 * amount * amount);
     material.uniforms.uShade.value = Math.min(1, amount * 3);
     light.copy(key).transformDirection(camera.matrixWorldInverse);
     renderer.render(scene, camera);
     // the printed menu takes over once the paper lies flat
-    const shown = p >= 0.97;
     sheet.classList.toggle("is-shown", shown);
     canvas.style.opacity = shown ? "0" : "1";
     // the hint and the button step aside while the paper opens, so they never peek out from under the sheet
@@ -199,6 +232,7 @@ export function setupPaperMenu({ fold, stage, canvas, sheet, reduceMotion }) {
   const opener = fold.querySelector("[data-open-menu]");
   canvas.addEventListener("click", () => opener?.click());
   new ResizeObserver(resize).observe(stage);
+  new MutationObserver((records) => { if (records.some((r) => r.target !== sheet)) dirty = true; }).observe(sheet, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "aria-selected", "class"] });
   resize();
   draw(progress());
   return { progress };

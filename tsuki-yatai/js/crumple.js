@@ -10,7 +10,7 @@
 // Pure maths, no DOM: the same code runs in the browser and in tests.
 // =========================================================
 
-export function createCrumple({ seed = 7, cells = 150, width = 1, height = 1.4, segX = 72, segY = 100 } = {}) {
+export function createCrumple({ seed = 7, cells = 150, width = 1, height = 1.4, segX = 72, segY = 100, tilt = 1.5 } = {}) {
   const rand = mulberry32(seed);
   const hw = width / 2, hh = height / 2;
 
@@ -81,8 +81,8 @@ export function createCrumple({ seed = 7, cells = 150, width = 1, height = 1.4, 
     // leans down the slope of its folds, the big ones and the fine crumple; packed tight, it leans hard
     const f = fold(cx, cy), g = fine(cx, cy);
     const bend = quatMul(
-      quatAxisAngle(norm([-g.gy, g.gx, 0.0001]), g.v * 1.5),
-      quatAxisAngle(norm([-f.gy, f.gx, 0.0001]), f.v * 0.9),
+      quatAxisAngle(norm([-g.gy, g.gx, 0.0001]), g.v * tilt),
+      quatAxisAngle(norm([-f.gy, f.gx, 0.0001]), f.v * 0.9 * tilt / 1.5),
     );
     return {
       c: [cx, cy, 0],

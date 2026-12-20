@@ -431,6 +431,8 @@ html { scrollbar-color: var(--street-line) var(--street); }
   transition: opacity .35s, visibility .35s;
 }
 .menu__sheet.is-shown { opacity: 1; visibility: visible; }
+/* for a moment while sheet-print.js copies the menu onto the 3D paper: everything at its untilted, unanimated place */
+.menu__sheet.is-measured * { transform: none !important; rotate: none !important; transition: none !important; }
 .menu__fold[hidden] + .menu__sheet { margin-top: clamp(80px, 10vw, 140px); }
 
 .menu__head {
