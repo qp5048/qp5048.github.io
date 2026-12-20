@@ -256,6 +256,13 @@ function paintGift() {
   }).join('');
   const full = !slots.includes(null);
   choicesEl.querySelectorAll('[data-choice]').forEach((b) => { b.disabled = full; });
+  // a full box says so, and how to swap something
+  const head = choicesEl.querySelector('h3');
+  const filled = slots.filter(Boolean).length;
+  head.textContent = full ? 'The box is full' : filled ? `Fill a compartment (${4 - filled} left)` : 'Fill a compartment';
+  let hint = choicesEl.querySelector('[data-full-hint]');
+  if (!hint) { choicesEl.querySelector('h3').insertAdjacentHTML('afterend', '<p class="typed" data-full-hint hidden style="margin:4px 0 10px;font-size:.82rem">Take something out with its × above to swap it.</p>'); hint = choicesEl.querySelector('[data-full-hint]'); }
+  hint.hidden = !full;
   totalEl.textContent = fmtPrice(giftTotal());
   addBtn.disabled = !full;
   addBtn.title = full ? '' : 'Fill all four compartments first';

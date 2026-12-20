@@ -48,7 +48,7 @@ header{padding:var(--edge) var(--pad);position:relative;z-index:3;pointer-events
 .chapter{position:absolute;width:35%;top:50%;left:10%;transform:translateY(-50%);opacity:0;pointer-events:none}
 #craft{left:58%}
 .kicker:before{content:"";width:36px;height:1px;background:var(--gold)}
-h2,.heading h1{font:clamp(3.2rem,5.3vw,6.6rem)/1.04 var(--serif);letter-spacing:-.035em;margin:20px 0}
+h2,.heading h2{font:clamp(3.2rem,5.3vw,6.6rem)/1.04 var(--serif);letter-spacing:-.035em;margin:20px 0}
 p{font-size:clamp(1rem,1.18vw,1.28rem);line-height:1.75;color:#c7c1b6;max-width:48ch}
 .solid,.solid:hover{border-color:#e4c185;background:#e4c185;color:#161109}.solid:hover{background:#ffdea4}
 p+.pill{margin-top:28px}
@@ -82,7 +82,7 @@ p+.pill{margin-top:28px}
 #shop header{background:#090909;border-bottom:1px solid #ffffff1a;padding-block:25px}
 #shopnav{gap:2.5vw;font-size:.93rem}#hamb{display:none}#cart{gap:0}#cart svg{margin-right:11px}
 .catalog,.tail,footer{max-width:1800px;margin:auto;padding:5.5vw var(--pad)}
-.heading{align-items:flex-end;margin-bottom:3vw}.heading h1{margin-bottom:0}
+.heading{align-items:flex-end;margin-bottom:3vw}.heading h2{margin-bottom:0}
 .items,.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
 .item{display:block;text-align:left;background:#121110;border:1px solid #dcc39a20;overflow:hidden}
 .image{background:radial-gradient(ellipse at center,#423623,#161411 50%,#0e0e0e);position:relative;overflow:hidden}
@@ -117,7 +117,7 @@ dialog.wide{width:min(94vw,1100px)}dialog:has(.product){padding:0}
  #hamb{display:flex}.gallery div{gap:10px}.gallery button{font-size:.82rem}
 }
 @media(max-width:800px){
- .heading{align-items:start;gap:22px;flex-direction:column;margin-bottom:28px}.heading h1{font-size:3.1rem}.catalog{padding-block:44px}
+ .heading{align-items:start;gap:22px;flex-direction:column;margin-bottom:28px}.heading h2{font-size:3.1rem}.catalog{padding-block:44px}
  .items{grid-template-columns:1fr;gap:24px}.description{padding:20px 24px}.item .image{max-height:64vh}.item img{max-height:67vh;object-fit:contain}
  .tail,footer{flex-direction:column;text-align:center;padding-block:42px}.tail>div{max-width:100%}.tail h2{font-size:2.7rem}.tail img{width:64%;margin:-4% 0}.tail .kicker{justify-content:center}
  #shop header{padding-block:18px}#shop .tools{gap:8px}#cart{height:40px;padding:0 12px;font-size:.8rem}
