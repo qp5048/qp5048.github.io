@@ -405,6 +405,7 @@ input, textarea { caret-color: var(--paint); }
 .poster { padding: clamp(22px, 3vw, 34px); border-radius: 6px; background: #fbfaf5; box-shadow: 0 0 0 1px #d8d6cc, 0 2px 0 #d8d6cc, 0 30px 40px -34px rgb(20 30 35 / .5); }
 .poster h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 3px solid var(--ink); }
 .poster h3 small { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+.poster-note { margin: 14px 0 4px; color: var(--ink-2); font-size: var(--step--1); line-height: 1.5; }
 .menu-list { margin: 0; padding: 0; list-style: none; }
 .menu-list li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid #e3e1d7; }
 .menu-list li:last-child { border-bottom: 0; }

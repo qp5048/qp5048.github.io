@@ -76,9 +76,18 @@ setInterval(renderBoard, 30_000);
 // ---------- Lunch poster for this school week ----------
 (function poster() {
   const now = stockholmNow();
-  const start = weekdayOf(now.iso) >= 5 || now.day === 0 || now.day === 6 ? addDays(mondayOf(now.iso), 7) : mondayOf(now.iso);
-  document.getElementById("poster-week").textContent = `Week ${isoWeek(start)}`;
+  let start = weekdayOf(now.iso) >= 5 || now.day === 0 || now.day === 6 ? addDays(mondayOf(now.iso), 7) : mondayOf(now.iso);
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+  // a week with no school at all says so in one line and shows the first week back instead of five empty rows
+  const closed = (monday) => days.every((_, i) => holidayOn(addDays(monday, i)));
+  let skipped = null;
+  for (let n = 0; n < 8 && closed(start); n++) { skipped ??= holidayOn(start); start = addDays(start, 7); }
+  document.getElementById("poster-week").textContent = `Week ${isoWeek(start)}`;
+  if (skipped) {
+    document.getElementById("poster-title").firstChild.textContent = "Lunch, first week back ";
+    document.getElementById("poster-list").insertAdjacentHTML("beforebegin",
+      `<p class="poster-note" id="poster-note">No school lunches over the ${esc(skipped.title.split(" (")[0].toLowerCase())}. The kitchen opens again on ${esc(formatDate(days.map((_, i) => addDays(start, i)).find((d) => !holidayOn(d)), { weekday: "long", day: "numeric", month: "long" }))}.</p>`);
+  }
   document.getElementById("poster-list").innerHTML = days.map((name, i) => {
     const iso = addDays(start, i);
     const holiday = holidayOn(iso);
