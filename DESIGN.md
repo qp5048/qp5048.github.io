@@ -319,6 +319,8 @@ The quote on 500: a blue panel with yellow heading, cyan dot leaders, yellow fig
 #### Motion
 - **Page arrives:** the screen unclips top to bottom in `.7s steps(14, end)`, row by row.
 - **Searching:** the header counter rolls through page numbers, nine frames 45ms apart, then navigates.
+- **Slow line** (`slowLine()` in `js/core.js`): blocks below the first screen wait clipped (`.is-pending`, still in the accessibility tree) and arrive one at a time when scrolled to, in document order: text unclips in `steps(rows)`, mosaic pictures paint in the four GIF89a interlace passes with rows stretched down. A blue status row above the Fastext keys counts `Loading n/m` with ten yellow cells, then says `Done`. A long queue speeds up.
+- **Pointers:** 1-bit 1998 desktop arrow, hand, text beam and arrow-with-hourglass (while the slow line runs), drawn in `tools/cursors.py` and kept as `--cur-*` data URIs; every `cursor:` names one, with the system cursor as fallback.
 - **Marquee:** the decorator preview's marquee runs `12s linear` three times and pauses with the preview.
 - Smooth scrolling only under `prefers-reduced-motion: no-preference`. With reduced motion the `motion` class is never set, pages load directly without the search, and all animation and transition is off.
 
@@ -365,7 +367,7 @@ Dark street ground; paper is the only light surface; red is the stamp.
 
 ### Signature components
 - **Bowl hero**: a Three.js bowl (GLB by cathole_1, CC BY) turns as you scroll and overlaps the two-line name; a flat SVG bowl stands in without WebGL.
-- **Crumpled menu** (`js/crumple.js`, `js/paper-menu.js`): Voronoi facets fold the sheet into a wad; scrolling through a pinned stage flattens it, then the printed menu takes over. The hint and button fade while it opens.
+- **Crumpled menu** (`js/crumple.js`, `js/paper-menu.js`, `js/sheet-print.js`): about 150 large Voronoi facets fold the sheet into a wad; the paper carries the printed menu, copied from the HTML sheet's own boxes, words, photos and dates (measured untilted under `.is-measured`); scrolling through a pinned stage eases it flat, creases a little darker while crumpled, then the HTML menu takes over pixel for pixel. On a tall phone the paper is as long as the screen. The hint and button fade while it opens.
 - **Flash prints** (`js/stamp.js`): white-bordered photos with a hand tilt per id and a seven-segment date imprint; a print shows its subject in words when the photo fails.
 - **Open sign** (`.status-sign`): live open or closed state in Stockholm time; one per screen (header on wide screens, hero on narrow ones).
 - **Receipt drawer**: the order as a thermal receipt.
@@ -396,7 +398,7 @@ Near-black ground, one gold, warm white text. No second accent.
 - The signature is an SVG in two halves (`#sigL`, `#sigR`) that part around the watch when it faces you and close up behind it when it turns.
 
 ### Signature components
-- **Live watch**: raw WebGL 2 with one hand-written shader (`w.vert`, `w.frag`) shared with the offline renderer, procedural meshes generated in Python (movement wheels share one tooth pitch and mesh in phase), an engraved caseback texture, and a canvas 1.7 times its box so turning never crops it.
+- **Live watch**: raw WebGL 2 with one hand-written shader (`w.vert`, `w.frag`) shared with the offline renderer, procedural meshes generated in Python (movement wheels share one tooth pitch and mesh in phase), an engraved caseback texture, and a canvas 1.7 times its box so turning never crops it. The strap is two leather halves on a loop: alligator grain from a height map (`model/leather.py`, bump-mapped in the shader), smooth lining, cream stitching, a tang buckle on the 12 o'clock half (hidden behind the case in the hero, seen when the watch turns), two keepers and punched holes.
 - **Scroll story**: five steps (Nocturne, Anatomy, Movement, Assembly, Collection) over 540vh; the dial slides back in the plane of the watch, raised above the movement, before it settles.
 - **Living velvet**: the background picture itself sways and glints in a small shader; the still image stays without WebGL.
 - **Onward rule**: the last chapter ends with a gold line drawn by the scroll and "Shop the collection" under it; the boutique follows directly.
