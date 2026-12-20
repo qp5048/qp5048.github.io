@@ -179,7 +179,12 @@ setInterval(clock, 1000);
 const CELL_W = 0.6;   // em, the Bedstead advance
 const CELL_H = 1.35;  // em, one row (matches --row)
 
-function paint(canvas, art, { bg = null } = {}) {
+// The GIF89a interlace order: every 8th row, then the 4ths between, the 2nds, the rest.
+const PASSES = [[0, 8], [4, 8], [2, 4], [1, 2]];
+
+// `received` (0..1) draws a picture still coming down the line: the rows that
+// have arrived so far, each stretched down over the rows still missing.
+function paint(canvas, art, { bg = null } = {}, received = 1) {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -192,9 +197,22 @@ function paint(canvas, art, { bg = null } = {}) {
   const { w, h, d } = art;
   const xs = Array.from({ length: w + 1 }, (_, i) => Math.round((i * W) / w));
   const ys = Array.from({ length: h + 1 }, (_, j) => Math.round((j * H) / h));
+  let source = null;
+  if (received < 1) {
+    const have = new Uint8Array(h);
+    const p = received * PASSES.length, pass = Math.floor(p);
+    PASSES.forEach(([start, step], q) => {
+      if (q > pass) return;
+      for (let y = start; y < h; y += step) if (q < pass || y < (p - pass) * h) have[y] = 1;
+    });
+    source = new Int16Array(h).fill(-1);
+    for (let y = 0, last = -1; y < h; y++) { if (have[y]) last = y; source[y] = last; }
+  }
   for (let y = 0; y < h; y++) {
+    const sy = source ? source[y] : y;
+    if (sy < 0) continue;
     for (let x = 0; x < w; x++) {
-      const v = d.charCodeAt(y * w + x) - 48;
+      const v = d.charCodeAt(sy * w + x) - 48;
       if (v === 0 && bg === null) continue;
       ctx.fillStyle = PALETTE[v];
       ctx.fillRect(xs[x], ys[y], xs[x + 1] - xs[x], ys[y + 1] - ys[y]);
@@ -214,7 +232,7 @@ Hearth.mount = mount;
 
 const ro = new ResizeObserver((entries) => entries.forEach((en) => {
   const c = en.target;
-  if (c._art) paint(c, c._art, c._opts);
+  if (c._art && !c._loading) paint(c, c._art, c._opts);
 }));
 
 function mountArt(root = document) {
@@ -295,11 +313,112 @@ function mountTitles() {
 function ready() {
   mountArt();
   mountTitles();
+  if (motionOK && "IntersectionObserver" in window) slowLine();
 }
 if (document.fonts && document.fonts.load) {
   document.fonts.load("60px Bedstead").then(ready, ready);
 } else {
   ready();
+}
+
+// ---------- The slow line ----------
+// Scrolled into view for the first time, the page arrives the way it did
+// over a 1998 modem: one block at a time and in order, text a row at a time,
+// mosaic pictures interlaced like a GIF (chunky first, sharper every pass)
+// after the words around them. A status row above the coloured keys counts
+// the transfer and the pointer wears its hourglass until the last block is in.
+// Blocks only wait while they are clipped: they stay in the layout and in the
+// accessibility tree, and reduced motion gets the whole page at once.
+const LAYOUT = "main, .split, .stack, section, [data-sub], .foot, .foot__grid, .case, .case__body, .tariffs, ul.index, ul.ticks, ol.steps";
+function blocksOf(root, out = []) {
+  for (const el of root.children) {
+    if (el.matches(".sr-only, script, template")) continue;
+    if (el.matches(LAYOUT)) blocksOf(el, out);
+    else out.push(el);
+  }
+  return out;
+}
+
+function slowLine() {
+  const roots = [document.getElementById("main"), document.querySelector(".foot")].filter(Boolean);
+  const waiting = roots.flatMap((r) => blocksOf(r)).filter((el) => el.getBoundingClientRect().top > innerHeight);
+  if (!waiting.length) return;
+  waiting.forEach((el) => el.classList.add("is-pending"));
+
+  const status = document.createElement("p");
+  status.className = "line-status";
+  status.setAttribute("aria-hidden", "true");
+  status.innerHTML = `<span>Loading</span><span class="line-status__bar">${"<i></i>".repeat(10)}</span><span class="line-status__n"></span>`;
+  document.body.append(status);
+  const cells = [...status.querySelectorAll("i")];
+  const count = status.querySelector(".line-status__n");
+
+  const queue = [];
+  let running = false, batch = 0, got = 0, offTimer = 0;
+  const show = () => {
+    const n = Math.round((got / batch) * cells.length);
+    cells.forEach((c, i) => c.classList.toggle("on", i < n));
+    count.textContent = `${got}/${batch}`;
+  };
+
+  const rowPx = () => parseFloat(getComputedStyle(document.body).lineHeight) || 21;
+  function interlace(canvas, ms) {
+    return new Promise((done) => {
+      canvas._loading = true;
+      const t0 = performance.now();
+      const frame = (now) => {
+        const t = Math.min(1, (now - t0) / ms);
+        paint(canvas, canvas._art, canvas._opts, t);
+        if (t < 1) requestAnimationFrame(frame);
+        else { canvas._loading = false; done(); }
+      };
+      paint(canvas, canvas._art, canvas._opts, 0);
+      requestAnimationFrame(frame);
+    });
+  }
+  async function arrive(el) {
+    // catch up when a long run of blocks is waiting, the way a page sped up once the big pictures were in
+    const pace = queue.length > 4 ? 0.3 : queue.length > 1 ? 0.6 : 1;
+    const pictures = (el.matches("canvas") ? [el] : [...el.querySelectorAll("canvas")]).filter((c) => c._art);
+    const words = el.matches("canvas") ? null : el;
+    if (pictures.length) pictures.forEach((c) => { c._loading = true; paint(c, c._art, c._opts, 0); });
+    el.classList.remove("is-pending");
+    if (words) {
+      const rows = Math.max(1, Math.round(el.offsetHeight / rowPx()));
+      const ms = Math.min(900, Math.max(140, rows * 55)) * pace;
+      await el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: ms, easing: `steps(${rows}, end)` }).finished.catch(() => {});
+    }
+    for (const c of pictures) await interlace(c, 1100 * pace);
+  }
+  async function run() {
+    if (running) return;
+    running = true;
+    clearTimeout(offTimer);
+    document.documentElement.classList.add("is-fetching");
+    status.classList.add("is-on");
+    while (queue.length) {
+      queue.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      await arrive(queue.shift());
+      got++;
+      show();
+    }
+    running = false;
+    document.documentElement.classList.remove("is-fetching");
+    count.textContent = "Done";
+    offTimer = setTimeout(() => { status.classList.remove("is-on"); batch = got = 0; }, 900);
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      io.unobserve(en.target);
+      queue.push(en.target);
+      batch++;
+    }
+    show();
+    run();
+  }, { rootMargin: "0px 0px -6% 0px" });
+  waiting.forEach((el) => io.observe(el));
 }
 
 // ---------- Small helpers shared by the page scripts ----------
