@@ -83,24 +83,39 @@ void main(){
   br+=.16*sin(o.x*14.+o.y*3.2)+.32*g(o.x-.14*o.y-.12,.068);
   if(m==19)br=.37+.37*b+.13*tex+.24*g(o.x+.43*o.y+.43,.19);
   C=m==18?vec3(.96,.982,1.)*br:vec3(.23,.246,.25)*br;
- }else if(m==5){
+ }else if(m==5||m==20||m==21){
+  // leather: 5 the buckle half, 20 the holed half, 21 the keepers (model.py strap())
   float t=atan(abs(o.y),o.z+1.54);
-  float x=o.x/(.495-.076*min((t-.59)*1.6,1.));
+  float x=o.x/(.495-.076*min(max(t-.59,0.)*1.6,1.));
   vec2 uv=vec2(.5+x*.489,t*.71);
   float skin1=texture(skin,uv).r;
   float dh=skin1-texture(skin,uv+vec2(.001,.001)).r;
-  float spec=.37*pow(max(0.,l+.45*dh),8.)+.14*env(refl,.12)+.13*pow(f,4.);
+  // the grain is a height map: bend the normal by its screen-space slope
+  float bh=skin1*.0045;
+  vec3 dpx=dFdx(v),dpy=dFdy(v),r1=cross(dpy,N),r2=cross(N,dpx);
+  float det=dot(dpx,r1);
+  vec3 B=normalize(abs(det)*N-sign(det)*(dFdx(bh)*r1+dFdy(bh)*r2));
+  vec3 bref=reflect(-V,B);
+  float lb=dot(B,normalize(vec3(-.6,.7,.42)));
+  float top=smoothstep(.35,.85,skin1);
   vec3 tone=strap==1.?vec3(.215,.081,.032):strap==2.?vec3(.021,.065,.135):vec3(.031,.029,.026);
   if(style==5.)tone=strap==0.?vec3(.233,.245,.144):strap==1.?vec3(.067,.064,.06):vec3(.424,.303,.174);
-  C=(tone*(1.+l*.5)+vec3(.86,.91,1.)*spec*max(.24,skin1+dh*1.25))*smoothstep(.09,.55,skin1);
+  C=tone*(.62+.62*max(lb,0.))*(.42+.58*smoothstep(.08,.5,skin1))+vec3(.86,.9,1.)*(.045+.16*top)*env(bref,.09)+.05*pow(f,3.)*top;
+  // smooth lining on the wrist side
+  float rr=length(vec2(o.y,o.z+1.54));
+  if(m!=21&&rr<1.74-.072+.02*min(max(t-.59,0.)/1.6,1.)+.01)C=tone*(.75+.5*max(l,0.))+.035*env(refl,.2);
   if(style==3.)C=tone*(1.15+.22*l+.20*dh)+.062*b+.05*sin(104.*t)*step(.82,cos(x*30.+.4));
-  else{
-   if(style==5.)C=tone*(.86+.44*l+.13*cos(x*243.)+.13*cos(t*492.)+.4*dh)+.036*b;
-   else C*=.63+.52*smoothstep(.35,.67,skin1);
-   C+=vec3(.65,.55,.42)*g(abs(x)-.85,.017)*smoothstep(.08,.27,fract(t*23.))*(1.-smoothstep(.74,.87,fract(t*23.)));
-  }
+  else if(style==5.)C=tone*(.86+.44*l+.13*cos(x*243.)+.13*cos(t*492.)+.4*dh)+.036*b;
+  if(style!=3.&&m!=21)C+=vec3(.65,.55,.42)*g(abs(x)-.85,.017)*smoothstep(.08,.27,fract(t*23.))*(1.-smoothstep(.74,.87,fract(t*23.)));
   // painted edge: the side walls of the strap are solid, without the grain pattern
   C=mix(C,tone*(1.05+.4*l)+.035*b,smoothstep(.95,.99,abs(x)));
+  if(m==20&&o.y>0.){
+   // punched holes on the tail and where the tang comes through (BUCKLE=pi+.22, mirrored to the 12 o'clock side)
+   float th=2.*pi-t,d=9.;
+   for(int i=0;i<3;i++)d=min(d,length(vec2(o.x,(th-pi-.22-(i==0?-.1:i==1?.26:.4))*rr)));
+   C*=1.-.3*smoothstep(.048,.036,d);
+   C=mix(C,tone*.1,smoothstep(.033,.027,d));
+  }
   C*=.41+.59*smoothstep(-2.9,-.35,o.z);
  }else if(m==10 || m==11){
   if(m==10 && length(o.xy+vec2(0.,.423))<.213)discard;
