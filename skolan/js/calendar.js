@@ -67,7 +67,8 @@ function renderMonth() {
 }
 
 grid.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-event]");
+  // on a phone the events are thin bars, so the whole day square is the target
+  const btn = e.target.closest("[data-event]") || e.target.closest(".month__day")?.querySelector("[data-event]");
   if (!btn) return;
   selectedId = btn.dataset.event;
   history.replaceState(null, "", `#${selectedId}`);

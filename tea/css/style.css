@@ -1156,6 +1156,8 @@ p { margin: 0; text-wrap: pretty; }
   .colours li:nth-child(n + 3) { margin-top: -14px; }
   .catalogue { padding: 0; }
   .catalogue > li:nth-child(n) { grid-column: span 12; margin: 0 0 -10px; }
+  /* the lone last packet is centred on wide boards; on a phone it takes the full width like the rest */
+  .catalogue > li:last-child:nth-child(n):not(:first-child) { grid-column: 1 / -1; margin-top: 0; }
 
   /* tables become stacked entries: every value keeps its label */
   .guide table, .gardens table { min-width: 0; }

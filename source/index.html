@@ -74,6 +74,35 @@
     .preview { padding: 20px; }
     .preview img { max-width: 100%; height: auto; border: 1px solid var(--line); background: repeating-conic-gradient(#ffffff0d 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
 
+    ::selection { background: #dda94b55; color: var(--text); }
+    * { scrollbar-width: thin; scrollbar-color: #f1e6d230 transparent; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    .sites { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+    .sites a { display: block; padding: 6px 10px; border-radius: 4px; color: var(--muted); font-size: 14px; text-decoration: none; white-space: nowrap; }
+    .sites a:hover { color: var(--text); background: #f1e6d20d; }
+    .sites a[aria-current] { color: var(--gold); }
+
+    .view__tabs { display: flex; gap: 2px; }
+    .view__tabs button { padding: 2px 10px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .view__tabs button[aria-pressed="true"] { color: var(--text); border-color: var(--muted); }
+
+    .md { max-width: 72ch; padding: 28px 20px 64px; margin-inline: auto; }
+    .md h1, .md h2, .md h3 { line-height: 1.2; font-weight: 600; margin: 1.8em 0 .5em; }
+    .md h1 { font-size: 30px; margin-top: 0; letter-spacing: -.01em; }
+    .md h2 { font-size: 21px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+    .md h3 { font-size: 17px; }
+    .md p, .md li { color: #f1e6d2d9; }
+    .md a { color: var(--gold); text-underline-offset: 3px; text-decoration-color: #dda94b66; }
+    .md code { font: 13px var(--font-code); padding: 1px 5px; border-radius: 3px; background: #f1e6d20f; }
+    .md pre { padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; overflow: auto; }
+    .md pre code { padding: 0; background: none; }
+    .md table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; }
+    .md th, .md td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .md th { color: var(--muted); font-weight: 500; }
+    .md img { max-width: 100%; }
+    .md blockquote { margin: 0; padding-left: 14px; border-left: 1px solid var(--muted); color: var(--muted); }
+
     .code { display: grid; grid-template-columns: auto 1fr; font: 13px/1.6 var(--font-code); tab-size: 2; min-width: max-content; }
     .code__nums { padding: 14px 12px 40px 20px; text-align: right; color: #f1e6d240; user-select: none; border-right: 1px solid var(--line); white-space: pre; }
     .code pre { margin: 0; padding: 14px 20px 40px; white-space: pre; }
@@ -89,6 +118,10 @@
       .tree { border-right: 0; border-bottom: 1px solid var(--line); }
       .top { padding: 12px 16px; }
       .id small { display: none; }
+      .top { flex-wrap: wrap; row-gap: 6px; }
+      .sites { order: 3; flex-basis: 100%; margin-inline: -10px; }
+      .sites a { padding-block: 10px; }
+      .tree button, .tree a { padding-block: 8px; }
       .view__head { padding: 10px 16px; }
     }
   </style>
@@ -96,6 +129,14 @@
 <body>
   <header class="top">
     <a class="id" href="../">by zakharii <small>source code</small></a>
+    <ul class="sites" aria-label="Jump to a site">
+      <li><a href="#index.html" data-site="">Hub</a></li>
+      <li><a href="#tsuki-yatai/index.html" data-site="tsuki-yatai/">Tsuki Yatai</a></li>
+      <li><a href="#hearthnet/index.html" data-site="hearthnet/">Hearthnet</a></li>
+      <li><a href="#skolan/index.html" data-site="skolan/">Valvskolan</a></li>
+      <li><a href="#tea/index.html" data-site="tea/">Hui Ji</a></li>
+      <li><a href="#velmont/index.html" data-site="velmont/">Velmont</a></li>
+    </ul>
     <a class="back" href="../">All projects</a>
   </header>
 
@@ -112,6 +153,7 @@
       <div class="view__head">
         <span class="view__path"></span>
         <span class="view__meta"></span>
+        <span class="view__tabs" hidden><button type="button" data-mode="read" aria-pressed="true">Read</button><button type="button" data-mode="code" aria-pressed="false">Code</button></span>
         <a class="view__raw" target="_blank" rel="noopener" hidden>Open raw</a>
       </div>
       <div class="view__body"><p class="note">Loading the file list…</p></div>
@@ -120,6 +162,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/glsl.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
   <script>
     const IMAGES = ["webp", "png", "jpg", "jpeg", "gif", "svg"];
     const TEXT = {
@@ -137,6 +180,8 @@
     const metaEl = document.querySelector(".view__meta");
     const rawEl = document.querySelector(".view__raw");
     const body = document.querySelector(".view__body");
+    const tabs = document.querySelector(".view__tabs");
+    let mdMode = "read";
 
     let files = [];
     let loadToken = 0;
@@ -192,6 +237,9 @@
 
     function markCurrent() {
       const p = current();
+      const sites = [...document.querySelectorAll(".sites a")];
+      const own = sites.filter((a) => a.dataset.site && p.startsWith(a.dataset.site));
+      for (const a of sites) a.toggleAttribute("aria-current", own.length ? own.includes(a) : a.dataset.site === "" && !p.includes("/"));
       for (const a of list.querySelectorAll("a[aria-current]")) a.removeAttribute("aria-current");
       const a = [...list.querySelectorAll("a")].find((x) => x.dataset.path === p);
       if (!a) return;
@@ -209,6 +257,7 @@
       const p = current();
       const entry = files.find(([f]) => f === p);
       const token = ++loadToken;
+      tabs.hidden = true;
       markCurrent();
       pathEl.textContent = p;
       rawEl.hidden = !entry;
@@ -248,6 +297,28 @@
       }
       if (token !== loadToken) return;
       const lines = text.replace(/\n$/, "").split("\n").length;
+      tabs.hidden = !(e === "md" && window.marked);
+      if (!tabs.hidden) {
+        for (const b of tabs.children) b.setAttribute("aria-pressed", b.dataset.mode === mdMode);
+        if (mdMode === "read") {
+          metaEl.textContent = `${lines} lines · ${size(bytes)}`;
+          const md = el("article", { className: "md" });
+          md.innerHTML = marked.parse(text);
+          // links and pictures in a README point next to the file: files open in the viewer, folders on the live site
+          for (const a of md.querySelectorAll("a[href]")) {
+            const h = a.getAttribute("href");
+            if (/^([a-z]+:|#|\/)/i.test(h)) continue;
+            const target = new URL(h, "https://x/" + p).pathname.slice(1);
+            if (files.some(([f]) => f === target)) a.href = "#" + target;
+            else { a.href = fileUrl(target); a.target = "_blank"; a.rel = "noopener"; }
+          }
+          for (const img of md.querySelectorAll("img[src]")) {
+            const s = img.getAttribute("src");
+            if (!/^[a-z]+:/i.test(s)) img.src = fileUrl(new URL(s, "https://x/" + p).pathname.slice(1));
+          }
+          return body.replaceChildren(md);
+        }
+      }
       metaEl.textContent = `${lines} lines · ${size(bytes)}`;
       const code = el("code");
       if (window.hljs && bytes <= MAX_HIGHLIGHT && lang !== "plaintext") {
@@ -260,6 +331,12 @@
     }
 
     find.addEventListener("input", renderTree);
+    tabs.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-mode]");
+      if (!b || b.dataset.mode === mdMode) return;
+      mdMode = b.dataset.mode;
+      show();
+    });
     addEventListener("hashchange", show);
 
     fetch("files.json")

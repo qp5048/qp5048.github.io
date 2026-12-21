@@ -273,14 +273,17 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
 .is-pending { clip-path: inset(0 0 100% 0); }
 @media print { .is-pending { clip-path: none !important; } }
 .line-status {
-  position: fixed; left: 0; bottom: var(--fastext-h); z-index: 21;
+  /* a whole row of the screen, like a real status line: words never show through beside it */
+  position: fixed; left: 0; right: 0; bottom: var(--fastext-h); z-index: 21;
   display: flex; align-items: center; gap: 1ch;
-  margin: 0; padding: 0 1ch;
-  background: var(--b); color: var(--w);
+  margin: 0; padding: 0 max(1ch, calc((100% - var(--screen)) / 2 - var(--gutter) + 1ch));
+  background: var(--k); color: var(--w);
+  box-shadow: 0 -2px 0 var(--k);
   pointer-events: none;
   visibility: hidden;
 }
 .line-status.is-on { visibility: visible; }
+.line-status > span:first-child { padding: 0 1ch; background: var(--b); }
 .line-status__bar { display: flex; }
 .line-status__bar i { width: 1ch; height: calc(var(--row) * .7); background: var(--k); }
 .line-status__bar i + i { margin-left: 1px; }

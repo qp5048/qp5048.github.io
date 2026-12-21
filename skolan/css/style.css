@@ -814,8 +814,11 @@ a:hover .frame img { transform: scale(1.04); }
   .lunch-day { grid-template-columns: 1fr; gap: 6px; }
   .lunch-day__tags { justify-content: flex-start; max-width: none; }
   .month__day { min-height: 64px; padding: 4px 3px; }
-  .ev { font-size: 0; height: 8px; padding: 0; border-radius: 4px; }
-  .ev--holiday { height: 8px; }
+  .ev { font-size: 0; height: 10px; padding: 0; border-radius: 4px; }
+  .ev--holiday { height: 10px; }
+  .month__day:has(.ev) { cursor: pointer; }
+  .month__day:has(.ev[aria-pressed="true"]) { background: #fff8e8; box-shadow: inset 0 0 0 2px var(--ink); }
+  .ev[aria-pressed="true"] { outline: 0; }
   .month__more { font-size: .68rem; }
   .agenda li { grid-template-columns: 1fr; gap: 4px; }
   .upcoming a { grid-template-columns: 4.6em minmax(0, 1fr); }
