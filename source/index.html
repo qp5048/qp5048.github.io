@@ -84,6 +84,7 @@
     .sites a[aria-current] { color: var(--gold); }
 
     .view__tabs { display: flex; gap: 2px; }
+    .view__tabs[hidden] { display: none; }
     .view__tabs button { padding: 2px 10px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
     .view__tabs button[aria-pressed="true"] { color: var(--text); border-color: var(--muted); }
 
