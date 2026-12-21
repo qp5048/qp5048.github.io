@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Source code — Zakharii</title>
+  <meta name="description" content="The full source of every site in Zakharii's web projects, file by file: HTML, CSS, JavaScript, shaders and the build tools.">
+  <meta name="theme-color" content="#15110E">
+  <link rel="icon" href="../hub/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* The hub's night palette, nothing else: a quiet room to read code in. */
+    :root {
+      --bg: #15110e;
+      --panel: #1b1612;
+      --line: #f1e6d21f;
+      --text: #f1e6d2;
+      --muted: #f1e6d28c;
+      --gold: #dda94b;
+      --sand: #e6dccd;
+      --red: #e0705f;
+      --green: #a9b98f;
+      --font-ui: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-code: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--font-ui); display: flex; flex-direction: column; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+
+    .top { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+    .id { display: flex; align-items: baseline; gap: 10px; text-decoration: none; font-weight: 600; }
+    .id small { color: var(--muted); font-weight: 400; font-size: 14px; }
+    .top .back { margin-left: auto; color: var(--muted); font-size: 14px; text-decoration: none; }
+    .top .back:hover { color: var(--text); }
+
+    .wrap { flex: 1; display: grid; grid-template-columns: minmax(240px, 320px) 1fr; min-height: 0; }
+
+    .tree { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+    .tree__find { padding: 12px; border-bottom: 1px solid var(--line); }
+    .tree__find input {
+      width: 100%; padding: 8px 10px; background: transparent; color: var(--text);
+      border: 1px solid var(--line); border-radius: 4px; font: 14px var(--font-ui); outline: none;
+    }
+    .tree__find input:focus { border-color: var(--muted); }
+    .tree__count { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .tree__list { overflow: auto; padding: 6px 0 24px; flex: 1; font-size: 14px; }
+    .tree ul { list-style: none; margin: 0; padding: 0; }
+    .tree li > ul { padding-left: 14px; }
+    .tree .dir > ul { display: none; }
+    .tree .dir.is-open > ul { display: block; }
+    .tree button, .tree a {
+      display: flex; gap: 8px; width: 100%; padding: 3px 12px; border: 0; background: none;
+      text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tree button::before { content: "+"; width: 10px; color: var(--muted); font-family: var(--font-code); }
+    .tree .is-open > button::before { content: "\2212"; }
+    .tree button span { color: var(--muted); font-size: 12px; margin-left: auto; }
+    .tree a { color: var(--muted); padding-left: 30px; }
+    .tree a:hover, .tree button:hover { color: var(--text); background: #f1e6d208; }
+    .tree a[aria-current] { color: var(--gold); background: #dda94b12; }
+
+    .view { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .view__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+    .view__path { font: 14px var(--font-code); word-break: break-all; }
+    .view__meta { color: var(--muted); font-size: 13px; }
+    .view__raw { margin-left: auto; font-size: 13px; color: var(--muted); }
+    .view__body { flex: 1; overflow: auto; }
+    .note { padding: 32px 20px; color: var(--muted); max-width: 60ch; }
+    .preview { padding: 20px; }
+    .preview img { max-width: 100%; height: auto; border: 1px solid var(--line); background: repeating-conic-gradient(#ffffff0d 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+
+    .code { display: grid; grid-template-columns: auto 1fr; font: 13px/1.6 var(--font-code); tab-size: 2; min-width: max-content; }
+    .code__nums { padding: 14px 12px 40px 20px; text-align: right; color: #f1e6d240; user-select: none; border-right: 1px solid var(--line); white-space: pre; }
+    .code pre { margin: 0; padding: 14px 20px 40px; white-space: pre; }
+    .hljs-keyword, .hljs-built_in, .hljs-selector-tag, .hljs-meta .hljs-keyword { color: var(--gold); }
+    .hljs-string, .hljs-attr, .hljs-template-string, .hljs-regexp { color: var(--green); }
+    .hljs-comment { color: #f1e6d270; font-style: italic; }
+    .hljs-number, .hljs-literal { color: var(--red); }
+    .hljs-title, .hljs-name, .hljs-selector-class, .hljs-section { color: var(--sand); font-weight: 600; }
+    .hljs-attribute, .hljs-property, .hljs-variable { color: #d9b98a; }
+
+    @media (max-width: 760px) {
+      .wrap { grid-template-columns: 1fr; grid-template-rows: minmax(0, 40svh) 1fr; }
+      .tree { border-right: 0; border-bottom: 1px solid var(--line); }
+      .top { padding: 12px 16px; }
+      .id small { display: none; }
+      .view__head { padding: 10px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="id" href="../">by zakharii <small>source code</small></a>
+    <a class="back" href="../">All projects</a>
+  </header>
+
+  <div class="wrap">
+    <nav class="tree" aria-label="Files">
+      <div class="tree__find">
+        <input type="search" placeholder="Find a file" aria-label="Find a file" autocomplete="off" spellcheck="false">
+        <span class="tree__count"></span>
+      </div>
+      <div class="tree__list"></div>
+    </nav>
+
+    <main class="view">
+      <div class="view__head">
+        <span class="view__path"></span>
+        <span class="view__meta"></span>
+        <a class="view__raw" target="_blank" rel="noopener" hidden>Open raw</a>
+      </div>
+      <div class="view__body"><p class="note">Loading the file list…</p></div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/glsl.min.js"></script>
+  <script>
+    const IMAGES = ["webp", "png", "jpg", "jpeg", "gif", "svg"];
+    const TEXT = {
+      html: "xml", svg: "xml", css: "css", js: "javascript", mjs: "javascript", json: "json",
+      py: "python", md: "markdown", txt: "plaintext", vert: "glsl", frag: "glsl",
+      gitignore: "plaintext", nojekyll: "plaintext", yml: "yaml", yaml: "yaml", ics: "plaintext",
+    };
+    const MAX_TEXT = 600 * 1024;      // bigger files only get the raw link
+    const MAX_HIGHLIGHT = 160 * 1024; // past this, plain text keeps the page responsive
+
+    const list = document.querySelector(".tree__list");
+    const find = document.querySelector(".tree__find input");
+    const count = document.querySelector(".tree__count");
+    const pathEl = document.querySelector(".view__path");
+    const metaEl = document.querySelector(".view__meta");
+    const rawEl = document.querySelector(".view__raw");
+    const body = document.querySelector(".view__body");
+
+    let files = [];
+    let loadToken = 0;
+
+    const ext = (p) => { const n = p.split("/").pop(); const i = n.lastIndexOf("."); return i < 0 ? "" : n.slice(i + 1).toLowerCase(); };
+    const fileUrl = (p) => new URL("../" + p.split("/").map(encodeURIComponent).join("/"), location.href).href;
+    const size = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB";
+    const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+    function buildTree(entries) {
+      const root = { dirs: new Map(), files: [] };
+      for (const [p, s] of entries) {
+        const parts = p.split("/");
+        let node = root;
+        for (const d of parts.slice(0, -1)) {
+          if (!node.dirs.has(d)) node.dirs.set(d, { dirs: new Map(), files: [], n: 0 });
+          node = node.dirs.get(d);
+          node.n++;
+        }
+        node.files.push([p, s]);
+      }
+      return root;
+    }
+
+    function renderNode(node, open) {
+      const ul = el("ul");
+      for (const [name, sub] of [...node.dirs].sort((a, b) => a[0].localeCompare(b[0]))) {
+        const li = el("li", { className: "dir" + (open ? " is-open" : "") });
+        const btn = el("button", { type: "button" }, name, el("span", { textContent: sub.n }));
+        btn.setAttribute("aria-expanded", open);
+        btn.addEventListener("click", () => {
+          const on = li.classList.toggle("is-open");
+          btn.setAttribute("aria-expanded", on);
+        });
+        li.append(btn, renderNode(sub, open));
+        ul.append(li);
+      }
+      for (const [p] of node.files) {
+        const a = el("a", { href: "#" + p, textContent: p.split("/").pop(), title: p });
+        a.dataset.path = p;
+        ul.append(el("li", {}, a));
+      }
+      return ul;
+    }
+
+    function renderTree() {
+      const q = find.value.trim().toLowerCase();
+      const shown = q ? files.filter(([p]) => p.toLowerCase().includes(q)) : files;
+      list.replaceChildren(renderNode(buildTree(shown), !!q && shown.length < 200));
+      count.textContent = q ? `${shown.length} of ${files.length} files` : `${files.length} files`;
+      markCurrent();
+    }
+
+    function markCurrent() {
+      const p = current();
+      for (const a of list.querySelectorAll("a[aria-current]")) a.removeAttribute("aria-current");
+      const a = [...list.querySelectorAll("a")].find((x) => x.dataset.path === p);
+      if (!a) return;
+      a.setAttribute("aria-current", "page");
+      for (let li = a.closest(".dir"); li; li = li.parentElement.closest(".dir")) {
+        li.classList.add("is-open");
+        li.firstElementChild.setAttribute("aria-expanded", true);
+      }
+      a.scrollIntoView({ block: "nearest" });
+    }
+
+    const current = () => decodeURIComponent(location.hash.slice(1)) || "README.md";
+
+    async function show() {
+      const p = current();
+      const entry = files.find(([f]) => f === p);
+      const token = ++loadToken;
+      markCurrent();
+      pathEl.textContent = p;
+      rawEl.hidden = !entry;
+      rawEl.href = fileUrl(p);
+      body.scrollTo(0, 0);
+      if (!entry) {
+        metaEl.textContent = "";
+        body.replaceChildren(el("p", { className: "note", textContent: "No such file in this repository." }));
+        return;
+      }
+      const [, bytes] = entry;
+      const e = ext(p);
+      document.title = p.split("/").pop() + " — source — Zakharii";
+      metaEl.textContent = size(bytes);
+      const parts = [];
+
+      if (IMAGES.includes(e)) {
+        parts.push(el("div", { className: "preview" }, el("img", { src: fileUrl(p), alt: p })));
+        if (e !== "svg") return body.replaceChildren(...parts);
+      }
+      const lang = TEXT[e] ?? (e === "" ? "plaintext" : null);
+      if (!lang) {
+        return body.replaceChildren(el("p", { className: "note", textContent: "A binary file (3D model, font, packed data or archive). Use “Open raw” to download it." }));
+      }
+      if (bytes > MAX_TEXT) {
+        return body.replaceChildren(...parts, el("p", { className: "note", textContent: `This file is ${size(bytes)}, too big to show here. Use “Open raw” to see it.` }));
+      }
+      body.replaceChildren(...parts, el("p", { className: "note", textContent: "Loading…" }));
+      let text;
+      try {
+        const r = await fetch(fileUrl(p));
+        if (!r.ok) throw new Error(r.status);
+        text = await r.text();
+      } catch {
+        if (token !== loadToken) return;
+        return body.replaceChildren(...parts, el("p", { className: "note", textContent: "The site doesn't serve this file, so it can't be shown here." }));
+      }
+      if (token !== loadToken) return;
+      const lines = text.replace(/\n$/, "").split("\n").length;
+      metaEl.textContent = `${lines} lines · ${size(bytes)}`;
+      const code = el("code");
+      if (window.hljs && bytes <= MAX_HIGHLIGHT && lang !== "plaintext") {
+        code.innerHTML = hljs.highlight(text, { language: lang, ignoreIllegals: true }).value;
+      } else {
+        code.textContent = text;
+      }
+      const nums = el("div", { className: "code__nums", ariaHidden: "true", textContent: Array.from({ length: lines }, (_, i) => i + 1).join("\n") });
+      body.replaceChildren(...parts, el("div", { className: "code" }, nums, el("pre", {}, code)));
+    }
+
+    find.addEventListener("input", renderTree);
+    addEventListener("hashchange", show);
+
+    fetch("files.json")
+      .then((r) => r.json())
+      .then((data) => { files = data.files; renderTree(); show(); })
+      .catch(() => body.replaceChildren(el("p", { className: "note", textContent: "The file list didn't load. Try reloading the page." })));
+  </script>
+</body>
+</html>

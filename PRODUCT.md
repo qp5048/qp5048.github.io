@@ -7,7 +7,7 @@
 web
 
 ## Stack
-Static HTML, CSS and vanilla JavaScript, no build step, deployed on GitHub Pages from the qp5048/Tsuki-Yatai repository (confirmed by the existing projects in this repo). Each project lives in its own folder beside a shared hub page (`index.html`).
+Static HTML, CSS and vanilla JavaScript, no build step, deployed on GitHub Pages from the qp5048/qp5048.github.io repository (formerly Tsuki-Yatai) (confirmed by the existing projects in this repo). Each project lives in its own folder beside a shared hub page (`index.html`).
 
 ## Users
 This repository is Zakharii's web portfolio. The real audience is people evaluating Zakharii's front-end and design skills: potential employers and small-business clients. Each project is a fictional business website built as a showcase.

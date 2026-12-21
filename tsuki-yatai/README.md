@@ -2,7 +2,7 @@
 
 A concept website for a fictional Asian night-market restaurant, designed and built by **Zakharii**.
 
-**Live site:** https://qp5048.github.io/Tsuki-Yatai/tsuki-yatai/
+**Live site:** https://qp5048.github.io/tsuki-yatai/
 
 Plain HTML, CSS and JavaScript (ES modules). No framework and no build step.
 
