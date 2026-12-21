@@ -821,12 +821,15 @@ a:hover .frame img { transform: scale(1.04); }
   .ev[aria-pressed="true"] { outline: 0; }
   .month__more { font-size: .68rem; }
   .agenda li { grid-template-columns: 1fr; gap: 4px; }
-  .upcoming a { grid-template-columns: 4.6em minmax(0, 1fr); }
+  .upcoming a { grid-template-columns: 5.4em minmax(0, 1fr); }
+  .upcoming .when { font-size: .82rem; white-space: nowrap; }
   .upcoming .bullet { display: none; }
   .fields-2 { grid-template-columns: 1fr; }
   .footer__grid { grid-template-columns: 1fr; gap: 26px; }
   .tabs { width: 100%; }
-  .tab { flex: 1; padding: 0 10px; }
+  /* every label stays on one line: tabs share the bar by the length of their words */
+  .tab { flex: 1 1 auto; padding: 0 8px; font-size: .92rem; white-space: nowrap; }
+  .tabs { gap: 4px; }
   .stepper output { min-width: 7.5em; font-size: .92rem; }
   .search { flex: 1 1 100%; }
   .spacer { display: none; }

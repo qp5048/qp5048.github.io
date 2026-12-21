@@ -161,7 +161,8 @@ function setupHeroScroll() {
     scrollTrigger: {
       trigger: "#hero",
       start: "top top",
-      end: () => "+=" + window.innerHeight * 2.4,
+      // a phone gets a shorter turn: the same story in about half the thumb travel
+      end: () => "+=" + window.innerHeight * (matchMedia("(max-width: 760px)").matches ? 1.3 : 2.4),
       pin: true,
       scrub: 1, // smooth inertia
       anticipatePin: 1,

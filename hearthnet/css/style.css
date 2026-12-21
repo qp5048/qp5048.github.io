@@ -581,7 +581,9 @@ textarea.field { resize: vertical; min-height: calc(var(--row) * 5); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 40rem) {
-  .hdr__date { margin-left: 0; }
+  /* a real header row is one line: on a phone the date steps aside and the clock keeps its place */
+  .hdr__date { display: none; }
+  .hdr__clock { margin-left: auto; }
   .weeks__row { grid-template-columns: 12ch repeat(10, 2.4ch); }
 }
 
