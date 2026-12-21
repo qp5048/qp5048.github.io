@@ -297,6 +297,17 @@
       .huiji__wrapper { top: 180px; width: 230px; }
       .velmont__watch { top: 175px; width: 230px; }
     }
+    /* phones turned sideways: picture on the left half, words on the right, one door per screen */
+    @media (max-width: 960px) and (orientation: landscape) and (max-height: 560px) {
+      .top { justify-content: flex-start; }
+      .door, .door--hearth { min-height: 100svh; justify-content: center; padding: 72px max(28px, env(safe-area-inset-right, 0px)) 40px 52%; }
+      .door--valv { padding-inline: 52% 40px; }
+      .tsuki__bowl, .hearth__tv, .valv__board, .huiji__wrapper, .velmont__watch { top: 54%; left: 26%; }
+      .hearth__tv { width: min(44%, 330px); }
+      .door__title { font-size: clamp(2rem, 6vw, 3rem); }
+      .door__desc { margin: 12px 0 16px; font-size: .95rem; }
+      .door__tags { margin-bottom: 18px; }
+    }
 
     /* entrance: the two halves slide in from their sides */
     @media (prefers-reduced-motion: no-preference) {

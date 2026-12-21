@@ -315,8 +315,10 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
 .fastext .k-g { color: var(--g); }
 .fastext .k-y { color: var(--y); }
 .fastext .k-c { color: var(--c); }
+.fastext li { min-width: 0; }
 .fastext .no { display: none; }
-@media (min-width: 40rem) {
+/* page numbers join the long labels only when all four keys still fit on one row */
+@media (min-width: 64rem) {
   .fastext .no { display: inline; }
 }
 
