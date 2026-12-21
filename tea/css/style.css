@@ -1177,3 +1177,46 @@ p { margin: 0; text-wrap: pretty; }
 @media (pointer: coarse) {
   :is(input, select, textarea):not([type="radio"]):not([type="checkbox"]):not([type="range"]) { font-size: max(16px, 1em); }
 }
+
+/* ---- lite paper: phones and Safari ----
+   WebKit draws the SVG tear and ink filters on the CPU, so a phone showed bare kraft for seconds.
+   There the torn edge is a 9-slice mask (assets/paper/torn.png, tools/torn-mask.py), which the GPU
+   draws at once; the soft lift shadows step aside with the filters. */
+html.lite .scrap::before,
+html.lite .tape,
+html.lite .masthead::before,
+html.lite .strip a::before,
+html.lite .bag-stub::before,
+html.lite .stub::before,
+html.lite .stub:hover::before,
+html.lite .stub:active::before,
+html.lite .stub[disabled]::before,
+html.lite .punch label::before,
+html.lite .bag__paper::before,
+html.lite .bag__close,
+html.lite .toast::before,
+html.lite .ticket::before,
+html.lite .wrapper-disc::before,
+html.lite .chip::before {
+  filter: brightness(var(--age, 1)) !important;
+  -webkit-mask-box-image: url("../assets/paper/torn.png") 16 fill / 16px round;
+  mask-border: url("../assets/paper/torn.png") 16 fill / 16px round;
+}
+html.lite .seal,
+html.lite .bag-stub__count,
+html.lite .bag__stamp,
+html.lite .booking__done { filter: none !important; }
+/* small scraps (tabs, chips, stubs) get a finer tear, so the edge doesn't eat the word */
+html.lite .strip a::before,
+html.lite .bag-stub::before,
+html.lite .stub::before,
+html.lite .stub:hover::before,
+html.lite .stub:active::before,
+html.lite .stub[disabled]::before,
+html.lite .punch label::before,
+html.lite .bag__close,
+html.lite .chip::before,
+html.lite .tape {
+  -webkit-mask-box-image: url("../assets/paper/torn.png") 16 fill / 8px round;
+  mask-border: url("../assets/paper/torn.png") 16 fill / 8px round;
+}

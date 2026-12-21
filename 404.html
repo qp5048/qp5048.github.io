@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- the portfolio used to live at /Tsuki-Yatai/: old links land on the same page at its new address -->
+  <script>(function () { var p = location.pathname; if (/^\/Tsuki-Yatai(\/|$)/i.test(p)) location.replace((p.replace(/^\/Tsuki-Yatai/i, "") || "/") + location.search + location.hash); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Not found — Zakharii, web projects</title>
   <meta name="robots" content="noindex">
@@ -70,10 +72,21 @@
     .back:hover { transform: translateY(-2px); }
     footer { padding: 0 16px max(18px, env(safe-area-inset-bottom, 0px)); text-align: center; font-size: .82rem; color: rgb(241 230 210 / .6); }
 
+    /* every door the same shape; each keeps its own colours and lettering */
+    .doors a { border-radius: 4px; }
+
+    /* phones: the doors become a list, one tap-sized row each, clear of Safari's bottom bar */
     @media (max-width: 760px) {
-      .doors { grid-template-columns: 1fr 1fr; }
-      .doors li:last-child { grid-column: span 2; }
-      .doors a { min-height: 120px; }
+      main { align-content: start; gap: 24px; padding: 32px 0 calc(40px + env(safe-area-inset-bottom, 0px)); }
+      .code { font-size: 4.5rem; }
+      .lead { font-size: 1.05rem; }
+      .doors { grid-template-columns: 1fr; gap: 8px; }
+      .doors a { min-height: 76px; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+      .doors b { font-size: 1.6rem; }
+      .valv b { font-size: 1.3rem; }
+      .huiji b { font-size: 1.9rem; }
+      .doors small { text-align: right; }
+      .back { justify-self: stretch; text-align: center; }
       .id__role { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .doors a, .back { transition: none; } }

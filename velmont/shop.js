@@ -47,7 +47,7 @@ document.addEventListener('click',e=>{
 });
 route(true);
 $('.items').innerHTML=models.map((m,i)=>`<button class="item" data-model="${i}" style="--hue:${m.hue}">
- <div class="image"><img loading="lazy" src="v${i}0.webp" alt="${m.dial} dial on a ${m.straps[0].toLowerCase()}"></div>
+ <div class="image"><img src="v${i}0-s.webp" srcset="v${i}0-s.webp 640w, v${i}0.webp 1400w" sizes="(max-width:800px) 50vw, 33vw" width="1400" height="1400" decoding="async" alt="${m.dial} dial on a ${m.straps[0].toLowerCase()}"></div>
  <div class="description"><div class="row"><h3>${m.name}</h3><strong>${coin(m.price)}</strong></div><span>${m.kind} · ${m.size}</span><span class="view">Explore watch</span></div></button>`).join('');
 $('.items').onclick=e=>{let b=e.target.closest('[data-model]');if(b)product(+b.dataset.model)};
 let hideTimer,release;
