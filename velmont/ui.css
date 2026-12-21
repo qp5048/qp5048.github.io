@@ -246,3 +246,5 @@ dialog.out{animation:sink .22s ease-in forwards}dialog.out::backdrop{animation:d
 #display>#watch{inset:-35%;width:170%;height:170%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
 .signature.narrow{display:none}
 @media(max-aspect-ratio:1/1){.signature.wide{display:none}.signature.narrow{display:block}}
+/* phones: no automatic text inflation */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

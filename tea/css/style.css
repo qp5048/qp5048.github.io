@@ -1172,3 +1172,8 @@ p { margin: 0; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* touch screens: 16px fields, so a phone never zooms the page when a field is tapped */
+@media (pointer: coarse) {
+  :is(input, select, textarea):not([type="radio"]):not([type="checkbox"]):not([type="range"]) { font-size: max(16px, 1em); }
+}

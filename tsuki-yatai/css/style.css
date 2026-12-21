@@ -813,7 +813,7 @@ html { scrollbar-color: var(--street-line) var(--street); }
 .modal::backdrop { background: rgb(10 7 5 / .78); }
 .modal[open] { animation: modal-in .35s var(--ease); }
 @keyframes modal-in { from { opacity: 0; transform: translateY(18px); } }
-.modal__close { position: absolute; top: 14px; right: 14px; z-index: 2; color: var(--news-ink); }
+.modal__close { position: absolute; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; background: var(--news); color: var(--news-ink); }
 .modal__close:hover { background: var(--news-ink); color: var(--news); }
 .modal h2 { margin: 0 0 18px; padding-right: 48px; font-family: var(--f-sign); font-weight: 400; font-size: 1.8rem; line-height: 1.15; }
 
@@ -909,6 +909,8 @@ html { scrollbar-color: var(--street-line) var(--street); }
   font-size: .8rem;
   transform: translateX(-50%);
 }
+/* the order drawer shows the same news itself: no slip over its button */
+body:has(.drawer.is-open) .toast { display: none; }
 .toast button { padding: .4em .8em; border: 0; background: var(--receipt-ink); color: var(--receipt); font-family: var(--f-text); font-size: .82rem; font-weight: 700; cursor: pointer; }
 
 /* ---------- 15. Responsive ---------- */
@@ -933,6 +935,8 @@ html { scrollbar-color: var(--street-line) var(--street); }
   .credit-bar__long { display: none; }
   .tag { font-size: .72rem; }
   .shot__caption { font-size: .78rem; }
+  /* the till slip prints under the header, clear of the buttons at the thumb */
+  .toast { top: calc(var(--top-h) + 10px); bottom: auto; width: calc(100% - 24px); justify-content: space-between; }
   /* bigger touch areas that don't push the header down */
   .credit-bar__link { padding-block: 8px; margin-block: -8px; }
   .credit-bar__gh { display: none; }
@@ -995,4 +999,9 @@ html { scrollbar-color: var(--street-line) var(--street); }
 @media (prefers-reduced-motion: reduce) {
   .hero__hint i { animation: none !important; }
   .btn, .drawer, .dish__media .print, .menu__sheet, .menu__canvas { transition: none; }
+}
+
+/* touch screens: 16px fields, so a phone never zooms the page when a field is tapped */
+@media (pointer: coarse) {
+  :is(input, select, textarea):not([type="radio"]):not([type="checkbox"]):not([type="range"]) { font-size: max(16px, 1em); }
 }

@@ -27,6 +27,7 @@
       color-scheme: dark;
     }
     *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     html, body { margin: 0; height: 100%; }
     body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--font-ui); display: flex; flex-direction: column; }
     a { color: inherit; }
@@ -123,6 +124,7 @@
       .sites { order: 3; flex-basis: 100%; margin-inline: -10px; }
       .sites a { padding-block: 10px; }
       .tree button, .tree a { padding-block: 8px; }
+      .tree__find input { font-size: 16px; }
       .view__head { padding: 10px 16px; }
     }
   </style>

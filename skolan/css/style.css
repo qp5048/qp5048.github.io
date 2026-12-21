@@ -759,6 +759,7 @@ a:hover .frame img { transform: scale(1.04); }
 /* ---------- 17. Responsive ---------- */
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; align-items: start; }
+  .hero__lines { margin-top: 26px; }
   .vault--hero { align-items: flex-end; padding-top: 80px; }
   .hero__copy { max-width: 640px; }
   .board { max-width: 640px; }
@@ -833,4 +834,9 @@ a:hover .frame img { transform: scale(1.04); }
   .stepper output { min-width: 7.5em; font-size: .92rem; }
   .search { flex: 1 1 100%; }
   .spacer { display: none; }
+}
+
+/* touch screens: 16px fields, so a phone never zooms the page when a field is tapped */
+@media (pointer: coarse) {
+  :is(input, select, textarea):not([type="radio"]):not([type="checkbox"]):not([type="range"]) { font-size: max(16px, 1em); }
 }
