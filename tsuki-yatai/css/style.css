@@ -955,6 +955,8 @@ body:has(.drawer.is-open) .toast { display: none; }
   .hero__actions .btn { padding-inline: .6em; white-space: nowrap; }
 
   .menu__fold { height: 150vh; }
+  /* the paper wad rises into the space the bowl leaves, so there is no empty black screen between them */
+  .menu:has(.menu__fold:not([hidden])) { margin-top: -40svh; }
   /* the wad's caption sits above a full-width button instead of under it */
   .menu__catch { right: max(var(--gutter), env(safe-area-inset-right, 0px)); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 64px); }
   .menu__open { left: max(var(--gutter), env(safe-area-inset-left, 0px)); }
@@ -1004,4 +1006,17 @@ body:has(.drawer.is-open) .toast { display: none; }
 /* touch screens: 16px fields, so a phone never zooms the page when a field is tapped */
 @media (pointer: coarse) {
   :is(input, select, textarea):not([type="radio"]):not([type="checkbox"]):not([type="range"]) { font-size: max(16px, 1em); }
+}
+
+/* pages fade into one another where the browser can */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
+/* paper dialogs are light: the date field draws its calendar icon dark */
+dialog input, dialog select { color-scheme: light; }
+
+/* the narrowest phones: one-line credit, both buttons inside the margins */
+@media (max-width: 345px) {
+  .credit-bar { gap: 2px 7px; font-size: .68rem; }
+  .hero__actions { gap: 8px; }
+  .hero__actions .btn { padding-inline: .3em; font-size: .82rem; }
 }

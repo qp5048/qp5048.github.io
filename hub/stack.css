@@ -1,0 +1,153 @@
+/* The hub on an upright phone: five doors stacked like cards on one screen.
+   hub/stack.js puts .is-stack on <html> and moves the cards; without it
+   (no script, reduced motion, phone on its side) the plain column in
+   index.html stays.
+
+   Set by the script on each door:
+     --o  how open the door is, 0..1
+     --k  scale of the wordmark
+     --ox --oy --os  where its picture stands and how big it is */
+
+.is-stack { scroll-snap-type: y mandatory; background: #15110e; }
+.is-stack body { height: auto; }
+.is-stack .page { display: block; min-height: 0; }
+
+/* the scroll runway: one stop for the cover, one per door */
+.is-stack .doors { display: block; position: relative; height: calc(5 * var(--stop) + 100lvh); min-height: 0; --stop: 72svh; }
+.stack__stop { display: none; }
+.is-stack .stack__stop { display: block; position: absolute; left: 0; width: 1px; height: 1px; top: calc(var(--n) * var(--stop)); scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
+.stack__stage { display: contents; }
+.is-stack .stack__stage { display: block; position: sticky; top: 0; height: 100lvh; overflow: hidden; overflow: clip; }
+
+/* ---- the cover: a name and what is behind it ---- */
+.is-stack .cover {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--head, 170px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0 22px 18px;
+  font-size: clamp(3.2rem, 17.5vw, 7rem);
+}
+.is-stack .cover-line { margin-top: 12px; }
+.is-stack .foot { position: absolute; z-index: 0; inset: max(10px, env(safe-area-inset-top, 0px)) 0 auto; display: flex; justify-content: flex-end; padding: 0 12px; }
+.is-stack .foot a { padding: 13px 10px; font-size: .9rem; }
+
+/* ---- a door as a card ---- */
+.is-stack .door {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: 100lvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  will-change: transform;
+  transform: translateY(100lvh);
+  transition: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.is-stack .door::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: rgb(255 255 255 / .14); }
+.is-stack .door--valv::after, .is-stack .door--huiji::after { background: rgb(255 255 255 / .5); }
+.is-stack .door > * { animation: none; }
+.is-stack .door:focus-visible { outline-offset: -4px; }
+
+.is-stack .door .door__title {
+  position: absolute;
+  z-index: 2;
+  left: 22px;
+  top: var(--ty, 12px);
+  margin: 0;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  transform: scale(var(--k, .6));
+  will-change: transform;
+}
+.is-stack .door__kind {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: 22px;
+  top: var(--kind-y, 64px);
+  font-size: .92rem;
+  line-height: 1.3;
+  opacity: var(--c, 1);
+}
+.is-stack .door__body {
+  position: absolute;
+  z-index: 2;
+  left: 22px;
+  right: 22px;
+  bottom: calc(100% - var(--ph, 480px) + 20px);
+  opacity: calc(var(--o, 0) * 2.4 - 1.4);
+  transform: translateY(calc((1 - var(--o, 0)) * 36px));
+}
+.is-stack .door .door__desc { max-width: 40ch; margin: 0 0 14px; font-size: 1rem; line-height: 1.5; opacity: 1; text-wrap: pretty; }
+.is-stack .door .door__tags { margin: 0 0 16px; height: 1.75rem; align-items: flex-start; overflow: hidden; }
+.is-stack .door .door__tags li { padding-block: .25rem; line-height: 1.2rem; }
+.is-stack .door .door__tags li:first-child { display: none; } /* the closed card already says what it is */
+.is-stack .door__cta { display: flex; justify-content: space-between; width: 100%; min-height: 54px; padding: 0 20px; }
+.is-stack .door:hover .door__cta { transform: none; gap: 10px; }
+.is-stack .door:active .door__cta { filter: brightness(1.18); }
+
+/* each picture stands on one point; the script moves the point */
+.is-stack .door__pic {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  transform: translate(var(--ox, 0px), var(--oy, 0px)) rotate(calc((1 - var(--o, 0)) * var(--turn, 0deg))) scale(var(--os, .5));
+  transition: none;
+  will-change: transform;
+}
+.is-stack .door:hover .door__pic { transform: translate(var(--ox, 0px), var(--oy, 0px)) rotate(calc((1 - var(--o, 0)) * var(--turn, 0deg))) scale(var(--os, .5)); }
+
+.is-stack .tsuki__bowl { width: 300px; --turn: -70deg; }
+.is-stack .tsuki__kanji { font-size: 92vw; right: -12vw; top: auto; bottom: calc(100% - var(--ph, 480px)); opacity: var(--o, 0); transition: none; }
+.is-stack .door--tsuki:hover .tsuki__kanji { transform: none; }
+.is-stack .hearth__tv { width: 330px; }
+.is-stack .valv__board { width: 290px; --turn: -5deg; }
+.is-stack .huiji__wrapper { width: 290px; rotate: none; --turn: 24deg; }
+.is-stack .door--huiji:hover .huiji__wrapper { rotate: none; }
+.is-stack .door--velmont .door__body { bottom: calc(100% - var(--ph, 480px) + 20px + env(safe-area-inset-bottom, 0px)); }
+.is-stack .door--velmont .door__desc { color: #d8d1c5; }
+.is-stack .velmont__watch { width: 310px; --turn: 24deg; }
+/* the vines climb the edges of the card and stay off the words */
+.is-stack .valv__vine { inset: -40px auto auto -30px; width: calc(100% + 60px); height: calc(var(--ph, 480px) + 40px); opacity: var(--o, 0); }
+
+.is-stack .door--tsuki .door__title { font-size: min(9.9vw, 5rem); }
+.is-stack .door--hearth .door__title { font-size: min(19vw, 8rem); line-height: 1; }
+.is-stack .door--valv .door__title { font-size: min(14vw, 6rem); }
+.is-stack .door--huiji .door__title { font-size: min(21vw, 9rem); }
+.is-stack .door--velmont .door__title { font-size: min(20vw, 9rem); line-height: .9; }
+
+/* cards come up one after another when the page opens */
+.is-stack.is-arriving .door { animation: card-up .9s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(var(--i) * 70ms); }
+@keyframes card-up { from { translate: 0 70vh; } }
+
+/* tablets held upright */
+@media (min-width: 600px) {
+  .is-stack .door .door__title, .is-stack .door__kind, .is-stack .door__body { left: 44px; }
+  .is-stack .door__body { right: 44px; }
+  .is-stack .cover { padding-inline: 44px; }
+  .is-stack .cover-line { font-size: 1.5rem; }
+  .is-stack .foot a { font-size: 1.1rem; }
+  .is-stack .foot { padding-inline: 34px; }
+  .is-stack .door .door__desc { font-size: 1.25rem; margin-bottom: 18px; }
+  .is-stack .door .door__tags { height: 2.1rem; }
+  .is-stack .door .door__tags li { font-size: .95rem; padding-block: .4rem; }
+  .is-stack .door__cta { min-height: 64px; font-size: 1.1rem; }
+  .is-stack .door__kind { font-size: 1.1rem; }
+  .is-stack .valv__vine { left: -76px; width: calc(100% + 152px); }
+}
+
+/* short phones: the picture matters more than the list of tools */
+@media (max-height: 640px) {
+  .is-stack .door .door__tags { display: none; }
+  .is-stack .door .door__desc { font-size: .95rem; line-height: 1.45; }
+  .is-stack .cover { font-size: 14.5vw; }
+  .is-stack .cover-line { margin-top: 8px; }
+}

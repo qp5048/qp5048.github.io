@@ -644,7 +644,40 @@ canvas.mosaic { max-width: 100%; }
 /* hidden inputs inside chips and swatches: the label is the control */
 .seg input[type="radio"], .swatches input[type="radio"] { position: absolute; inset: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; background: none; }
 
+/* phones: page numbers become a keypad, and list rows are tall enough for a thumb */
+@media (max-width: 40rem) {
+  .pages, .subnav { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 17fr); gap: 3px; }
+  .pages a, .subnav a, .pages a[aria-current="page"] {
+    display: flex; align-items: center; gap: .5ch; min-height: 2.7rem; margin: 0; padding: .3rem .2ch .3rem .4ch;
+    line-height: 1.25; white-space: normal;
+    background: var(--b); color: var(--w);
+  }
+  .pages a[aria-current="page"] { background: var(--c); color: var(--k); }
+  .index a { align-items: center; min-height: 2.35rem; }
+  .index .dots { align-self: center; }
+  .station { min-height: 2.35rem; }
+  .threads button { min-height: 2.35rem; align-items: center; }
+  .ring-ctl { gap: .5rem; }
+  .seg button, .seg label span { padding-block: .5rem; }
+  .ring-ctl .btn { padding-inline: 1.1ch; }
+  .credit a, .hdr__name a { padding-block: .5rem; margin-block: -.5rem; }
+  .fastext a { min-height: 2.6rem; align-items: center; }
+}
+
+/* the narrowest phones: every page name and colour key still fits its cell */
+@media (max-width: 22rem) {
+  .pages { grid-template-columns: minmax(0, 17fr) minmax(0, 15fr); }
+  .pages a, .subnav a, .pages a[aria-current="page"] { font-size: .88em; }
+  .fastext a { font-size: .84em; }
+  .fastext ul { gap: 0 .5ch; }
+}
+
 /* touch screens: 16px fields, so a phone never zooms the page when a field is tapped */
 @media (pointer: coarse) {
   :is(input, select, textarea):not([type="radio"]):not([type="checkbox"]):not([type="range"]) { font-size: max(16px, 1em); }
 }
+
+/* the other sites fade into each other; a TV just cuts to the next page */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+::view-transition-old(root) { display: none; }

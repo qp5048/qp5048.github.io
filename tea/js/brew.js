@@ -53,6 +53,12 @@ function chartSpan() { return Math.max(30, Math.min(120, Math.ceil((s.tea.brew.s
 
 function paintControls() {
   teasEl.querySelectorAll('[data-tea]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tea === s.tea.id)));
+  // on phones the leaves are a sideways strip: keep the chosen one in sight
+  if (teasEl.scrollWidth > teasEl.clientWidth && teasEl.dataset.shown !== s.tea.id) {
+    const b = teasEl.querySelector('[aria-pressed="true"]');
+    teasEl.scrollTo({ left: b.offsetLeft - teasEl.offsetLeft - (teasEl.clientWidth - b.offsetWidth) / 2, behavior: teasEl.dataset.shown ? 'smooth' : 'auto' });
+    teasEl.dataset.shown = s.tea.id;
+  }
   tempIn.value = s.temp;
   tempOut.textContent = `${s.temp} °C`;
   const diff = s.temp - s.tea.brew.temp;

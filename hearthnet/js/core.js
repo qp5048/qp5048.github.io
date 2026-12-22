@@ -345,6 +345,19 @@ function slowLine() {
   if (!waiting.length) return;
   waiting.forEach((el) => el.classList.add("is-pending"));
 
+  const rowPx = () => parseFloat(getComputedStyle(document.body).lineHeight) || 21;
+
+  // a thumb flicks through three screens at once: on phones the line runs ahead of the scroll and
+  // every block comes down by itself, with no queue, so the page never stands black
+  const phone = window.matchMedia("(max-width: 40rem)").matches;
+  if (phone) {
+    const near = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) { near.unobserve(en.target); arrive(en.target, 0, true); }
+    }, { rootMargin: "100% 0px 120% 0px" });
+    waiting.forEach((el) => near.observe(el));
+    return;
+  }
+
   const status = document.createElement("p");
   status.className = "line-status";
   status.setAttribute("aria-hidden", "true");
@@ -363,7 +376,6 @@ function slowLine() {
     count.textContent = `${got}/${total}`;
   };
 
-  const rowPx = () => parseFloat(getComputedStyle(document.body).lineHeight) || 21;
   function interlace(canvas, ms) {
     return new Promise((done) => {
       canvas._loading = true;
@@ -378,7 +390,7 @@ function slowLine() {
       requestAnimationFrame(frame);
     });
   }
-  async function arrive(el, waiting) {
+  async function arrive(el, waiting, fast = false) {
     // catch up when a long run of blocks is waiting, the way a page sped up once the big pictures were in
     const pace = waiting > 4 ? 0.3 : waiting > 1 ? 0.6 : 1;
     const pictures = (el.matches("canvas") ? [el] : [...el.querySelectorAll("canvas")]).filter((c) => c._art);
@@ -387,11 +399,11 @@ function slowLine() {
     el.classList.remove("is-pending");
     if (words) {
       const rows = Math.max(1, Math.round(el.offsetHeight / rowPx()));
-      const ms = Math.min(600, Math.max(120, rows * 38)) * pace;
+      const ms = fast ? Math.min(320, Math.max(120, rows * 24)) : Math.min(600, Math.max(120, rows * 38)) * pace;
       await el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: ms, easing: `steps(${rows}, end)` }).finished.catch(() => {});
     }
     // pictures come in behind the words and do not hold up the next block
-    pictures.forEach((c) => interlace(c, 900));
+    pictures.forEach((c) => interlace(c, fast ? 600 : 900));
   }
   async function run() {
     if (running) return;

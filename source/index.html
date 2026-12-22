@@ -115,8 +115,21 @@
     .hljs-title, .hljs-name, .hljs-selector-class, .hljs-section { color: var(--sand); font-weight: 600; }
     .hljs-attribute, .hljs-property, .hljs-variable { color: #d9b98a; }
 
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+    .tree .tree__toggle { display: none; }
     @media (max-width: 760px) {
-      .wrap { grid-template-columns: 1fr; grid-template-rows: minmax(0, 40svh) 1fr; }
+      /* the file comes first; the list folds away behind one button */
+      .wrap { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+      .tree.is-shown { height: 62svh; }
+      .tree:not(.is-shown) .tree__list, .tree:not(.is-shown) .tree__count { display: none; }
+      .tree__find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+      .tree__count { grid-column: 1 / -1; margin: 0; }
+      .tree .tree__toggle { display: block; width: auto; padding: 0 16px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); font: inherit; }
+      .tree .tree__toggle::before { content: none; }
+      .view__body table, .view__body tbody, .view__body tr, .view__body td { display: block; width: auto; }
+      .view__body thead { display: none; }
+      .view__body tr { padding: 14px 0; border-top: 1px solid var(--line); }
+      .view__body td { padding: 2px 0; border: 0; }
       .tree { border-right: 0; border-bottom: 1px solid var(--line); }
       .top { padding: 12px 16px; }
       .id small { display: none; }
@@ -147,6 +160,7 @@
     <nav class="tree" aria-label="Files">
       <div class="tree__find">
         <input type="search" placeholder="Find a file" aria-label="Find a file" autocomplete="off" spellcheck="false">
+        <button class="tree__toggle" type="button" aria-expanded="false">Files</button>
         <span class="tree__count"></span>
       </div>
       <div class="tree__list"></div>
@@ -185,6 +199,19 @@
     const body = document.querySelector(".view__body");
     const tabs = document.querySelector(".view__tabs");
     let mdMode = "read";
+
+    // phones: the list opens from its button or from the search field, and closes once a file is picked
+    const tree = document.querySelector(".tree");
+    const toggle = document.querySelector(".tree__toggle");
+    const showTree = (on) => {
+      tree.classList.toggle("is-shown", on);
+      toggle.setAttribute("aria-expanded", on);
+      toggle.textContent = on ? "Close" : "Files";
+      if (on) list.querySelector("a[aria-current]")?.scrollIntoView({ block: "center" });
+    };
+    toggle.addEventListener("click", () => showTree(!tree.classList.contains("is-shown")));
+    find.addEventListener("input", () => showTree(true));
+    list.addEventListener("click", (e) => { if (e.target.closest("a")) showTree(false); });
 
     let files = [];
     let loadToken = 0;

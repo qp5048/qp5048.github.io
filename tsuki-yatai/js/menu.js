@@ -104,7 +104,8 @@ export function setupMenu({ gsap, ScrollTrigger, reduceMotion, openCart, openDia
   render();
   if (gsap) {
     revealTriggers = ScrollTrigger.batch("#menu-panel .dish", {
-      start: "top 90%",
+      // phones scroll in long flicks: dishes are ready before they reach the screen
+      start: matchMedia("(max-width: 760px)").matches ? "top 150%" : "top 90%",
       once: true,
       onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: "power3.out", overwrite: true }),
     });

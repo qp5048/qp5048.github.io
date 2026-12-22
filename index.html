@@ -19,10 +19,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@700&family=League+Gothic&family=Onest:wght@400;500;600&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&amp;display=swap&amp;text=%E6%B1%87%E8%AE%B0%E8%8C%B6%E5%BA%84" rel="stylesheet">
 
   <style>
-    /* Two projects, two worlds: the page is split down the middle.
-       Each half previews its project's own palette and type. */
+    /* pages fade into one another; it has to be in the head to count on the first paint */
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+    /* Five projects, five worlds: every door carries its site's own palette and type. */
     :root {
       --night: #15110e;
       --night-text: #f1e6d2;
@@ -50,49 +52,14 @@
     a { color: inherit; }
     img { display: block; max-width: 100%; }
 
+    /* the name: a strip above the doors, a cover card on phones (hub/stack.css) */
+    .cover { margin: 0; padding: 26px clamp(22px, 2.2vw, 40px) 22px; font-weight: 600; font-size: clamp(3rem, 4.6vw, 5.4rem); line-height: .92; letter-spacing: -.04em; }
+    .cover-line { display: block; margin-top: 10px; font-size: 1rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: #b9ab95; }
+
     .page { position: relative; display: flex; flex-direction: column; min-height: 100%; }
 
-    /* ---- top bar ---- */
-    .top {
-      position: absolute;
-      z-index: 5;
-      top: 0;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-      padding: max(18px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
-      pointer-events: none;
-    }
-    .id {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 18px 8px 8px;
-      border-radius: 999px;
-      background: rgb(21 17 14 / .55);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 0 0 1px rgb(241 230 210 / .18) inset, 0 10px 30px rgb(0 0 0 / .2);
-      color: #fff8ec;
-      pointer-events: auto;
-    }
-    .id__mark {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--lacquer) 50%, var(--moss) 50%);
-      font-weight: 600;
-    }
-    .id__name { font-weight: 600; letter-spacing: .01em; }
-    .id__role { color: rgb(255 248 236 / .7); font-size: .9rem; }
-
-    /* ---- the two doors ---- */
+    /* ---- the five doors ---- */
     .doors { flex: 1; display: flex; min-height: 100vh; min-height: 100svh; }
-    /* five narrow doors need some height so each picture clears its title on short laptop screens */
-    @media (min-width: 961px) { .doors { min-height: max(100svh, 860px); } }
     .door {
       --grow: 1;
       position: relative;
@@ -107,10 +74,11 @@
       isolation: isolate;
       transition: flex-grow .8s var(--ease), filter .6s;
     }
-    /* the hovered door opens wider, the other one steps back */
+    .door__kind { display: none; }
+    /* the hovered door opens wider, the others step back */
     @media (hover: hover) and (min-width: 961px) {
       .doors:hover .door { filter: saturate(.75) brightness(.85); }
-      .doors .door:hover, .doors .door:focus-visible { --grow: 1.45; filter: none; }
+      .doors .door:hover, .doors .door:focus-visible { --grow: 1.7; filter: none; }
     }
     .door:focus-visible { outline: 3px solid var(--gold); outline-offset: -8px; }
 
@@ -119,7 +87,6 @@
     .door__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 28px; padding: 0; list-style: none; }
     .door__tags li { padding: .3em .85em; border-radius: 999px; font-size: .82rem; }
     .door__cta {
-      align-self: flex-start;
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -186,29 +153,8 @@
     .hearth__tv .keys { margin-top: 6px; }
 
     /* ---- footer strip ---- */
-    .foot {
-      position: absolute;
-      z-index: 5;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
-      justify-content: center;
-      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
-      pointer-events: none;
-    }
-    .foot a {
-      pointer-events: auto;
-      padding: .75em 1.3em;
-      border-radius: 999px;
-      background: rgb(21 17 14 / .55);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      color: rgb(255 248 236 / .85);
-      font-size: .82rem;
-      text-decoration: none;
-      box-shadow: 0 0 0 1px rgb(241 230 210 / .15) inset;
-    }
+    .foot { padding: 18px 22px max(22px, env(safe-area-inset-bottom, 0px)); }
+    .foot a { display: inline-block; padding: 12px 0; color: #b9ab95; font-size: .95rem; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     .foot a:hover { color: #fff; }
 
     /* Door 3: Valvskolan — whitewashed metro rock */
@@ -260,6 +206,7 @@
       top: 25%;
       width: min(62%, 270px);
       aspect-ratio: 1;
+      container-type: inline-size;
       translate: -50% -50%;
       rotate: 8deg;
       border-radius: 50%;
@@ -268,8 +215,8 @@
       transition: rotate 1.2s var(--ease);
     }
     .huiji__wrapper::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; border: 2px solid #a6321f; box-shadow: 0 0 0 5px #ede3cd, 0 0 0 6px #a6321f; }
-    .huiji__wrapper b { position: absolute; inset: 0; display: grid; place-items: center; color: #a6321f; font: 900 clamp(4rem, 9vw, 7rem)/1 "Songti SC", "SimSun", serif; }
-    .huiji__seal { position: absolute; right: -4%; bottom: 6%; display: grid; place-items: center; width: 22%; aspect-ratio: 1; background: #a6321f; color: #f8ecd8; font: 900 1.3rem/1.05 "Songti SC", "SimSun", serif; writing-mode: vertical-rl; rotate: -6deg; }
+    .huiji__wrapper b { position: absolute; inset: 0; display: grid; place-items: center; color: #a6321f; font: 900 48cqw/1 "Noto Serif SC", "Songti SC", "SimSun", serif; }
+    .huiji__seal { position: absolute; right: -4%; bottom: 6%; display: grid; place-items: center; width: 22%; aspect-ratio: 1; background: #a6321f; color: #f8ecd8; font: 900 8.6cqw/1.05 "Noto Serif SC", "Songti SC", "SimSun", serif; writing-mode: vertical-rl; rotate: -6deg; }
     .door--huiji:hover .huiji__wrapper { rotate: 30deg; }
     /* Door 5: Velmont — black velvet, gold leaf, a watch in the light */
     @font-face { font-family: "Velmont Cormorant"; src: url("velmont/cormorant.woff2") format("woff2"); font-display: swap; }
@@ -281,14 +228,75 @@
     .velmont__watch { position: absolute; z-index: -1; left: 50%; top: 24%; width: min(60%, 250px); height: auto; translate: -50% -50%; filter: drop-shadow(0 24px 30px rgb(0 0 0 / .6)); transition: transform 1.2s var(--ease); }
     .door--velmont:hover .velmont__watch { transform: rotate(-8deg) scale(1.05); }
 
+    /* ---- wide screens: one row under the name ---- */
+    @media (min-width: 961px) {
+      .page { --bar: 142px; padding-top: var(--bar); }
+      .cover { position: absolute; inset: 0 0 auto; height: var(--bar); display: flex; align-items: flex-end; gap: 26px; padding-block: 0 calc(var(--bar) * .2); }
+      .cover-line { margin: 0 0 .35em; }
+      .foot { position: absolute; right: clamp(22px, 2.2vw, 40px); top: 0; height: var(--bar); display: flex; align-items: flex-end; padding: 0 0 calc(var(--bar) * .2 - 7px); }
+      .door { padding: 0 clamp(20px, 2.2vw, 48px) 40px; }
+      .door__cta { white-space: nowrap; padding-inline: 1.3em; }
+      .hearth__tv { width: 330px; scale: .72; }
+      .valv__board { width: 290px; scale: .8; }
+      /* the vines climb the edges of the door and stay off the words */
+      .valv__vine { inset: 0 auto auto -32px; width: calc(100% + 64px); }
+    }
+    @media (min-width: 961px) and (max-width: 1320px) {
+      .hearth__tv { scale: .52; } .valv__board { scale: .6; }
+    }
+    @media (min-width: 1720px) { .hearth__tv, .valv__board { scale: 1; } }
+
+    /* the doors are posters: a big picture and a name; the words come up under the pointer,
+       or on the first tap where there is none (hub/stack.js) */
+    @media (min-width: 961px) {
+      .doors { min-height: max(calc(100svh - var(--bar)), 540px); }
+      .door { padding-top: 0; }
+      .door.is-open { --grow: 1.7; }
+      .door__title, .door__kind { transition: transform .7s var(--ease), opacity .3s; }
+      .door__kind { display: block; margin-top: 14px; font-size: 1.05rem; opacity: .85; white-space: nowrap; }
+      .door__body { position: absolute; left: clamp(20px, 2.2vw, 48px); bottom: 40px; width: min(24vw, 400px); opacity: 0; transform: translateY(40px); transition: transform .7s var(--ease), opacity .25s; }
+      .door__body .door__tags li:first-child { display: none; }
+      .door .door__pic { top: 38%; transition: top .8s var(--ease), left .8s var(--ease), transform 1.2s var(--ease); }
+      .door--tsuki .tsuki__bowl { width: min(23vw, 46vh, 430px); left: 58%; }
+      .door--huiji .huiji__wrapper { width: min(17.6vw, 40vh, 380px); }
+      .door--velmont .velmont__watch { width: min(31vw, 62vh, 560px); left: 54%; }
+      .door--valv .door__title { font-size: clamp(1.5rem, 2.45vw, 4.4rem); }
+
+      .door:is(:hover, :focus-visible, .is-open) .door__title { transform: translateY(calc(-1 * var(--lift, 260px))); }
+      .door:is(:hover, :focus-visible, .is-open) .door__kind { opacity: 0; }
+      .door:is(:hover, :focus-visible, .is-open) .door__body { opacity: 1; transform: none; transition-delay: .12s; }
+      .door:is(:hover, :focus-visible, .is-open) .door__pic { top: 25%; left: 50%; }
+      .door--tsuki:is(:hover, :focus-visible, .is-open) .tsuki__bowl { transform: rotate(40deg) scale(.82); }
+      .door--huiji:is(:hover, :focus-visible, .is-open) .huiji__wrapper { transform: scale(.9); rotate: 0deg; }
+      .door--velmont:is(:hover, :focus-visible, .is-open) .velmont__watch { transform: rotate(-8deg) scale(.86); }
+    }
+    @media (min-width: 961px) and (max-width: 1240px) {
+      .door--tsuki .door__title { font-size: 2.7vw; }
+      .door--velmont .door__title { font-size: 3.7vw; }
+      .door--hearth .door__title { font-size: 3.2vw; }
+      .door--huiji .door__title { font-size: 4.8vw; }
+      .door__desc { font-size: .98rem; }
+      .door--tsuki .tsuki__bowl { width: 17.5vw; }
+    }
+    @media (min-width: 1720px) { .door__desc { font-size: 1.2rem; } .door__kind { font-size: 1.2rem; } .door__body { width: 440px; } .door__tags li { font-size: .92rem; } .door__cta { font-size: 1.1rem; } .cover-line, .foot a { font-size: 1.15rem; } }
+    @media (min-width: 961px) and (max-height: 760px) {
+      .page { --bar: 92px; }
+      .door--tsuki .tsuki__bowl { width: min(19vw, 40vh); }
+      .cover { font-size: 3.2rem; }
+      .door__title { font-size: clamp(1.8rem, 3.2vw, 3.6rem); }
+      .door__body { bottom: 28px; }
+      .door { padding-bottom: 28px; }
+      .door__desc { margin: 0 0 16px; font-size: .98rem; line-height: 1.45; }
+      .door__tags { margin-bottom: 18px; }
+      .door:is(:hover, :focus-visible, .is-open) .door__pic { top: 22%; }
+    }
+
     /* ---- phones and narrow tablets: doors stack ---- */
     @media (max-width: 960px) {
       .doors { flex-direction: column; }
       .door { min-height: 88svh; padding-top: 110px; padding-bottom: 56px; }
-      .door--hearth { padding-top: 64px; padding-bottom: 80px; }
       .tsuki__bowl { top: 36%; width: min(62%, 300px); }
       .hearth__tv { top: 30%; width: min(78%, 320px); }
-      .id__role { display: none; }
       /* each picture gets the top of its door to itself and the text starts below it */
       .door, .door--hearth { flex: 0 0 auto; justify-content: flex-start; min-height: 0; padding-top: 330px; padding-bottom: 64px; }
       .tsuki__bowl { top: 185px; width: 230px; }
@@ -300,8 +308,8 @@
     }
     /* phones turned sideways: picture on the left half, words on the right, one door per screen */
     @media (max-width: 960px) and (orientation: landscape) and (max-height: 560px) {
-      .top { justify-content: flex-start; }
       .door, .door--hearth { min-height: 100svh; justify-content: center; padding: 72px max(28px, env(safe-area-inset-right, 0px)) 40px 52%; }
+      .cover { padding-block: 16px 14px; }
       .door--valv { padding-inline: 52% 40px; }
       .tsuki__bowl, .hearth__tv, .valv__board, .huiji__wrapper, .velmont__watch { top: 54%; left: 26%; }
       .hearth__tv { width: min(44%, 330px); }
@@ -310,7 +318,7 @@
       .door__tags { margin-bottom: 18px; }
     }
 
-    /* entrance: the two halves slide in from their sides */
+    /* entrance: the doors come up one after another */
     @media (prefers-reduced-motion: no-preference) {
       .door--tsuki > * { animation: rise .9s var(--ease) backwards; }
       .door--hearth > * { animation: rise .9s .15s var(--ease) backwards; }
@@ -323,25 +331,22 @@
       .door, .tsuki__bowl, .tsuki__kanji, .hearth__tv, .velmont__watch { transition: none; }
     }
   </style>
+  <link rel="stylesheet" href="hub/stack.css">
 </head>
 <body>
   <div class="page">
-    <header class="top">
-      <p class="id">
-        <span class="id__mark" aria-hidden="true">Z</span>
-        <span class="id__name">by zakharii</span>
-        <span class="id__role">· web projects</span>
-      </p>
-    </header>
-
     <main class="doors" aria-label="Choose a project">
-      <h1 class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Zakharii, web projects</h1>
+      <span class="stack__stop" style="--n:0"></span><span class="stack__stop" style="--n:1"></span><span class="stack__stop" style="--n:2"></span><span class="stack__stop" style="--n:3"></span><span class="stack__stop" style="--n:4"></span><span class="stack__stop" style="--n:5"></span>
+      <div class="stack__stage">
+      <h1 class="cover">Zakharii <span class="cover-line">Five websites, each its own world.</span></h1>
 
       <!-- Button 1: the restaurant -->
       <a class="door door--tsuki" href="tsuki-yatai/">
         <p class="tsuki__kanji" aria-hidden="true">月</p>
-        <img class="tsuki__bowl" src="tsuki-yatai/assets/noodle-bowl.svg" alt="" width="640" height="640">
+        <img class="tsuki__bowl door__pic" src="tsuki-yatai/assets/noodle-bowl.svg" alt="" width="640" height="640">
         <h2 class="door__title">Tsuki Yatai</h2>
+        <span class="door__kind" aria-hidden="true">Restaurant</span>
+        <div class="door__body">
         <p class="door__desc">A night-market noodle bar. A 3D bowl turns as you scroll, the menu unfolds from a crumpled sheet of paper, and you can place a pickup order.</p>
         <ul class="door__tags">
           <li>Restaurant site</li><li>Three.js</li><li>GSAP ScrollTrigger</li><li>Ordering flow</li>
@@ -349,11 +354,12 @@
         <span class="door__cta">Open the restaurant
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
+        </div>
       </a>
 
       <!-- Button 2: the social network studio -->
       <a class="door door--hearth" href="hearthnet/">
-        <div class="hearth__tv" aria-hidden="true">
+        <div class="hearth__tv door__pic" aria-hidden="true">
           <span class="row"><span>P100 HEARTHNET</span><span class="y">21:04:33</span></span>
           <span class="big">HEARTHNET</span>
           <span class="row band"><span>Small networks, built by hand</span></span>
@@ -364,6 +370,8 @@
           <span class="row keys"><span class="r">Quote</span><span class="g">Build</span><span class="y">Work</span><span class="c">Guests</span></span>
         </div>
         <h2 class="door__title">Hearthnet</h2>
+        <span class="door__kind" aria-hidden="true">Web studio</span>
+        <div class="door__body">
         <p class="door__desc">A 90s-web studio as a six-page teletext service: type a page number, hop a webring, decorate a homepage, price a community.</p>
         <ul class="door__tags">
           <li>Studio site, 6 pages</li><li>Teletext world</li><li>5 live demos</li>
@@ -371,6 +379,7 @@
         <span class="door__cta">Open the studio
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
+        </div>
       </a>
       <!-- Button 3: the school -->
       <a class="door door--valv" href="skolan/">
@@ -381,13 +390,15 @@
           <path d="M34 420 q 34 -20 40 -60 q -40 14 -40 60 Z M30 300 q -24 -30 -10 -66 q 24 30 10 66 Z M366 360 q -34 -18 -40 -58 q 40 12 40 58 Z M372 520 q 26 -26 14 -64 q -26 28 -14 64 Z" fill="#1f4fa3"/>
           <circle cx="340" cy="240" r="7" fill="#d0392b"/><circle cx="352" cy="254" r="7" fill="#d0392b"/>
         </svg>
-        <div class="valv__board" aria-hidden="true">
+        <div class="valv__board door__pic" aria-hidden="true">
           <b>Next for class 5B</b>
           <span><i>08:15</i>English</span>
           <span><i>09:30</i>Maths</span>
           <span><i>11:40</i>Lunch</span>
         </div>
         <h2 class="door__title"><span>Valvskolan</span></h2>
+        <span class="door__kind" aria-hidden="true">School</span>
+        <div class="door__body">
         <p class="door__desc">A Stockholm school built like a metro station: live timetables, lunch menus, a filterable calendar, news and visit booking.</p>
         <ul class="door__tags">
           <li>School site, 5 pages</li><li>Working tabs</li><li>Generative SVG</li>
@@ -395,11 +406,14 @@
         <span class="door__cta">Open the school
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
+        </div>
       </a>
       <!-- Button 4: the tea house -->
       <a class="door door--huiji" href="tea/">
-        <div class="huiji__wrapper" aria-hidden="true"><b>汇</b><span class="huiji__seal">汇记茶庄</span></div>
+        <div class="huiji__wrapper door__pic" aria-hidden="true"><b>汇</b><span class="huiji__seal">汇记茶庄</span></div>
         <h2 class="door__title"><span>Hui Ji</span></h2>
+        <span class="door__kind" aria-hidden="true">Tea house</span>
+        <div class="door__body">
         <p class="door__desc">A Shanghai tea counter as a paper collage. Pour from a 3D kettle and watch the cup darken, build a gift box, shop thirteen teas.</p>
         <ul class="door__tags">
           <li>Tea house, 4 pages</li><li>Three.js</li><li>3D brewing</li><li>Gift box</li>
@@ -407,11 +421,14 @@
         <span class="door__cta">Open the tea house
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
+        </div>
       </a>
       <!-- Button 5: the watch boutique -->
       <a class="door door--velmont" href="velmont/">
-        <img class="velmont__watch" src="hub/velmont-watch.webp" alt="" width="600" height="600" loading="lazy">
+        <img class="velmont__watch door__pic" src="hub/velmont-watch.webp" alt="" width="600" height="600" loading="lazy">
         <h2 class="door__title">Velmont</h2>
+        <span class="door__kind" aria-hidden="true">Watch boutique</span>
+        <div class="door__body">
         <p class="door__desc">A mechanical watch house. Scroll and the Nocturne comes apart down to its gear train, turn it by hand, then shop six watches in live 3D.</p>
         <ul class="door__tags">
           <li>Watch boutique</li><li>WebGL</li><li>Scroll story</li><li>6 3D models</li>
@@ -419,12 +436,15 @@
         <span class="door__cta">Open the boutique
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
+        </div>
       </a>
+      </div>
     </main>
 
     <footer class="foot">
       <a href="source/">Source code</a>
     </footer>
   </div>
+  <script src="hub/stack.js"></script>
 </body>
 </html>

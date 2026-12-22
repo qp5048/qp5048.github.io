@@ -73,10 +73,13 @@ export async function createBowlScene({ canvas, fallbackEl, onProgress = () => {
   scene.add(root);
 
   let steamBaseY = 0.85;
+  let centreOnBowl = null;
   try {
     const model = await loadModel(BOWL_CONFIG.modelPath, onProgress);
     steamBaseY = fitModel(model) * BOWL_CONFIG.steamStart;
     holder.add(model);
+    const foot = footCentre(model);
+    centreOnBowl = (on) => holder.position.set(on ? -foot.x : 0, -0.45, on ? -foot.z : 0);
   } catch (err) {
     console.warn(`Could not load ${BOWL_CONFIG.modelPath}, using the image fallback.`, err);
     renderer.dispose();
@@ -98,7 +101,10 @@ export async function createBowlScene({ canvas, fallbackEl, onProgress = () => {
     const aspect = w / h;
     camera.aspect = aspect;
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const distForWidth = 2.75 / (2 * tanHalf * aspect * 0.98);
+    // upright phones frame the bowl and let the chopsticks run off the edge
+    const upright = aspect < 0.8;
+    if (centreOnBowl) centreOnBowl(upright);
+    const distForWidth = (upright ? 2.15 : 2.75) / (2 * tanHalf * aspect * 0.98);
     const distForHeight = 1.9 / (2 * tanHalf * 0.56);
     const dist = Math.max(distForWidth, distForHeight);
     // wide screens: the name stands on the left, the bowl sits right of centre
@@ -175,6 +181,24 @@ function fitModel(model) {
   model.rotation.y = BOWL_CONFIG.modelRotationY;
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return size.y * scale;
+}
+
+// Where the bowl itself stands: the middle of the lowest fifth of the model.
+// The chopsticks reach far to one side, so the middle of the whole model is not it.
+function footCentre(model) {
+  model.updateWorldMatrix(true, true);
+  const toParent = new THREE.Matrix4().copy(model.parent.matrixWorld).invert();
+  const v = new THREE.Vector3(), box = new THREE.Box3(), low = new THREE.Box3();
+  const each = (fn) => model.traverse((o) => {
+    const pos = o.isMesh && o.geometry.attributes.position;
+    if (!pos) return;
+    const step = Math.max(1, Math.floor(pos.count / 4000));
+    for (let i = 0; i < pos.count; i += step) fn(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).applyMatrix4(toParent));
+  });
+  each((q) => box.expandByPoint(q));
+  const limit = box.min.y + (box.max.y - box.min.y) * 0.2;
+  each((q) => { if (q.y < limit) low.expandByPoint(q); });
+  return low.isEmpty() ? new THREE.Vector3() : low.getCenter(new THREE.Vector3());
 }
 
 // ---------- Fallback without WebGL ----------

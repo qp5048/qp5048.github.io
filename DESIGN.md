@@ -2,6 +2,16 @@
 
 This repository holds five portfolio sites, each with its own visual world. This file records all five: Tsuki Yatai (`tsuki-yatai/`) and Velmont (`velmont/`), recorded from their shipped code; Valvskolan (`skolan/`), built from its direction contract in `.impeccable/surfaces/skolan-index-html.md`; Hui Ji (`tea/`), recorded from the shipped `tea/` code; and Hearthnet (`hearthnet/`), a black-screen teletext service recorded from the shipped `hearthnet/` code and the hub card `.door--hearth` (direction contract in `.impeccable/surfaces/hearthnet-index-html.md`). Each world's tokens live in its own stylesheet (`css/style.css`, or `ui.css` for Velmont); nothing is shared between worlds.
 
+## The hub — five doors
+
+The hub (`index.html`, `hub/stack.css`, `hub/stack.js`) is neutral ground: warm black `#15110e`, cream `#f1e6d2`, quiet text `#b9ab95`, Onest. The only big neutral thing is the name. Everything else belongs to a door, and a door uses only its own site's palette, type and one object (bowl, teletext page, departure board, tea wrapper, watch).
+
+- **Upright phones and tablets:** a stack of cards on one sticky screen (`.is-stack`). The cover shows the name and all five doors; each swipe opens one card, the others fold to 40–46px strips that stay as navigation. A tap on a strip opens it, a tap on the open card enters the site. The script writes only transforms and custom properties while scrolling. The scroll snaps one card per swipe.
+- **Wide screens:** five posters under the name, a large picture and a wordmark. The words rise on hover or keyboard focus; on touch screens the first tap opens a door and the second enters.
+- **No script, reduced motion, phones on their side, very low screens:** a plain column of doors.
+- Text never sits on Valvskolan's vines: the drawing is wider than its card so the stems run along the edges.
+- Pages cross-fade between the hub and the sites (`@view-transition`); Hearthnet cuts, like a TV.
+
 ## Valvskolan — a school under the rock
 
 Every page is a Stockholm metro station: whitewashed bedrock, a vault painted by an artist, and signage for everything practical.
