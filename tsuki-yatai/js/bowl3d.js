@@ -1,5 +1,5 @@
 // =========================================================
-// Hero 3D scene: the bowl that spins while you scroll.
+// Hero 3D scene: the bowl beside the first words, turning as you scroll.
 //
 //   1. The model at BOWL_CONFIG.modelPath ("A bowl of noodle soup"
 //      by cathole_1, CC BY 4.0, compressed with gltf-transform).
@@ -35,7 +35,8 @@ export const BOWL_CONFIG = {
 };
 
 // ---------- State animated by GSAP (main.js) ----------
-export const bowlState = { rotY: 0, tilt: 0, scale: 1, x: 0, y: 0, opacity: 1 };
+// at 2.9 the chopsticks point away from the text
+export const bowlState = { rotY: 2.9, tilt: 0, scale: 1, x: 0, y: 0, opacity: 1 };
 // Separate state for the intro after the preloader
 export const introState = { rotY: -0.9, scale: 0.82, lift: -0.25 };
 
@@ -101,14 +102,14 @@ export async function createBowlScene({ canvas, fallbackEl, onProgress = () => {
     const aspect = w / h;
     camera.aspect = aspect;
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    // upright phones frame the bowl and let the chopsticks run off the edge
-    const upright = aspect < 0.8;
-    if (centreOnBowl) centreOnBowl(upright);
-    const distForWidth = (upright ? 2.15 : 2.75) / (2 * tanHalf * aspect * 0.98);
-    const distForHeight = 1.9 / (2 * tanHalf * 0.56);
+    // the bowl turns around its own foot; on narrow screens the chopsticks run off the edge
+    centreOnBowl?.(true);
+    const distForWidth = 2.15 / (2 * tanHalf * aspect * 0.98);
+    const stacked = window.innerWidth <= 760; // phones: the bowl has its own strip above the words
+    const distForHeight = 1.9 / (2 * tanHalf * (stacked ? 0.95 : 0.6));
     const dist = Math.max(distForWidth, distForHeight);
-    // wide screens: the name stands on the left, the bowl sits right of centre
-    target.x = aspect > 1.25 ? -0.75 : 0;
+    // wide screens: the words stand on the left, the bowl sits right of centre
+    target.x = stacked ? 0 : -0.2 * 2 * tanHalf * dist * aspect;
     const dir = new THREE.Vector3(0, 0.5, 1).normalize();
     camera.position.copy(dir.multiplyScalar(dist)).add(target);
     camera.lookAt(target);

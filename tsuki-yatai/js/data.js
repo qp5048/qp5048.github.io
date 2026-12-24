@@ -229,6 +229,9 @@ export const MENU = [
   },
 ];
 
+// The four dishes shown right after the first screen
+export const POPULAR = ["midnight-pho", "spicy-miso", "gyoza", "bao"];
+
 // Flat lookup: dish id -> dish
 export const DISHES = Object.fromEntries(MENU.flatMap((c) => c.items.map((d) => [d.id, d])));
 
@@ -237,13 +240,11 @@ export const DISHES = Object.fromEntries(MENU.flatMap((c) => c.items.map((d) => 
 export const GALLERY = [
   { img: "photo-1759200262816-0e02f17c63d3", caption: "Paper lanterns over the evening crowd" },
   { img: "photo-1542666836-03522463be07", caption: "The grill never really cools down" },
-  { img: "photo-1760546100206-de205df95289", caption: "Signs, smoke and late-night appetite" },
   { img: "photo-1771945510049-edd4807608f0", caption: "Drinks poured straight from the stall" },
   { img: "photo-1561380025-7d29d36ec7fa", caption: "Where we started: a cart and eight stools" },
-  { img: "photo-1672172506305-fb9311039719", caption: "Neon on the way home" },
 ];
 
-// ---------- Opening hours (Europe/Stockholm). day: 0 = Sunday ----------
+// ---------- Opening hours (Europe/Paris). day: 0 = Sunday ----------
 // close may be past midnight (25 = 01:00 next day)
 export const HOURS = [
   { day: 0, open: 16, close: 22 },

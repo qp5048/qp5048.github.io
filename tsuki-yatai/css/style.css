@@ -40,7 +40,7 @@
   /* rhythm */
   --gutter: clamp(16px, 4vw, 48px);
   --max: 1200px;
-  --top-h: 92px;            /* credit bar + header */
+  --top-h: 92px;            /* address line + header */
   --ease: cubic-bezier(.2, .7, .2, 1);
   color-scheme: dark;
 }
@@ -181,7 +181,7 @@ html { scrollbar-color: var(--street-line) var(--street); }
 .preloader__bar { width: 180px; height: 3px; background: var(--street-line); }
 .preloader__bar span { display: block; width: 0; height: 100%; background: var(--red); transition: width .3s ease; }
 
-/* ---------- 5. Top: credit bar + header ---------- */
+/* ---------- 5. Top: address line + header ---------- */
 .site-top {
   position: fixed;
   top: 0;
@@ -193,34 +193,23 @@ html { scrollbar-color: var(--street-line) var(--street); }
 }
 .site-top.is-scrolled { background: var(--street); box-shadow: 0 1px 0 var(--street-line); }
 
-/* "Made by Zakharii" bar */
-.credit-bar {
+/* the thin line above the header: where the restaurant is */
+.top-line {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 24px;
   min-height: 30px;
   padding: 4px max(var(--gutter), env(safe-area-inset-right, 0px)) 4px max(var(--gutter), env(safe-area-inset-left, 0px));
   border-bottom: 1px solid var(--street-line);
   background: var(--street-2);
   color: var(--on-street-2);
-  font-family: var(--f-mono);
-  font-size: .72rem;
+  font-size: .82rem;
+  line-height: 1.4;
 }
-.credit-bar strong { color: var(--on-street); font-weight: 500; }
-.credit-bar__sep { width: 1px; height: 12px; background: var(--street-line); }
-.credit-bar__link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--on-street);
-  font-size: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--street-line);
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.credit-bar__link:hover { text-decoration-color: currentColor; }
+.top-line a { display: inline-flex; align-items: center; gap: 6px; color: var(--on-street); text-decoration: none; }
+.top-line a:hover { text-decoration: underline; }
+.top-line svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.top-line__place { margin-left: auto; }
 
 .site-header {
   display: flex;
@@ -297,104 +286,68 @@ html { scrollbar-color: var(--street-line) var(--street); }
 }
 .cart-btn__count:empty, .cart-btn__count[data-zero] { background: var(--street-line); color: var(--on-street-2); }
 
-/* ---------- 6. HERO: the bowl under the bulb ---------- */
+/* ---------- 6. FIRST SCREEN: the facts on the left, the bowl on the right ---------- */
 .hero {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 600px;
+  display: grid;
+  align-items: center;
+  min-height: min(100svh, 940px);
+  padding: calc(var(--top-h) + 28px) max(var(--gutter), env(safe-area-inset-right, 0px)) 44px max(var(--gutter), calc((100vw - 1440px) / 2), env(safe-area-inset-left, 0px));
   overflow: hidden;
   isolation: isolate;
-  background: var(--street);
 }
-
+.hero__copy { max-width: min(46vw, 640px); }
 .hero__title {
-  position: absolute;
-  z-index: 1;
-  left: max(var(--gutter), env(safe-area-inset-left, 0px));
-  top: calc(var(--top-h) + 4vh);
   margin: 0;
   font-family: var(--f-sign);
   font-weight: 400;
-  font-size: clamp(4.4rem, 13.5vw, 13rem);
-  line-height: .9;
+  font-size: clamp(3rem, min(6.1vw, 11.5svh), 6rem);
+  line-height: 1;
   letter-spacing: -.02em;
-  text-transform: uppercase;
-  pointer-events: none;
 }
 .hero__line { display: block; white-space: nowrap; }
-.hero__line--2 { color: var(--red); }
-.hero__line .char { display: inline-block; will-change: transform; }
+.hero__line--place { color: #e0402f; }
+.hero__line .char { display: inline-block; white-space: pre; }
+.hero__slogan { max-width: 40ch; margin: 24px 0 0; font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.55; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero__facts { display: grid; justify-items: start; gap: 4px; margin-top: 30px; color: var(--on-street-2); font-size: .95rem; }
+.hero__facts p { margin: 0; }
+.hero__facts .status-sign { margin-bottom: 8px; font-size: .8rem; }
 
-.hero__canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
-.hero__fallback { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+.hero__canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.hero__fallback { position: absolute; inset: 0 0 0 45%; z-index: -1; display: grid; place-items: center; pointer-events: none; }
 .hero__fallback img, .hero__fallback canvas { width: min(62vmin, 560px); height: auto; }
-
 .hero__kanji {
   position: absolute;
-  z-index: 3;
   right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  top: calc(var(--top-h) + 4vh);
+  bottom: 40px;
   margin: 0;
   writing-mode: vertical-rl;
   font-family: var(--f-sign);
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
   line-height: 1;
   letter-spacing: .12em;
   color: var(--red);
 }
-.hero__sign {
-  position: absolute;
-  z-index: 3;
-  right: calc(max(var(--gutter), env(safe-area-inset-right, 0px)) + clamp(2.4rem, 4vw, 3.6rem));
-  top: calc(var(--top-h) + 4vh);
-  rotate: 2deg;
-  background: var(--street);
-}
 
-.hero__slogan {
-  position: absolute;
-  z-index: 3;
-  left: max(var(--gutter), env(safe-area-inset-left, 0px));
-  bottom: calc(max(28px, env(safe-area-inset-bottom)) + 74px);
-  margin: 0;
-  max-width: 30ch;
-  color: var(--on-street-2);
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  line-height: 1.55;
-}
-.hero__actions {
-  position: absolute;
-  z-index: 3;
-  left: max(var(--gutter), env(safe-area-inset-left, 0px));
-  bottom: max(28px, env(safe-area-inset-bottom));
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.hero__hint {
-  position: absolute;
-  z-index: 3;
-  right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  bottom: max(28px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--on-street-2);
-  font-family: var(--f-mono);
-  font-size: .72rem;
-}
-.hero__hint i { width: 1px; height: 40px; background: var(--on-street-2); transform-origin: top; animation: hint-line 1.8s var(--ease) infinite; }
-@keyframes hint-line {
-  0% { transform: scaleY(0); }
-  60% { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
+/* ---------- 6b. POPULAR DISHES ---------- */
+.popular { padding-block: clamp(56px, 7vw, 100px) clamp(40px, 5vw, 70px); }
+.popular__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; margin-bottom: clamp(26px, 3vw, 44px); }
+.popular__head .section-title { margin: 0; font-size: clamp(2.1rem, 4.4vw, 3.6rem); }
+.popular__all { text-decoration-color: var(--red); text-decoration-thickness: 2px; font-weight: 500; }
+.popular__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.2vw, 32px); }
+.pick { display: flex; flex-direction: column; }
+.pick .dish__media { width: 100%; }
+.pick .print__photo { aspect-ratio: 1 / 1; }
+.pick__name { margin: 20px 0 6px; font-family: var(--f-sign); font-weight: 400; font-size: 1.2rem; line-height: 1.25; }
+.pick__desc { margin: 0 0 18px; color: var(--on-street-2); font-size: .93rem; line-height: 1.5; }
+.pick__buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+.pick__price { margin: 0; font-family: var(--f-mono); font-size: 1.05rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 /* ---------- 7. MENU: the crumpled wad, then the printed sheet ---------- */
 .menu { position: relative; padding-bottom: clamp(70px, 10vw, 140px); }
 
-.menu__fold { position: relative; height: 180vh; }
+.menu__fold { position: relative; height: 150vh; }
 .menu__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .menu__canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; transition: opacity .35s; }
 .menu__open {
@@ -914,51 +867,49 @@ body:has(.drawer.is-open) .toast { display: none; }
 .toast button { padding: .4em .8em; border: 0; background: var(--receipt-ink); color: var(--receipt); font-family: var(--f-text); font-size: .82rem; font-weight: 700; cursor: pointer; }
 
 /* ---------- 15. Responsive ---------- */
-/* wide screens already show the open sign in the header */
-@media (min-width: 1181px) { .hero__sign { display: none; } }
 @media (max-width: 1180px) {
   .site-nav { gap: 16px; }
-  .site-header > .status-sign { display: none; }
 }
 @media (max-width: 1024px) {
   .dishes { grid-template-columns: minmax(0, 1fr); }
   .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-nav { display: none; }
+  .popular__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
   :root { --top-h: 92px; }
-  /* one line of credits on a phone: "← All projects | by Zakharii | About" */
-  .credit-bar { flex-wrap: wrap; gap: 2px 10px; font-size: .75rem; }
-  .credit-bar > * { white-space: nowrap; }
   .status-sign { max-width: 100%; white-space: normal; }
-  .credit-bar__long { display: none; }
   .tag { font-size: .72rem; }
   .shot__caption { font-size: .78rem; }
   /* the till slip prints under the header, clear of the buttons at the thumb */
   .toast { top: calc(var(--top-h) + 10px); bottom: auto; width: calc(100% - 24px); justify-content: space-between; }
-  /* bigger touch areas that don't push the header down */
-  .credit-bar__link { padding-block: 8px; margin-block: -8px; }
-  .credit-bar__gh { display: none; }
+  .top-line { justify-content: space-between; gap: 12px; font-size: .78rem; }
+  .top-line__place { margin: 0; }
+  .top-line__tel { display: none !important; }
   .site-header { gap: 10px; padding-block: 10px; }
   .cart-btn__label { display: none; }
   .header-book { display: none; }
 
-  .hero__title { font-size: clamp(3.6rem, 21vw, 7rem); }
-  /* on phones the sign characters sit on the same line as the open sign, clear of the title */
-  .hero__kanji { top: auto; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 148px); writing-mode: horizontal-tb; font-size: 1.3rem; }
-  .hero__sign { top: auto; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 150px); right: auto; left: max(var(--gutter), env(safe-area-inset-left, 0px)); }
-  .hero__slogan { bottom: calc(max(28px, env(safe-area-inset-bottom)) + 70px); max-width: none; right: var(--gutter); }
-  .hero__hint { display: none; }
-  /* both buttons share one row, so the slogan above them stays clear */
-  .hero__actions { right: max(var(--gutter), env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .hero__actions .btn { padding-inline: .6em; white-space: nowrap; }
+  /* the bowl first, then the words and both buttons, all on one screen */
+  .hero { display: block; min-height: 0; padding-top: calc(var(--top-h) + 33svh); padding-bottom: 24px; }
+  .hero__copy { max-width: none; }
+  .hero__canvas { top: var(--top-h); height: 35svh; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .hero__fallback { inset: var(--top-h) 0 auto; height: 35svh; }
+  .hero__title { font-size: min(12.4vw, 4.4rem); }
+  .hero__slogan { margin-top: 14px; font-size: 1rem; }
+  .hero__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .hero__actions .btn { padding-inline: .5em; font-size: .95rem; white-space: nowrap; }
+  .hero__facts { margin-top: 18px; font-size: .9rem; }
+  .hero__kanji { top: calc(var(--top-h) + 18px); bottom: auto; left: var(--gutter); right: auto; font-size: 1.2rem; }
 
-  .menu__fold { height: 150vh; }
-  /* the paper wad rises into the space the bowl leaves, so there is no empty black screen between them */
-  .menu:has(.menu__fold:not([hidden])) { margin-top: -40svh; }
-  /* the wad's caption sits above a full-width button instead of under it */
-  .menu__catch { right: max(var(--gutter), env(safe-area-inset-right, 0px)); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 64px); }
+  .popular__list { gap: 30px 14px; }
+  .pick__name { margin-top: 14px; font-size: 1.02rem; }
+  .pick__desc { display: none; }
+  .pick__buy .btn { width: 100%; }
+
+  .menu__fold { height: 140vh; }
+  .menu__catch { display: none; }
   .menu__open { left: max(var(--gutter), env(safe-area-inset-left, 0px)); }
   .menu__sheet { width: calc(100% - 2 * 12px); }
   .menu__head { grid-template-columns: 1fr; }
@@ -999,7 +950,6 @@ body:has(.drawer.is-open) .toast { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__hint i { animation: none !important; }
   .btn, .drawer, .dish__media .print, .menu__sheet, .menu__canvas { transition: none; }
 }
 
@@ -1014,9 +964,9 @@ body:has(.drawer.is-open) .toast { display: none; }
 /* paper dialogs are light: the date field draws its calendar icon dark */
 dialog input, dialog select { color-scheme: light; }
 
-/* the narrowest phones: one-line credit, both buttons inside the margins */
+/* the narrowest phones: both buttons inside the margins */
 @media (max-width: 345px) {
-  .credit-bar { gap: 2px 7px; font-size: .68rem; }
+  .top-line { font-size: .7rem; }
   .hero__actions { gap: 8px; }
   .hero__actions .btn { padding-inline: .3em; font-size: .82rem; }
 }

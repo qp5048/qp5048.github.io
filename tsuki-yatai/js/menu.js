@@ -2,7 +2,7 @@
 // Menu: category tabs, filters, dish cards and the quick view.
 // =========================================================
 
-import { MENU, DISHES, photo, formatPrice } from "./data.js";
+import { MENU, DISHES, POPULAR, photo, formatPrice } from "./data.js";
 import { cart, toast } from "./cart.js";
 import { printMarkup, tiltFor, sevenSegment, dateStamp } from "./stamp.js";
 
@@ -142,18 +142,46 @@ export function setupMenu({ gsap, ScrollTrigger, reduceMotion, openCart, openDia
     swap();
   }
 
-  // ---------- Clicks inside the panel ----------
-  panel.addEventListener("click", (e) => {
+  // ---------- Popular dishes, right after the first screen ----------
+  const popular = document.getElementById("popular-list");
+  popular.innerHTML = POPULAR.map((id) => {
+    const d = DISHES[id];
+    const print = printMarkup({
+      tag: "span", id: d.id, alt: d.name, tilt: tiltFor(d.id, 1.6),
+      src: photo(d.img, 600), srcset: `${photo(d.img, 400)} 400w, ${photo(d.img, 600)} 600w, ${photo(d.img, 900)} 900w`,
+      sizes: "(max-width: 900px) 46vw, 280px",
+    });
+    return `
+      <article class="pick">
+        <button type="button" class="dish__media" data-quick="${d.id}" aria-label="View details: ${d.name}">${print}</button>
+        <h3 class="pick__name">${d.name}</h3>
+        <p class="pick__desc">${d.desc}</p>
+        <div class="pick__buy">
+          <p class="pick__price">${formatPrice(d.price)}</p>
+          <button type="button" class="btn btn--small" data-add="${d.id}" aria-label="Add ${d.name} to your order">Add to order</button>
+        </div>
+      </article>`;
+  }).join("");
+  popular.addEventListener("click", dishClick);
+
+  // "Add to order" and the photo work the same way in both lists
+  function dishClick(e) {
     const add = e.target.closest("[data-add]");
     if (add) {
       addDish(add.dataset.add, 1);
       add.classList.add("is-added");
       add.textContent = "Added";
       setTimeout(() => { add.classList.remove("is-added"); add.textContent = "Add to order"; }, 1400);
-      return;
+      return true;
     }
     const quick = e.target.closest("[data-quick]");
     if (quick) openQuick(quick.dataset.quick);
+    return Boolean(quick);
+  }
+
+  // ---------- Clicks inside the panel ----------
+  panel.addEventListener("click", (e) => {
+    if (dishClick(e)) return;
     const go = e.target.closest("[data-goto]");
     if (go) { selectCategory(Number(go.dataset.goto)); tabs[current].focus({ preventScroll: true }); return; }
     if (e.target.closest("[data-clear-filters]")) {

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Tsuki Yatai — Night Noodle Bar</title>
-  <meta name="description" content="Tsuki Yatai is a fictional Asian night-market noodle bar. A concept website by Zakharii: a scroll-driven 3D bowl, a menu that unfolds from crumpled paper and an ordering flow.">
+  <title>Tsuki Yatai | Asian restaurant in Paris</title>
+  <meta name="description" content="Tsuki Yatai is a fictional Asian restaurant in Paris: ramen, pho, dumplings and wok dishes. See the menu with photos and prices, order for pickup or book a table.">
   <meta property="og:url" content="https://qp5048.github.io/tsuki-yatai/">
   <meta property="og:image" content="https://qp5048.github.io/hub/og/tsuki.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#16120F">
-  <meta property="og:title" content="Tsuki Yatai — Night Noodle Bar">
-  <meta property="og:description" content="Concept website by Zakharii: scroll-driven 3D bowl, a menu that unfolds from crumpled paper, ordering flow.">
+  <meta property="og:title" content="Tsuki Yatai | Asian restaurant in Paris">
+  <meta property="og:description" content="Ramen, pho, dumplings and wok dishes in the 11th arrondissement. Menu with prices, pickup orders and table booking.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
@@ -43,15 +43,12 @@
     <div class="preloader__bar"><span id="preloader-bar"></span></div>
   </div>
 
-  <!-- ============ TOP: credit bar + header ============ -->
+  <!-- ============ TOP: address line + header ============ -->
   <div class="site-top" id="site-top">
-    <div class="credit-bar">
-      <a class="credit-bar__link credit-bar__back" href="../">← All projects</a>
-      <span class="credit-bar__sep" aria-hidden="true"></span>
-      <span><span class="credit-bar__long">Made </span>by <strong>Zakharii</strong></span>
-      <span class="credit-bar__sep" aria-hidden="true"></span>
-      <button type="button" class="credit-bar__link" data-open-project aria-label="About this project">About<span class="credit-bar__long"> this project</span></button>
-      <a class="credit-bar__link credit-bar__gh" href="/source/#tsuki-yatai/index.html">Source code</a>
+    <div class="top-line">
+      <a href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3M7 4 3 8l4 4"/></svg>All projects</a>
+      <span class="top-line__place">14 rue des Lanternes, 75011 Paris</span>
+      <a class="top-line__tel" href="tel:+33199001234">+33 1 99 00 12 34</a>
     </div>
 
     <header class="site-header" id="site-header">
@@ -60,12 +57,12 @@
         <span class="brand__name">Tsuki Yatai</span>
       </a>
       <nav class="site-nav" aria-label="Main">
+        <a href="#popular" data-scroll-to="#popular">Popular</a>
         <a href="#menu-sheet" data-scroll-to="#menu-sheet">Menu</a>
         <a href="#gallery" data-scroll-to="#gallery">Gallery</a>
         <a href="#about" data-scroll-to="#about">Story</a>
         <a href="#contacts" data-scroll-to="#contacts">Visit</a>
       </nav>
-      <p class="status-sign" data-open-status hidden></p>
       <button class="cart-btn" type="button" data-open-cart aria-label="Open your order">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.4 9.2A2 2 0 0 1 16.6 20H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 9 11 4M15.5 9 13 4"/></svg>
         <span class="cart-btn__label">Order</span>
@@ -77,14 +74,8 @@
 
   <main id="top">
 
-    <!-- ============ 1. HERO ============ -->
-    <section class="hero" id="hero" aria-label="Tsuki Yatai">
-      <!-- The big name sits under the bowl: the bowl overlaps the letters -->
-      <h1 class="hero__title" id="hero-title" aria-label="Tsuki Yatai">
-        <span class="hero__line hero__line--1" aria-hidden="true">Tsuki</span>
-        <span class="hero__line hero__line--2" aria-hidden="true">Yatai</span>
-      </h1>
-
+    <!-- ============ 1. FIRST SCREEN: what, where, when ============ -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
       <!-- Three.js draws the bowl here -->
       <canvas class="hero__canvas" id="bowl-canvas" aria-hidden="true"></canvas>
 
@@ -93,25 +84,39 @@
         <img src="assets/noodle-bowl.svg" alt="A bowl of rice noodle soup with egg, beef and herbs" width="640" height="640">
       </div>
 
-      <p class="hero__kanji" aria-hidden="true">月屋台</p>
-      <p class="hero__sign status-sign" data-open-status hidden></p>
-
-      <p class="hero__slogan" id="hero-slogan">
-        Broth on the fire since dawn.<br>Doors open until midnight.
-      </p>
-
-      <div class="hero__actions" id="hero-actions">
-        <a class="btn" href="#menu" data-scroll-to="#menu">See the menu</a>
-        <button class="btn btn--ghost" type="button" data-open-booking>Book a table</button>
+      <div class="hero__copy">
+        <h1 class="hero__title" id="hero-title" aria-label="Asian restaurant in Paris">
+          <span class="hero__line" aria-hidden="true">Asian</span>
+          <span class="hero__line" aria-hidden="true">restaurant</span>
+          <span class="hero__line hero__line--place" aria-hidden="true">in Paris</span>
+        </h1>
+        <p class="hero__slogan">Ramen, pho, dumplings and wok dishes, cooked over open flame. Eat in or order for pickup.</p>
+        <div class="hero__actions">
+          <a class="btn btn--large" href="#menu-sheet" data-scroll-to="#menu-sheet">See the menu</a>
+          <button class="btn btn--large btn--ghost" type="button" data-open-booking>Book a table</button>
+        </div>
+        <div class="hero__facts">
+          <p class="status-sign" data-open-status hidden></p>
+          <p>14 rue des Lanternes, 75011 Paris</p>
+          <p>Tue–Thu 17:00–23:00, Fri–Sat until 01:00, Sun 16:00–22:00</p>
+        </div>
       </div>
 
-      <div class="hero__hint" id="hero-hint">
-        <span>Scroll down</span>
-        <i aria-hidden="true"></i>
+      <p class="hero__kanji" aria-hidden="true">月屋台</p>
+    </section>
+
+    <!-- ============ 2. POPULAR DISHES (picked in js/data.js) ============ -->
+    <section class="popular" id="popular" aria-labelledby="popular-title">
+      <div class="container">
+        <div class="popular__head">
+          <h2 class="section-title" id="popular-title">Popular dishes</h2>
+          <a class="popular__all" href="#menu-sheet" data-scroll-to="#menu-sheet">Full menu, 26 dishes and drinks</a>
+        </div>
+        <div class="popular__list" id="popular-list"></div>
       </div>
     </section>
 
-    <!-- ============ 2. MENU ============ -->
+    <!-- ============ 3. MENU ============ -->
     <section class="menu" id="menu" aria-labelledby="menu-title">
       <!-- the menu arrives crumpled: scrolling through the fold smooths it out -->
       <div class="menu__fold" data-fold>
@@ -170,11 +175,11 @@
         <div class="about__text">
           <h2 class="section-title" id="about-title">A stall that grew out of a cart</h2>
           <p>Tsuki Yatai started as a cart with a single pot at a riverside night market: eight stools, paper lanterns and a queue until one in the morning. Chef Hana Nguyen, daughter of a Japanese ramen cook and a Vietnamese broth seller, still makes the base the family way: fourteen hours, charred onion and no shortcuts.</p>
-          <p>We moved indoors but kept what matters: an open kitchen, a loud wok and the feeling that you ducked in for a bite somewhere between Hanoi and Osaka.</p>
+          <p>Today we cook on rue des Lanternes, in the 11th arrondissement of Paris, and we kept what matters: an open kitchen, a loud wok and the feeling that you ducked in for a bite somewhere between Hanoi and Osaka.</p>
           <dl class="facts">
             <div><dt>Broth simmers</dt><dd>14 h</dd></div>
             <div><dt>Seats</dt><dd>42</dd></div>
-            <div><dt>Last order</dt><dd>00:30</dd></div>
+            <div><dt>Last order, Fri–Sat</dt><dd>00:30</dd></div>
           </dl>
           <p class="about__sign">Hana Nguyen, chef and owner</p>
         </div>
@@ -193,18 +198,18 @@
         <p>On Fridays and Saturdays we're full by 8 pm. Book ahead, or order for pickup.</p>
         <div class="footer__buttons">
           <button class="btn btn--large" type="button" data-open-booking>Book a table</button>
-          <button class="btn btn--large btn--ghost" type="button" data-scroll-to="#menu">Order for pickup</button>
+          <button class="btn btn--large btn--ghost" type="button" data-scroll-to="#menu-sheet">Order for pickup</button>
         </div>
       </div>
 
       <div class="footer__grid">
         <div class="footer__item">
           <h3>Address</h3>
-          <p>Lyktgränd 7<br>602 24 Norrköping, Sweden</p>
+          <p>14 rue des Lanternes<br>75011 Paris, France</p>
         </div>
         <div class="footer__item">
           <h3>Phone &amp; email</h3>
-          <p><a href="tel:+46111234567">+46 11 123 45 67</a><br>
+          <p><a href="tel:+33199001234">+33 1 99 00 12 34</a><br>
              <a href="mailto:hello@tsuki-yatai.example">hello@tsuki-yatai.example</a></p>
         </div>
         <div class="footer__item">
@@ -236,7 +241,7 @@
       <div class="footer__bottom">
         <span class="brand__seal brand__seal--small" aria-hidden="true">月</span>
         <p class="disclaimer">A fictional restaurant. All details are made up. Food photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> and Wikimedia Commons (Daderot, Andy Li; CC0). 3D bowl: <a href="https://sketchfab.com/3d-models/a-bowl-of-noodle-soup-a4475b81ba7b4d589faeba319b58b30e" target="_blank" rel="noopener">A bowl of noodle soup</a> by cathole_1, CC BY 4.0.</p>
-        <p class="copyright">Designed &amp; built by <button type="button" class="link-btn" data-open-project>Zakharii</button>, 2026</p>
+        <p class="copyright">Designed and built by Zakharii, 2026. <button type="button" class="link-btn" data-open-project>About this project</button> <a href="/source/#tsuki-yatai/index.html">Source code</a></p>
       </div>
     </div>
   </footer>
@@ -273,7 +278,7 @@
       <ol class="track" id="track-steps">
         <li data-step="0"><span class="track__dot"></span><div><strong>Order received</strong><small>The kitchen has your ticket</small></div></li>
         <li data-step="1"><span class="track__dot"></span><div><strong>In the wok</strong><small>Noodles in, broth on</small></div></li>
-        <li data-step="2"><span class="track__dot"></span><div><strong>Ready for pickup</strong><small>Lyktgränd 7, at the counter</small></div></li>
+        <li data-step="2"><span class="track__dot"></span><div><strong>Ready for pickup</strong><small>14 rue des Lanternes, at the counter</small></div></li>
       </ol>
       <p class="track__demo">Demo only: no real order was placed.</p>
       <button type="button" class="btn btn--large drawer__cta" id="track-done">Done</button>
@@ -313,7 +318,7 @@
           <input id="booking-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
         </label>
         <label class="field">Phone
-          <input id="booking-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+46 …">
+          <input id="booking-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+33 …">
         </label>
         <div class="booking__row">
           <label class="field">Date
@@ -352,12 +357,12 @@
 
     <h3>What's inside</h3>
     <ul class="project__list">
-      <li><strong>Scroll-driven 3D hero.</strong> A 3D noodle bowl (model by cathole_1, CC BY 4.0) in Three.js, pinned with GSAP ScrollTrigger, spinning and zooming with the scroll. Smooth wheel scrolling by Lenis, native touch on phones.</li>
+      <li><strong>The product on the first screen.</strong> What, where and when beside a 3D noodle bowl (model by cathole_1, CC BY 4.0) in Three.js that turns with the scroll. Smooth wheel scrolling by Lenis, native touch on phones.</li>
       <li><strong>A menu that unfolds from crumpled paper.</strong> The sheet is cut into rigid facets with straight creases and already carries the printed menu: the page's own words, photos and rules are copied onto it. Scrolling turns the facets back into the plane, then the real menu takes over on the same creased paper without a jump.</li>
       <li><strong>Flash-camera photos.</strong> Every dish is a print from an old point-and-shoot, with grain and a seven-segment date drawn in SVG.</li>
       <li><strong>Ordering flow.</strong> Add dishes, change quantities, pick a pickup time and follow a demo order. The basket is saved in the browser.</li>
       <li><strong>Menu with filters and quick view.</strong> Category tabs with keyboard support, vegetarian and spicy filters, allergen info.</li>
-      <li><strong>Table booking</strong> with validation and time slots, and a live "open now" status in Swedish time.</li>
+      <li><strong>Table booking</strong> with validation and time slots, and a live "open now" status in Paris time.</li>
       <li><strong>Built to be fast.</strong> 3D renders only while visible, pixel ratio is capped, shadows are off on phones, images are lazy-loaded and reduced-motion is respected.</li>
     </ul>
 

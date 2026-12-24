@@ -355,7 +355,7 @@ Where the build differs from the direction contract (the code wins): the hero co
 
 ## Tsuki Yatai — a night market on paper
 
-A noodle bar told as the paper of a street stall after dark: the menu is thin newsprint, the photos are flash prints, the order is a thermal receipt, and everything sits on the black street.
+An Asian restaurant in Paris told as the paper of a street stall after dark. The first screen answers what, where and when; four popular dishes with prices come next. The look: the menu is thin newsprint, the photos are flash prints, the order is a thermal receipt, and everything sits on the black street.
 
 ### Colour
 Dark street ground; paper is the only light surface; red is the stamp.
@@ -371,15 +371,17 @@ Dark street ground; paper is the only light surface; red is the stamp.
 | `--date` | `#ff8a2a` | The camera's burnt-in date on prints |
 
 ### Type
-- **Dela Gothic One** for signs and titles (uppercase in the hero).
+- **Dela Gothic One** for signs and titles.
 - **Zen Kaku Gothic New** for text.
-- **Martian Mono** for small print: captions, the open sign, the credit bar.
+- **Martian Mono** for small print: captions, prices, the open sign.
 
 ### Signature components
-- **Bowl hero**: a Three.js bowl (GLB by cathole_1, CC BY) turns as you scroll and overlaps the two-line name; a flat SVG bowl stands in without WebGL.
+- **First screen**: "Asian restaurant in Paris", both main buttons, open sign, address and hours on the left; a Three.js bowl (GLB by cathole_1, CC BY) on the right turns as you scroll, never pinned. Phones put the bowl above the words.
+- **Popular dishes** (`.pick`): square flash prints with name, price and a red order button.
+- **Address line** (`.top-line`): All projects, the address and the phone above the header. The author credit lives in the footer.
 - **Crumpled menu** (`js/crumple.js`, `js/paper-menu.js`, `js/sheet-print.js`): about 150 large Voronoi facets fold the sheet into a wad; the paper carries the printed menu, copied from the HTML sheet's own boxes, words, photos and dates (measured untilted under `.is-measured`); scrolling through a pinned stage eases it flat, creases a little darker while crumpled, then the HTML menu takes over pixel for pixel. On a tall phone the paper is as long as the screen. The hint and button fade while it opens.
 - **Flash prints** (`js/stamp.js`): white-bordered photos with a hand tilt per id and a seven-segment date imprint; a print shows its subject in words when the photo fails.
-- **Open sign** (`.status-sign`): live open or closed state in Stockholm time; one per screen (header on wide screens, hero on narrow ones).
+- **Open sign** (`.status-sign`): live open or closed state in Paris time, on the first screen and in the footer.
 - **Receipt drawer**: the order as a thermal receipt.
 
 ### Motion
@@ -388,35 +390,29 @@ GSAP ScrollTrigger: the bowl turn, the menu unfolding, a pinned horizontal galle
 ### Layout
 Max width 1200px, gutter `clamp(16px, 4vw, 48px)`. The menu is one sheet with tabs (a fading edge on phones shows they swipe) and two dish columns on desktop.
 
-## Velmont — a mechanical watch in the dark
+## Velmont — a quiet dark watch shop
 
-A watch house told by one watch: the first screen is the Nocturne under a moving gold-velvet sky, the scroll takes it apart and puts it back, and the boutique sits right underneath.
+A shop first: the watch, its price and its straps on the first screen, all six models right after, then how it works, which size fits, and delivery terms. The watches carry all the colour.
 
 ### Colour
-Near-black ground, one gold, warm white text. No second accent.
+Flat dark grounds, one gold. No gradients, glitter or glow.
 
-| Token / value | Role |
-|---|---|
-| `#070707` | Page ground |
-| `--gold` `#e4c185` | Kickers, rules, prices, outlined buttons |
-| `--line` `#cba86770` | Thin gold borders |
-| `#f7f1e8`, `#c7c1b6` | Text and secondary text |
+| Token | Value | Role |
+|---|---|---|
+| `--ground` | `#0f0e0c` | Page |
+| `--plate` | `#1f1c18` | The backdrop a watch is photographed on |
+| `--rule` | `#35302a` | Hairlines |
+| `--ink` / `--muted` | `#f3ede2` / `#b9b0a2` | Text, secondary text |
+| `--gold` | `#dcbb7d` | The buy button, the chosen strap, the mark |
 
 ### Type
-- **Cormorant** for display: the model name, chapter titles, product names.
-- **Manrope** for everything else; kickers are uppercase with wide tracking and a 36px gold rule before them.
-- The signature is an SVG in two halves (`#sigL`, `#sigR`) that part around the watch when it faces you and close up behind it when it turns.
+- **Cormorant** (500) for model names and headings, **Manrope** for everything else. Prices are Manrope with tabular figures. No labels above headings.
 
 ### Signature components
-- **Live watch**: raw WebGL 2 with one hand-written shader (`w.vert`, `w.frag`) shared with the offline renderer, procedural meshes generated in Python (movement wheels share one tooth pitch and mesh in phase), an engraved caseback texture, and a canvas 1.7 times its box so turning never crops it. The strap is two leather halves on a loop: alligator grain from a height map (`model/leather.py`, bump-mapped in the shader), smooth lining, cream stitching, a tang buckle on the 12 o'clock half (hidden behind the case in the hero, seen when the watch turns), two keepers and punched holes.
-- **Scroll story**: five steps (Nocturne, Anatomy, Movement, Assembly, Collection) over 540vh; the dial slides back in the plane of the watch, raised above the movement, before it settles.
-- **Living velvet**: the background picture itself sways and glints in a small shader; the still image stays without WebGL.
-- **Onward rule**: the last chapter ends with a gold line drawn by the scroll and "Shop the collection" under it; the boutique follows directly.
-- **Boutique dialogs**: product, compare and bag open and close with a short rise; product tabs have a sliding gold bar.
-
-### Motion
-The wheel glides (half speed inside the story), the watch eases toward the pointer and keeps a flick, step dots and links tween the page. Reduced motion turns all of it off.
+- **Turntable** (`turntable()` in `watch.js`): a watch turned by hand, live WebGL over a rendered photo; used on the first screen and in every product window.
+- **Scroll story** (`#inside`, 330vh): the Nocturne comes apart with a name and a use for every part, shows its movement, closes, and ends with a buy button. Pre-rendered frames replace it without WebGL.
+- **True-scale size guide**: every plate is 56 mm wide; `frame` in `shop.js` says how many millimetres each picture covers.
+- **Windows**: product, compare, bag, information.
 
 ### Layout
-Full-bleed sticky stage for the story; boutique max width 1800px with a three-column grid (one column on phones). Pre-rendered images in `velmont/` back every 3D view when WebGL is missing.
-
+Max width 1680px. Buttons and plates are square or 3px. Collection: three columns, two on phones. On phones the first screen fits watch, name, price, straps and both buttons.

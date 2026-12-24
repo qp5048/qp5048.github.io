@@ -1,85 +1,150 @@
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], intro=$('#intro'),shop=$('#shop'),canvas=$('#watch'),poster=$('#poster'),display=$('#display'),drag=$('#drag'),skip=$('#skip'),screenEl=$('#screen'),sigL=$('#sigL'),sigR=$('#sigR');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t)},reduce=matchMedia('(prefers-reduced-motion: reduce)');
 // share of the remaining distance covered per 60 Hz frame, corrected for the real frame time
 const follow=(dt,rate=.2)=>1-Math.pow(1-rate,Math.min(dt,64)/16.7);
-let cache=new Map(),fallback=false,drawGL,renderID,progress=0,spin=0,tilt=0,spinGoal=0,tiltGoal=0,steerID=0,steerLast=0,flick=null,turnID,dragging=null,skipTimer;
-const steps=[0,1.07,2.14,3.24,4.4],titles=['Nocturne','Anatomy','Movement','Assembly','Collection'];
-const stepY=i=>(intro.offsetHeight-screenEl.offsetHeight)*steps[i]/4.4,inIntro=()=>scrollY<intro.offsetHeight;
-function go(i){glideTo(stepY(i))}
-$('.steps').innerHTML=titles.map((s,i)=>'<button aria-label="'+s+'" title="'+s+'" data-step="'+i+'"></button>').join('');
-$$('.steps button').forEach((el,i)=>el.onclick=()=>go(i));
-$('#down').onclick=()=>go(steps.findIndex(x=>x>progress+.12));
-const labels=[['Sapphire crystal',.152,.336,1],['Bezel',.232,.304,0],['Hands',.319,.413,1],['Dial',.409,.406,0],['Movement',.551,.58,1],['Case',.659,.47,0],['Caseback',.775,.674,1]];
-$('#annotations').innerHTML=labels.map(([s,y,x,right])=>'<div class="note '+(right?'right':'')+'" style="bottom:'+((1-y)*100)+'%">'+s+'</div>').join('');
-function fade(el,a,active=false){el.style.opacity=a;el.style.visibility=a<.002?'hidden':'visible';el.style.pointerEvents=active&&a>.65?'auto':'none'}
-function schedule(){if(!renderID)renderID=requestAnimationFrame(render)}
-function renderNow(){cancelAnimationFrame(renderID);render()}
+const inside=$('#inside'),stage=$('#stage'),display=$('#display'),canvas=$('#watch'),poster=$('#poster');
+
+// ---------- The scroll story: the Nocturne opens, shows its movement and closes again ----------
+const OVER=1.7,LAST=3.3; // the canvas is larger than its box, so a turning watch is never cropped
+const parts=[
+ ['Sapphire crystal','Resists everyday scratches',.152,.336,1],
+ ['Bezel','Holds the crystal',.232,.304,0],
+ ['Hands','Readable at an angle',.319,.413,1],
+ ['Dial','Open at six',.409,.406,0],
+ ['Movement','Self-winding',.551,.58,1],
+ ['Case','41 mm, yellow gold',.659,.47,0],
+ ['Caseback','Engraved',.775,.674,1]];
+$('#annotations').innerHTML=parts.map(([name,use,y,,right])=>`<div class="note ${right?'right':''}" style="bottom:${(1-y)*100}%"><b>${name}</b><span>${use}</span></div>`).join('');
+let drawStory,storyFallback=false,storyID=0,storyLoaded=false;
+const frames=new Map();
+const storyTop=()=>inside.getBoundingClientRect().top+scrollY,storyRun=()=>Math.max(1,inside.offsetHeight-stage.offsetHeight);
+const onStage=()=>{const r=inside.getBoundingClientRect();return r.top<innerHeight*1.2&&r.bottom>-innerHeight*.2};
+function fade(el,a){el.style.opacity=a;el.style.visibility=a<.002?'hidden':'visible'}
+function schedule(){if(!storyID)storyID=requestAnimationFrame(render)}
 function render(){
- renderID=0;if(!inIntro())return;
- const w=screenEl.clientWidth,h=screenEl.clientHeight,side=display.offsetWidth,portrait=w<=h,narrow=w<701;
- progress=clamp(scrollY/Math.max(1,intro.offsetHeight-h))*4.4;
- const q=progress,b=sm(.07,.96,q),d=sm(1.19,2.02,q),c=sm(2.28,3.16,q),end=sm(3.43,4.36,q),story=d-end,assembly=b-d;
- const noteVis=sm(.78,.97,q)*(1-sm(1.17,1.36,q)),home=1-sm(.06,.57,q);
- fade($('#screen h1'),home);fade($('.model'),home);fade($('#turn'),home,true);fade($('#down'),1-sm(3.65,4.04,q),true);
- fade($('.sky'),1-.83*sm(.1,.99,q));fade(flow,1-.83*sm(.1,.99,q));animateFlow();fade($('#annotations'),noteVis);
- $('#down').classList.toggle('rest',portrait&&d>.35);
+ storyID=0;if(!onStage())return;
+ if(!storyLoaded){storyLoaded=true;createRenderer(canvas).then(d=>{drawStory=d}).catch(console.warn).finally(()=>{storyFallback=!drawStory;schedule()})}
+ const w=stage.clientWidth,h=stage.clientHeight,side=display.offsetWidth,portrait=w<=h,narrow=w<701;
+ const q=clamp(-inside.getBoundingClientRect().top/storyRun())*LAST;
+ // b: parts lift apart, d: they close behind the movement, c: the dial returns
+ const b=sm(.07,.96,q),d=sm(1.19,2.02,q),c=sm(2.28,3.16,q),assembly=b-d;
+ const notes=sm(.72,.95,q)*(1-sm(1.17,1.36,q));
+ fade($('#annotations'),notes);
+ fade($('#anatomy'),1-sm(1.17,1.36,q));
  fade($('#mechanics'),sm(1.67,2,q)*(1-sm(2.32,2.67,q)));
- fade($('#craft'),sm(2.83,3.15,q)*(1-sm(3.47,3.85,q)));
- fade($('#choose'),sm(3.94,4.35,q));
- $('#choose').style.setProperty('--draw',sm(4.02,4.4,q));
- drag.style.display=q<.03?'block':'none';
- const front=Math.round(spinGoal/(2*Math.PI))*2*Math.PI;
- if(q>.03&&!dragging&&(spinGoal!==front||tiltGoal)){cancelAnimationFrame(turnID);aim(front,0)}
- const active=steps.reduce((a,x,i)=>Math.abs(q-x)<Math.abs(q-steps[a])?i:a,0);
- $$('.steps button').forEach((e,i)=>e.classList.toggle('active',i===active));
- const away=(Math.atan2(Math.sin(spin),Math.cos(spin)))*(1-sm(0,.68,q)),turn=sm(.03,.94,1-Math.cos(away)),swing=Math.sin(away);
- // the two halves of the signature part around the watch while it faces you and close up behind it when it turns
- const shut=685*(1-sm(.25,.95,Math.cos(away)));
- sigL.setAttribute('transform','translate('+shut+',0)');sigR.setAttribute('transform','translate('+(-shut)+',0)');
- let az=-.36-.02*b+.15*d+.27*c-.56*end+away,el=-.04-1.105*b+.915*d+.32*c-.07*end+tilt*home,roll=-.39+.635*b-.065*d-.41*c-.04*end;
- let width=4.2+2.7*b-4.24*d-.62*c+2.16*end+1.6*turn;
+ fade($('#craft'),sm(2.83,3.12,q));
+ $('#craft').style.pointerEvents=q>3?'auto':'none';
+ const az=-.36-.02*b+.15*d+.27*c,el=-.04-1.105*b+.915*d+.32*c,roll=-.39+.635*b-.065*d-.41*c,width=4.2+2.7*b-4.24*d-.62*c;
  const zoom=portrait?Math.max(.82,side/h/.75):1;
  const artFit=portrait?Math.min(side*.7,h*(h<=700?.33:.37))/side:Math.min(.91,w*.464/side);
- const scale=1+(1/zoom-1)*assembly+(artFit-1)*story+(portrait?Math.min(0,h*.50/side-1):-.04)*end;
- const dy=mix((portrait?(narrow?.556:.54):.465),.50,b)*(1-d)+d*(portrait?(h<=700?.33:.35):.50);
- const dx=portrait?0:w*(.21*d-.429*c+.409*end);
+ const scale=1+(1/zoom-1)*assembly+(artFit-1)*d;
+ const dy=mix(portrait?.54:.53,portrait?.56:.53,b)*(1-d)+d*(portrait?(h<=700?.35:.37):.53);
+ const dx=portrait?0:w*(.21*d-.429*c);
  display.style.top=dy*h+'px';display.style.left=w/2+dx+'px';display.style.transform='translate(-50%,-50%) scale('+scale+')';
- const anns=$('#annotations');anns.style.top='50%';anns.style.transform='translate(-50%,-50%) scale('+(1/zoom)+')';
- if(noteVis){
+ $('#annotations').style.top=(portrait?56:53)+'%';$('#annotations').style.transform='translate(-50%,-50%) scale('+(1/zoom)+')';
+ if(notes){
   const outer=Math.min(.455,(w*.438*zoom)/side);
-  $$('.note').forEach((el,i)=>{const [,y,x,right]=labels[i];if(i===6&&narrow){el.style.left=(.5-outer)*100+'%';el.style.right='41%';el.classList.remove('right')}
-   else{el.classList.toggle('right',Boolean(right));el.style.left=(right?x:.5-outer)*100+'%';el.style.right=(right?.5-outer:1-x)*100+'%'}})
+  $$('.note').forEach((note,i)=>{const [,,,x,right]=parts[i];
+   if(i===6&&narrow){note.style.left=(.5-outer)*100+'%';note.style.right='41%';note.classList.remove('right')}
+   else{note.classList.toggle('right',Boolean(right));note.style.left=(right?x:.5-outer)*100+'%';note.style.right=(right?.5-outer:1-x)*100+'%'}})
  }
- if(drawGL){
-   drawGL({az,el,roll,width,cam:9+3*assembly,assembly,b,d,c,end,side,turn,swing,away,scale,over:OVER});
-   canvas.style.visibility='visible';poster.hidden=true;
- }else{
-   const step=(Math.round(away*18/Math.PI)%36+36)%36;
-   const frame=Math.round(30*b+26*d+26*c+22*end);
-   const sequence=i=>(i===0||i===104?'v00':'f'+i)+'.webp';
-   const spinView=i=>'spin'+String((i+36)%36).padStart(2,'0')+'.webp';
-   const turning=frame===0&&step;
-   const file=turning?spinView(step):sequence(frame);
-   const load=src=>{
-    if(cache.has(src))return cache.get(src);
-    const im=new Image();im.onload=()=>{if(!drawGL&&file===src)schedule()};im.src=src;cache.set(src,im);
-    if(cache.size>29)cache.delete(cache.keys().next().value);
-    return im;
-   };
-   if(file!==poster.getAttribute('src')){
-    const im=load(file);if(im.complete&&im.naturalWidth)poster.src=file;
-    else im.onload=()=>schedule();
+ if(drawStory){
+  drawStory({az,el,roll,width,cam:9+3*assembly,assembly,b,d,c,side,strap:0,over:OVER});
+  canvas.style.visibility='visible';poster.hidden=true
+ }else if(storyFallback)storyFrame(Math.round(30*b+26*d+26*c))
+}
+// without WebGL the same story plays from rendered pictures
+function storyFrame(n){
+ const file=i=>i?'f'+i+'.webp':'v00.webp';
+ const load=i=>{const src=file(i);if(!frames.has(src)){const im=new Image();im.onload=schedule;im.src=src;frames.set(src,im);if(frames.size>29)frames.delete(frames.keys().next().value)}return frames.get(src)};
+ if(poster.getAttribute('src')!==file(n)){const im=load(n);if(im.complete&&im.naturalWidth)poster.src=file(n)}
+ for(let i=1;i<=5;i++){if(n+i<83)load(n+i);if(n-i>0)load(n-i)}
+}
+canvas.onwebglcontextlost=e=>{e.preventDefault();drawStory=null;storyFallback=true;poster.hidden=false;canvas.style.visibility='hidden';schedule()};
+canvas.onwebglcontextrestored=()=>createRenderer(canvas).then(d=>{drawStory=d;schedule()}).catch(console.warn);
+
+// ---------- A watch you turn by hand: the first screen and every product window ----------
+// viewer holds an <img> (a rendered photo) and a <canvas> (the live model, once it has loaded)
+function turntable(viewer,i,band=0){
+ const m=models[i],cv=viewer.querySelector('canvas'),photo=viewer.querySelector('img'),preloads=new Map();
+ let view='side',angle=0,tilt=0,goal=0,tiltGoal=0,steerID=0,steerLast=0,flick=null,grab=null,draw=null,anim=0,pending=0,request=0,reveal=false,alive=true;
+ function frame(t){
+  if(t===0)return 'v'+i+band+'.webp';
+  if(!i&&!band)return 'spin'+String(t).padStart(2,'0')+'.webp';
+  return 'rot/'+i+band+'-'+t+'.webp'
+ }
+ function fetchView(url){
+  if(!preloads.has(url)){const im=new Image();im.src=url;preloads.set(url,im);if(preloads.size>15)preloads.delete(preloads.keys().next().value)}
+  return preloads.get(url)
+ }
+ function repaint(){if(!pending)pending=requestAnimationFrame(paint)}
+ function paint(){
+  pending=0;if(!alive)return;
+  const rev=++request,rotate=view==='side',count=i||band?24:36;
+  viewer.setAttribute('aria-valuenow',(Math.round(angle*180/Math.PI)%360+360)%360);
+  const step=(Math.round(angle*count/(Math.PI*2))%count+count)%count;
+  viewer.dataset.view=view;viewer.classList.toggle('revolving',Boolean(rotate&&step));
+  if(draw&&rotate){
+   const turn=sm(.03,.94,1-Math.cos(angle));
+   draw({az:angle-.36,el:-.04+tilt,roll:-.39,width:4.2+1.6*turn,turn,side:viewer.clientWidth,strap:m.codes[band]});
+   // the still photos sit 6% left; the live view drifts there as it comes back to the front
+   cv.style.transform='translateX('+(-6*(1-turn))+'%)';
+   cv.hidden=false;photo.hidden=true;fadeIn(cv)
+  }else{
+   const url=rotate?frame(step):view==='movement'?'movement.webp':view+i+(band||'')+'.webp',im=fetchView(url);
+   const apply=()=>{if(rev===request){cv.hidden=true;photo.hidden=false;photo.src=url;fadeIn(photo)}};
+   if(im.complete&&im.naturalWidth)apply();else im.onload=apply;
+   if(rotate&&(step||grab))for(let k=1;k<=2;k++){fetchView(frame((step+k)%count));fetchView(frame((step+count-k)%count))}
+  }
+ }
+ function fadeIn(el){if(reveal){reveal=false;if(!reduce.matches)el.animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease-out'})}}
+ createRenderer(cv,i).then(d=>{if(alive){draw=d;repaint()}else d?.dispose()}).catch(()=>repaint());
+ cv.onwebglcontextlost=e=>{e.preventDefault();draw=null;repaint()};
+ // the watch eases toward the angle under the pointer instead of jumping to it
+ function steer(now){
+  const k=follow(now-(steerLast||now-16.7),.22);steerLast=now;
+  angle+=(goal-angle)*k;tilt+=(tiltGoal-tilt)*k;
+  if(Math.abs(goal-angle)+Math.abs(tiltGoal-tilt)<1e-4){angle=goal;tilt=tiltGoal;steerID=steerLast=0}else steerID=requestAnimationFrame(steer);
+  pending||paint()
+ }
+ function aim(a,t=tiltGoal){goal=a;tiltGoal=t;if(reduce.matches){angle=a;tilt=t;return repaint()}if(!steerID)steerID=requestAnimationFrame(steer)}
+ function snap(a,t=0){cancelAnimationFrame(steerID);steerID=steerLast=0;angle=goal=a;tilt=tiltGoal=t}
+ viewer.onpointerdown=e=>{
+  if(view!=='side'||e.button)return;cancelAnimationFrame(anim);flick=null;
+  grab=[e.clientX,e.clientY,goal,tiltGoal];viewer.setPointerCapture(e.pointerId)
+ };
+ viewer.onpointermove=e=>{
+  if(!grab)return;
+  const a=grab[2]+(e.clientX-grab[0])*.014,now=performance.now();
+  flick=[a,now,flick&&now>flick[1]?mix(flick[2],(a-flick[0])/(now-flick[1]),.6):0];
+  aim(a,e.pointerType==='mouse'?clamp(grab[3]+(e.clientY-grab[1])*.004,-.36,.36):tiltGoal)
+ };
+ // a quick release keeps the watch turning for a moment
+ viewer.onlostpointercapture=()=>{if(grab&&flick&&performance.now()-flick[1]<90)aim(goal+clamp(flick[2]*260,-1.4,1.4));grab=flick=null};
+ viewer.onkeydown=e=>{
+  if(view!=='side'||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();cancelAnimationFrame(anim);
+  aim(e.key==='Home'?0:e.key==='End'?Math.PI:goal+(e.key==='ArrowRight'?.27:-.27),0)
+ };
+ const resize=new ResizeObserver(repaint);resize.observe(viewer);
+ return{
+  show(v,spin=false){
+   cancelAnimationFrame(anim);if(v!==view)reveal=true;view=v;snap(0);
+   viewer.tabIndex=v==='side'?0:-1;viewer.setAttribute('role',v==='side'?'slider':'img');viewer.setAttribute('aria-label',(v==='side'?'Turn the ':v+' of ')+m.name);
+   if(spin&&v==='side'&&!reduce.matches){
+    const t=performance.now(),loop=now=>{if(!alive)return;const x=sm(0,2400,now-t);snap(x*2*Math.PI);repaint();if(x<1)anim=requestAnimationFrame(loop)};
+    anim=requestAnimationFrame(loop)
    }
-   if(fallback){
-    for(let i=1;i<=5;i++){
-     if(turning){load(spinView(step+i));load(spinView(step-i))}
-     else{if(frame+i<104)load(sequence(frame+i));if(frame-i>0)load(sequence(frame-i))}
-    }
-   }
+   repaint()
+  },
+  strap(b){band=b;reveal=true;repaint()},
+  get view(){return view},
+  dispose(){alive=false;resize.disconnect();[anim,steerID,pending].forEach(cancelAnimationFrame);draw?.dispose();draw=null}
  }
 }
+
+// ---------- The WebGL renderer ----------
 // Over http the assets are fetched directly; from file:// fetch is blocked, so the same data comes from gl/*.js
-const sources=new Map(),local=location.protocol==='file:',OVER=1.7;
+const sources=new Map(),local=location.protocol==='file:';
 function bundle(key){
  return new Promise((ok,fail)=>{
   if(window.VELMONT_GL?.[key])return ok(VELMONT_GL[key]);
@@ -153,45 +218,6 @@ async function createRenderer(canvas,style=0){
  draw.dispose=()=>gl.getExtension('WEBGL_lose_context')?.loseContext();
  return draw
 }
-async function load3D(){
- drawGL=await createRenderer(canvas);
- schedule()
-}
-function activity(){
- if(!inIntro())return;clearTimeout(skipTimer);skip.classList.add('gone');
- skipTimer=setTimeout(()=>skip.classList.remove('gone'),5000)
-}
-// the watch eases toward the angle under the pointer instead of jumping to it
-function steer(now){
- const k=follow(now-(steerLast||now-16.7));steerLast=now;
- spin+=(spinGoal-spin)*k;tilt+=(tiltGoal-tilt)*k;
- if(Math.abs(spinGoal-spin)+Math.abs(tiltGoal-tilt)<1e-4){spin=spinGoal;tilt=tiltGoal;steerID=steerLast=0}else steerID=requestAnimationFrame(steer);
- drag.setAttribute('aria-valuenow',(Math.round(spin*180/Math.PI)%360+360)%360);renderNow()
-}
-function aim(x,y=tiltGoal){spinGoal=x;tiltGoal=y;if(reduce.matches)return updateSpin(x,y);if(!steerID)steerID=requestAnimationFrame(steer)}
-function updateSpin(x,y=tilt){cancelAnimationFrame(steerID);steerID=steerLast=0;spin=spinGoal=x;tilt=tiltGoal=y;drag.setAttribute('aria-valuenow',(Math.round(spin*180/Math.PI)%360+360)%360);schedule()}
-drag.onpointerdown=e=>{
- if(e.button)return;cancelAnimationFrame(turnID);dragging=[e.clientX,e.clientY,spinGoal,tiltGoal];flick=null;drag.setPointerCapture(e.pointerId)
-};
-drag.onpointermove=e=>{
- if(!dragging)return;activity();
- const x=dragging[2]+(e.clientX-dragging[0])*.012,now=performance.now();
- flick=[x,now,flick&&now>flick[1]?mix(flick[2],(x-flick[0])/(now-flick[1]),.6):0];
- aim(x,e.pointerType==='mouse'?clamp(dragging[3]+(e.clientY-dragging[1])*.004,-.55,.55):tiltGoal)
-};
-// a quick release keeps the watch turning for a moment
-drag.onlostpointercapture=()=>{
- if(dragging&&flick&&performance.now()-flick[1]<90)aim(spinGoal+clamp(flick[2]*260,-1.4,1.4));
- dragging=null;flick=null
-};
-drag.onkeydown=e=>{
- if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();activity();cancelAnimationFrame(turnID);aim(e.key==='Home'?0:e.key==='End'?Math.PI:spinGoal+(e.key==='ArrowLeft'?-.26:.26),0)
-};
-$('#turn').onclick=()=>{
- cancelAnimationFrame(turnID);activity();const t=performance.now(),from=spinGoal;
- const rotate=now=>{const x=sm(0,2200,now-t);updateSpin(x===1?from:from+x*Math.PI*2);if(x<1)turnID=requestAnimationFrame(rotate)};
- if(reduce.matches)updateSpin(spin+Math.PI/2);else turnID=requestAnimationFrame(rotate)
-};
 // Smooth page scrolling: the wheel moves a goal and the page glides after it; buttons and links use an eased tween
 let glideY=null,glideGoal=0,glideLast=0,glideID=0,tween=null;
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
@@ -201,7 +227,7 @@ function glide(now){
   const x=clamp((now-tween.t)/tween.ms),e=x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2;
   glideY=mix(tween.from,tween.to,e);if(x===1){glideGoal=tween.to;tween=null}
  }else{
-  glideY+=(glideGoal-glideY)*follow(now-(glideLast||now-16.7),.085);
+  glideY+=(glideGoal-glideY)*follow(now-(glideLast||now-16.7),.12);
   if(Math.abs(glideGoal-glideY)<.5)glideY=glideGoal
  }
  glideLast=now;scrollTo(0,glideY);
@@ -218,67 +244,14 @@ function glideTo(y,instant=reduce.matches){
 addEventListener('wheel',e=>{
  if(e.ctrlKey||reduce.matches||$('dialog[open]')||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
  e.preventDefault();
- // the 3D story turns slower than the page under it
- const unit=e.deltaMode===1?40:e.deltaMode===2?innerHeight:1,rate=(glideY??scrollY)<intro.offsetHeight-innerHeight?.5:.9;
+ // the 3D story turns a little slower than the page around it
+ const unit=e.deltaMode===1?40:e.deltaMode===2?innerHeight:1,y=glideY??scrollY,top=storyTop(),rate=y>=top-1&&y<top+storyRun()?.7:1;
  if(tween){glideGoal=glideY;tween=null}
  glideGoal=clamp((glideY===null?scrollY:glideGoal)+e.deltaY*unit*rate,0,maxScroll());
  if(glideY===null)glideY=scrollY;
- activity();if(!glideID)glideID=requestAnimationFrame(glide)
+ if(!glideID)glideID=requestAnimationFrame(glide)
 },{passive:false});
 addEventListener('keydown',e=>{if(glideY!==null&&!e.target.closest?.('dialog'))stopGlide()});
 addEventListener('pointerdown',()=>{if(glideY!==null)stopGlide()});
-addEventListener('scroll',()=>{
- if(glideY!==null&&Math.abs(scrollY-glideY)>3)stopGlide();
- const store=scrollY>=shop.offsetTop-innerHeight/2;
- document.title=store?'The collection | Velmont':'Velmont — Nocturne | Mechanical watches';
- if(inIntro()){if(scrollY>0)activity();else{clearTimeout(skipTimer);skip.classList.remove('gone')}schedule()}
-
-},{passive:true});
-addEventListener('resize',schedule);new ResizeObserver(schedule).observe(screenEl);
-canvas.onwebglcontextlost=e=>{e.preventDefault();drawGL=null;poster.hidden=false;canvas.style.visibility='hidden';schedule()};
-canvas.onwebglcontextrestored=()=>load3D().catch(console.warn);
-function init3D(){load3D().catch(console.warn).finally(()=>{if(!drawGL){fallback=true;schedule()}})}
-// Living background: the velvet picture itself moves. Its gold ribbon sways like a slow wave,
-// a gleam runs along it and the glitter twinkles. Without WebGL the still picture stays in .sky.
-const flow=$('#flow');let flowID=0,flowStep;
-(async()=>{
- const gl=flow.getContext('webgl',{alpha:false,antialias:false,depth:false});
- if(!gl)return flow.remove();
- const pic=new Image();pic.src=local?(await bundle('base').catch(()=>({}))).velvet||'':'velvet.webp';
- try{await pic.decode()}catch{return flow.remove()}
- const prog=gl.createProgram();
- [[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;uv.y=1.-uv.y;gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,`precision highp float;varying vec2 uv;uniform sampler2D pic;uniform float t;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){
- vec2 q=uv;
- // the ribbon bends up and down along its length, two slow waves on top of each other
- q.y+=.022*sin(q.x*5.2-t*.42)+.012*sin(q.x*11.-t*.31+1.7);
- q.x+=.006*sin(q.y*7.+t*.27);
- vec3 c=texture2D(pic,q).rgb;
- float lum=dot(c,vec3(.3,.55,.15));
- // a soft gleam travels along the ribbon from left to right
- float run=fract(t*.035)*1.6-.3;
- c*=1.+.55*exp(-pow((q.x-run)*3.2,2.))*smoothstep(.04,.2,lum);
- // separate grains of glitter twinkle on their own beat
- float g=h(floor(q*vec2(2400.,1500.)/2.));
- c*=1.+.9*smoothstep(.18,.45,lum)*(sin(t*(1.2+g*2.6)+g*40.)*.5+.5)*step(.55,g);
- gl_FragColor=vec4(c,1.);
-}`]].forEach(([type,src])=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh)});
- gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return flow.remove();
- gl.useProgram(prog);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- const at=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
- gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
- try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,pic)}catch{return flow.remove()}
- for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
- const time=gl.getUniformLocation(prog,'t'),t0=performance.now()-2e4;
- flowStep=now=>{
-  const k=Math.min(devicePixelRatio,1.25),w=Math.round(flow.clientWidth*k),h=Math.round(flow.clientHeight*k);
-  if(flow.width!==w||flow.height!==h){flow.width=w;flow.height=h;gl.viewport(0,0,w,h)}
-  gl.uniform1f(time,(now-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)
- };
- flowStep(performance.now());screenEl.classList.add('live');animateFlow()
-})();
-function animateFlow(){if(!flowID&&flowStep)flowID=requestAnimationFrame(tickFlow)}
-function tickFlow(now){flowID=0;if(!inIntro()||document.hidden)return;flowStep(now);if(!reduce.matches)animateFlow()}
-document.addEventListener('visibilitychange',animateFlow);
+addEventListener('scroll',()=>{if(glideY!==null&&Math.abs(scrollY-glideY)>3)stopGlide();schedule()},{passive:true});
+addEventListener('resize',schedule);new ResizeObserver(schedule).observe(stage);

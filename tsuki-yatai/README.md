@@ -1,6 +1,6 @@
-# Tsuki Yatai — night noodle bar
+# Tsuki Yatai: Asian restaurant in Paris
 
-A concept website for a fictional Asian night-market restaurant, designed and built by **Zakharii**.
+A concept website for a fictional Asian restaurant in Paris, designed and built by **Zakharii**.
 
 **Live site:** https://qp5048.github.io/tsuki-yatai/
 
@@ -8,13 +8,14 @@ Plain HTML, CSS and JavaScript (ES modules). No framework and no build step.
 
 ## Features
 
-- **Scroll-driven 3D hero.** A noodle bowl in Three.js (model "A bowl of noodle soup" by cathole_1, CC BY 4.0) under one warm light, with steam. The hero is pinned with GSAP ScrollTrigger; the bowl turns, tilts and zooms with the scroll, then shrinks away.
+- **The product on the first screen.** What, where and when, both main buttons and a live open sign beside a 3D noodle bowl in Three.js (model "A bowl of noodle soup" by cathole_1, CC BY 4.0) that turns with the scroll.
+- **Popular dishes.** Four dishes with photo, price and an order button; the list is `POPULAR` in `js/data.js`.
 - **A menu that unfolds from a crumpled sheet.** The menu arrives as a wad of paper. Scrolling smooths it out: the sheet is cut into ~150 rigid facets (Voronoi cells with straight creases) that turn back into the plane edges-first; at the end the real menu, printed on the same creased paper, takes over.
 - **Flash-camera photos.** Every dish photo is a print from an old point-and-shoot: hard flash, falloff into dark corners, grain and an orange seven-segment date drawn as SVG.
 - **Menu.** Category tabs (keyboard accessible), vegetarian and spicy filters, photo cards, a quick view with allergens and heat level.
 - **Ordering flow.** Basket drawer saved in `localStorage`, quantities, pickup times and a demo order tracker.
 - **Table booking.** Validation and time slots that follow the opening hours.
-- **Live "open now" status** calculated in Stockholm time.
+- **Live "open now" status** calculated in Paris time.
 - **Pinned horizontal gallery** on desktop, swipeable strip on phones.
 - **Performance and accessibility.** 3D renders only while visible, pixel ratio capped at 2, no real-time shadows on phones, lazy-loaded images, `prefers-reduced-motion` respected, focus states and ARIA patterns for tabs and dialogs.
 

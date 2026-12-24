@@ -2,7 +2,7 @@
 // Tsuki Yatai — main script
 //   1. Smooth scrolling (Lenis) + GSAP ScrollTrigger
 //   2. Preloader and the hero 3D scene
-//   3. Hero scroll animation (pin + scrub)
+//   3. Hero intro, the bowl turns with the scroll
 //   4. Menu and order basket (separate modules)
 //   5. Gallery, story parallax, open-now status
 //   6. Table booking and dialogs
@@ -150,39 +150,18 @@ function playIntro() {
   gsap.timeline({ defaults: { ease: "power4.out" } })
     .from(".hero__line .char", { yPercent: 110, opacity: 0, duration: 1.2, stagger: 0.045 }, 0)
     .to(introState, { rotY: 0, scale: 1, lift: 0, duration: 2, ease: "power3.out" }, 0)
-    .from([".hero__slogan", ".hero__actions", ".hero__hint", ".hero__kanji"], { opacity: 0, y: 20, duration: 1, stagger: 0.12 }, 0.5)
+    .from([".hero__slogan", ".hero__actions", ".hero__facts", ".hero__kanji"], { opacity: 0, y: 20, duration: 1, stagger: 0.12 }, 0.5)
     .from(".site-header", { opacity: 0, y: -20, duration: 0.8 }, 0.3);
 }
 
+// The page never waits for the bowl: it turns while the first screen scrolls away
 function setupHeroScroll() {
-  if (!hasGSAP) return;
-  const tl = gsap.timeline({
-    defaults: { ease: "none" },
-    scrollTrigger: {
-      trigger: "#hero",
-      start: "top top",
-      // a phone gets a shorter turn: the same story in about half the thumb travel
-      end: () => "+=" + window.innerHeight * (matchMedia("(max-width: 760px)").matches ? 1.3 : 2.4),
-      pin: true,
-      scrub: 1, // smooth inertia
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => heroScene?.setActive(self.progress < 0.999),
-      onLeave: () => heroScene?.setActive(false),
-      onEnterBack: () => heroScene?.setActive(true),
-    },
+  new IntersectionObserver(([e]) => heroScene?.setActive(e.isIntersecting)).observe(document.getElementById("hero"));
+  if (!hasGSAP || reduceMotion) return;
+  gsap.to(bowlState, {
+    rotY: "+=2.6", tilt: 0.22, ease: "none",
+    scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 1 },
   });
-
-  // Phase 1: a full turn, tilting towards you and moving closer
-  tl.to(bowlState, { rotY: Math.PI * 2, duration: 0.62 }, 0)
-    .to(bowlState, { tilt: 0.38, scale: 1.18, duration: 0.62, ease: "sine.inOut" }, 0)
-    .to(".hero__line--1", { yPercent: -120, opacity: 0, duration: 0.34 }, 0)
-    .to(".hero__line--2", { yPercent: -90, opacity: 0, duration: 0.4 }, 0.04)
-    .to("#hero-hint", { opacity: 0, duration: 0.06 }, 0)
-    .to(["#hero-slogan", "#hero-actions", ".hero__kanji", ".hero__sign"], { opacity: 0, duration: 0.18 }, 0.04)
-    // Phase 2: the bowl shrinks and drifts away, revealing the menu
-    .to(bowlState, { scale: 0.32, y: 2.8, tilt: 0.1, duration: 0.38, ease: "power2.in" }, 0.62)
-    .to(bowlState, { opacity: 0, duration: 0.14 }, 0.86);
 }
 
 // ---------------------------------------------------------
@@ -248,11 +227,11 @@ function setupAbout() {
 }
 
 // ---------------------------------------------------------
-// Open now / closed, in Stockholm time
+// Open now / closed, in Paris time
 // ---------------------------------------------------------
-function stockholmNow() {
+function parisNow() {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Stockholm", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    timeZone: "Europe/Paris", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(new Date());
   const get = (type) => parts.find((p) => p.type === type).value;
   const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
@@ -263,7 +242,7 @@ const fmtHour = (h) => `${String(Math.floor(h) % 24).padStart(2, "0")}:00`;
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function updateStatus() {
-  const { day, hour } = stockholmNow();
+  const { day, hour } = parisNow();
   const today = HOURS[day];
   const yesterday = HOURS[(day + 6) % 7];
   let open = false;
@@ -362,11 +341,14 @@ function openBooking() {
   errorEl.hidden = true;
   form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
   dateInput.min = localISO(new Date());
-  // default: today, or tomorrow if today is closed
+  // default: the first day, from today, that still has a free table
   const d = new Date();
-  if (HOURS[d.getDay()].open === null) d.setDate(d.getDate() + 1);
-  dateInput.value = localISO(d);
-  renderSlots();
+  for (let i = 0; i < 7; i++) {
+    dateInput.value = localISO(d);
+    renderSlots();
+    if (slotsEl.querySelector("input:checked")) break;
+    d.setDate(d.getDate() + 1);
+  }
   openDialog(booking);
 }
 document.querySelectorAll("[data-open-booking]").forEach((b) => b.addEventListener("click", openBooking));
