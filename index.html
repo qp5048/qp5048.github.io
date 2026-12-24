@@ -332,13 +332,14 @@
     }
   </style>
   <link rel="stylesheet" href="hub/stack.css">
+  <link rel="stylesheet" href="hub/contact.css">
 </head>
 <body>
   <div class="page">
     <main class="doors" aria-label="Choose a project">
       <span class="stack__stop" style="--n:0"></span><span class="stack__stop" style="--n:1"></span><span class="stack__stop" style="--n:2"></span><span class="stack__stop" style="--n:3"></span><span class="stack__stop" style="--n:4"></span><span class="stack__stop" style="--n:5"></span>
       <div class="stack__stage">
-      <h1 class="cover">Zakharii <span class="cover-line">Five websites, each its own world.</span></h1>
+      <h1 class="cover"><button class="cover-name" type="button" aria-haspopup="dialog" aria-label="Zakharii, contacts"><span>Zakharii</span><span>Contacts</span></button> <span class="cover-line">Five websites, each its own world.</span></h1>
 
       <!-- Button 1: the restaurant -->
       <a class="door door--tsuki" href="tsuki-yatai/">
@@ -444,7 +445,17 @@
     <footer class="foot">
       <a href="source/">Source code</a>
     </footer>
+
+    <dialog class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">I&rsquo;m taking on work now. Write to me.</h2>
+      <dl>
+        <div><dt>Email</dt><dd><a href="mailto:Zaharij729@gmail.com">Zaharij729@gmail.com</a></dd></div>
+        <div><dt>Telegram</dt><dd><a href="https://t.me/offormven" target="_blank" rel="noopener">@offormven</a></dd></div>
+      </dl>
+      <button class="contact__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </dialog>
   </div>
   <script src="hub/stack.js"></script>
+  <script src="hub/contact.js"></script>
 </body>
 </html>

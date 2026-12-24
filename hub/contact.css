@@ -1,0 +1,103 @@
+/* The name in the hub's header is a button: every three seconds it turns into
+   the word "Contacts", and a press opens the panel (hub/contact.js). */
+
+.cover-name {
+  align-self: flex-start;
+  display: inline-grid;
+  margin: 0 -.07em 0 0;
+  padding: .08em .07em .1em 0; /* room for the last letter, the clip would shave it */
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  overflow: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+.cover-name:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+.cover-name span { grid-area: 1 / 1; justify-self: start; transition: transform .55s cubic-bezier(.16, 1, .3, 1), opacity .3s; }
+.cover-name span:last-child {
+  text-decoration: underline;
+  text-decoration-thickness: .035em;
+  text-underline-offset: .1em;
+  transform: translateY(110%);
+  opacity: 0;
+}
+.cover-name.is-contacts span:first-child { transform: translateY(-110%); opacity: 0; }
+.cover-name.is-contacts span:last-child { transform: none; opacity: 1; }
+
+@media (min-width: 961px) { .cover-name { align-self: flex-end; } }
+
+/* ---- the panel ---- */
+.contact {
+  position: fixed;
+  inset: var(--bar, 142px) auto auto clamp(22px, 2.2vw, 40px);
+  width: min(560px, calc(100vw - 44px));
+  max-width: none;
+  max-height: calc(100vh - var(--bar, 142px) - 16px);
+  margin: 0;
+  padding: 30px 34px 20px;
+  overflow: auto;
+  border: 0;
+  background: #f1e6d2;
+  color: #15110e;
+  color-scheme: light;
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .25s;
+}
+.contact::backdrop { background: rgb(12 9 7 / .72); }
+@starting-style { .contact[open] { transform: translateY(-18px); opacity: 0; } }
+.contact h2 { margin: 0 56px 22px 0; font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.contact dl { margin: 0; }
+.contact dl div { padding: 14px 0 12px; border-top: 1px solid rgb(21 17 14 / .22); }
+.contact dt { font-size: .95rem; line-height: 1.4; color: #5e5142; }
+.contact dd { margin: 0; }
+.contact dd a {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: clamp(1.3rem, 6.6vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
+.contact dd a:hover { color: #a3271e; }
+.contact__close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.contact__close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.contact__close:hover { color: #a3271e; }
+.contact :focus-visible { outline: 2px solid #a3271e; outline-offset: 3px; }
+
+/* phones: a sheet at the bottom edge, under the thumb */
+@media (max-width: 960px) {
+  .contact {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 100%;
+    padding: 28px 22px max(18px, env(safe-area-inset-bottom, 0px));
+  }
+  @starting-style { .contact[open] { transform: translateY(60px); opacity: 0; } }
+  .contact__close { right: 12px; top: 16px; }
+  .is-stack:has(.contact[open]) { overflow: hidden; }
+}
+@media (min-width: 600px) and (max-width: 960px) { .contact { padding-inline: 44px; } .contact__close { right: 34px; } }
+
+@media (prefers-reduced-motion: reduce) { .cover-name span, .contact { transition: none; } }
+
+/* the Source code link keeps to its corner and leaves the name free to press */
+.is-stack .foot { left: auto; }
