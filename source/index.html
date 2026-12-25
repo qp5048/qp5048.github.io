@@ -37,7 +37,7 @@
     .id { display: flex; align-items: baseline; gap: 10px; text-decoration: none; font-weight: 600; }
     .id small { color: var(--muted); font-weight: 400; font-size: 14px; }
     .top .back { margin-left: auto; color: var(--muted); font-size: 14px; text-decoration: none; }
-    .top .back:hover { color: var(--text); }
+    @media (hover: hover) { .top .back:hover { color: var(--text); } }
 
     .wrap { flex: 1; display: grid; grid-template-columns: minmax(240px, 320px) 1fr; min-height: 0; }
 
@@ -62,7 +62,7 @@
     .tree .is-open > button::before { content: "\2212"; }
     .tree button span { color: var(--muted); font-size: 12px; margin-left: auto; }
     .tree a { color: var(--muted); padding-left: 30px; }
-    .tree a:hover, .tree button:hover { color: var(--text); background: #f1e6d208; }
+    @media (hover: hover) { .tree a:hover, .tree button:hover { color: var(--text); background: #f1e6d208; } }
     .tree a[aria-current] { color: var(--gold); background: #dda94b12; }
 
     .view { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -81,7 +81,7 @@
 
     .sites { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
     .sites a { display: block; padding: 6px 10px; border-radius: 4px; color: var(--muted); font-size: 14px; text-decoration: none; white-space: nowrap; }
-    .sites a:hover { color: var(--text); background: #f1e6d20d; }
+    @media (hover: hover) { .sites a:hover { color: var(--text); background: #f1e6d20d; } }
     .sites a[aria-current] { color: var(--gold); }
 
     .view__tabs { display: flex; gap: 2px; }
@@ -105,41 +105,77 @@
     .md img { max-width: 100%; }
     .md blockquote { margin: 0; padding-left: 14px; border-left: 1px solid var(--muted); color: var(--muted); }
 
-    .code { display: grid; grid-template-columns: auto 1fr; font: 13px/1.6 var(--font-code); tab-size: 2; min-width: max-content; }
-    .code__nums { padding: 14px 12px 40px 20px; text-align: right; color: #f1e6d240; user-select: none; border-right: 1px solid var(--line); white-space: pre; }
-    .code pre { margin: 0; padding: 14px 20px 40px; white-space: pre; }
+    /* every line is its own row: a long one can wrap under itself and keeps its number */
+    .code { margin: 0; padding: 14px 0 48px; font: 13px/1.6 var(--font-code); tab-size: 2; counter-reset: line; width: max-content; min-width: 100%; }
+    .code__line { display: block; position: relative; min-height: 1.6em; padding: 0 20px 0 calc(var(--digits, 3) * 1ch + 46px); white-space: pre; }
+    .code__line::before { counter-increment: line; content: counter(line); position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--digits, 3) * 1ch + 32px); padding-right: 12px; border-right: 1px solid var(--line); text-align: right; color: #f1e6d280; user-select: none; -webkit-user-select: none; }
+    .code.is-wrapped { width: auto; }
+    .code.is-wrapped .code__line { white-space: pre-wrap; overflow-wrap: anywhere; }
+    /* a wrapped line steps in, so it reads as one line going on */
+    .code.is-wrapped .code__line { padding-left: calc(var(--digits, 3) * 1ch + 46px + var(--in, 0) * 1ch + 2ch); text-indent: calc(var(--in, 0) * -1ch - 2ch); }
+    .code.is-wrapped .code__line::before { text-indent: 0; }
     .hljs-keyword, .hljs-built_in, .hljs-selector-tag, .hljs-meta .hljs-keyword { color: var(--gold); }
     .hljs-string, .hljs-attr, .hljs-template-string, .hljs-regexp { color: var(--green); }
-    .hljs-comment { color: #f1e6d270; font-style: italic; }
+    .hljs-comment { color: #f1e6d2a6; font-style: italic; }
     .hljs-number, .hljs-literal { color: var(--red); }
     .hljs-title, .hljs-name, .hljs-selector-class, .hljs-section { color: var(--sand); font-weight: 600; }
     .hljs-attribute, .hljs-property, .hljs-variable { color: #d9b98a; }
 
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
     .tree .tree__toggle { display: none; }
+    .sheet-bar { display: none; }
     @media (max-width: 760px) {
-      /* the file comes first; the list folds away behind one button */
-      .wrap { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-      .tree.is-shown { height: 62svh; }
-      .tree:not(.is-shown) .tree__list, .tree:not(.is-shown) .tree__count { display: none; }
-      .tree__find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-      .tree__count { grid-column: 1 / -1; margin: 0; }
-      .tree .tree__toggle { display: block; width: auto; padding: 0 16px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); font: inherit; }
+      /* the page itself scrolls, so the browser bar gets out of the way of the code */
+      html, body { height: auto; }
+      body { display: block; min-height: 100svh; }
+      .top { padding: 0 16px; min-height: 52px; }
+      .id small { display: inline; }
+      .top .sites { display: none; }
+      .top .back { padding: 14px 0 14px 16px; }
+      .wrap { display: block; }
+
+      /* one bar under the thumb of the page: which file this is, a tap opens the list */
+      .view__head { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 8px 8px 8px 16px; background: var(--panel); border-block: 1px solid var(--line); }
+      .view__path { grid-column: 1; overflow: hidden; font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; word-break: normal; direction: rtl; text-align: left; }
+      .view__meta { grid-column: 1; font-size: 13px; }
+      .view__raw, .view__tabs { display: none; }
+      .sheet-bar { display: flex; gap: 6px; grid-column: 2; grid-row: 1 / span 2; }
+      .sheet-bar button { min-width: 48px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: none; font-size: 15px; cursor: pointer; }
+      .sheet-bar button[aria-pressed="true"] { border-color: var(--muted); color: var(--gold); }
+      .sheet-bar .files { background: var(--gold); border-color: var(--gold); color: #1b1408; font-weight: 600; }
+      .view__body { overflow: visible; }
+      .view__body:has(.code:not(.is-wrapped)) { overflow-x: auto; }
+
+      /* the list is a sheet over the whole page */
+      .tree { display: none; }
+      .tree.is-shown { position: fixed; z-index: 5; inset: 0; display: flex; border: 0; background: var(--bg); }
+      .tree__find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); }
+      .tree__find input { min-height: 48px; font-size: 16px; }
+      .tree .tree__toggle { display: block; width: auto; padding: 0 16px; border: 1px solid var(--line); border-radius: 4px; }
       .tree .tree__toggle::before { content: none; }
-      .view__body table, .view__body tbody, .view__body tr, .view__body td { display: block; width: auto; }
-      .view__body thead { display: none; }
-      .view__body tr { padding: 14px 0; border-top: 1px solid var(--line); }
-      .view__body td { padding: 2px 0; border: 0; }
-      .tree { border-right: 0; border-bottom: 1px solid var(--line); }
-      .top { padding: 12px 16px; }
-      .id small { display: none; }
-      .top { flex-wrap: wrap; row-gap: 6px; }
-      .sites { order: 3; flex-basis: 100%; margin-inline: -10px; }
-      .sites a { padding-block: 10px; }
-      .tree button, .tree a { padding-block: 8px; }
-      .tree__find input { font-size: 16px; }
-      .view__head { padding: 10px 16px; }
+      .tree__find .sites { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; }
+      .sites a { padding: 11px 12px; border: 1px solid var(--line); font-size: 15px; }
+      .sites a[aria-current] { border-color: var(--gold); }
+      .tree__count { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+      .tree__list { padding-bottom: max(32px, env(safe-area-inset-bottom)); overscroll-behavior: contain; font-size: 16px; }
+      .tree button, .tree a { padding-block: 11px; }
+      .tree .tree__find button, .tree .sites a { width: auto; }
+      html:has(.tree.is-shown) { overflow: hidden; }
+
+      .code { font-size: 14px; line-height: 1.65; }
+      .code__line, .code.is-wrapped .code__line { padding-right: 14px; }
+      .code__line { padding-left: calc(var(--digits, 3) * 1ch + 24px); }
+      .code.is-wrapped .code__line { padding-left: calc(var(--digits, 3) * 1ch + 24px + min(var(--in, 0), 8) * 1ch + 2ch); text-indent: calc(min(var(--in, 0), 8) * -1ch - 2ch); }
+      .code__line::before { width: calc(var(--digits, 3) * 1ch + 14px); padding-right: 7px; font-size: 12px; line-height: calc(1.65 * 14px); }
+      .md { padding: 22px 16px 64px; }
+      .md p, .md li { font-size: 16px; line-height: 1.6; }
+      .md table, .md tbody, .md tr, .md td { display: block; width: auto; }
+      .md thead { display: none; }
+      .md tr { padding: 14px 0; border-top: 1px solid var(--line); }
+      .md td { padding: 2px 0; border: 0; }
     }
+    a, button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    @media (hover: none) { button:active, .sites a:active, .tree a:active { filter: brightness(1.5); background-color: #f1e6d21f; } .sheet-bar .files:active { background: #b98a35; } }
   </style>
 </head>
 <body>
@@ -147,7 +183,7 @@
     <a class="id" href="../">by zakharii <small>source code</small></a>
     <ul class="sites" aria-label="Jump to a site">
       <li><a href="#index.html" data-site="">Hub</a></li>
-      <li><a href="#tsuki-yatai/index.html" data-site="tsuki-yatai/">Tsuki Yatai</a></li>
+      <li><a href="#yue-lou/index.html" data-site="yue-lou/">Yue Lou</a></li>
       <li><a href="#hearthnet/index.html" data-site="hearthnet/">Hearthnet</a></li>
       <li><a href="#skolan/index.html" data-site="skolan/">Valvskolan</a></li>
       <li><a href="#tea/index.html" data-site="tea/">Hui Ji</a></li>
@@ -172,6 +208,7 @@
         <span class="view__meta"></span>
         <span class="view__tabs" hidden><button type="button" data-mode="read" aria-pressed="true">Read</button><button type="button" data-mode="code" aria-pressed="false">Code</button></span>
         <a class="view__raw" target="_blank" rel="noopener" hidden>Open raw</a>
+        <span class="sheet-bar"><button type="button" class="wrap-btn" aria-pressed="true" aria-label="Wrap long lines">Wrap</button><button type="button" class="files" aria-expanded="false">Files</button></span>
       </div>
       <div class="view__body"><p class="note">Loading the file list…</p></div>
     </main>
@@ -200,18 +237,49 @@
     const tabs = document.querySelector(".view__tabs");
     let mdMode = "read";
 
-    // phones: the list opens from its button or from the search field, and closes once a file is picked
+    // phones: the list is a sheet of its own; the site links move into it
     const tree = document.querySelector(".tree");
     const toggle = document.querySelector(".tree__toggle");
+    const filesBtn = document.querySelector(".files");
+    const wrapBtn = document.querySelector(".wrap-btn");
+    const sites = document.querySelector(".sites");
+    const phone = matchMedia("(max-width: 760px)");
+    toggle.textContent = "Close";
     const showTree = (on) => {
       tree.classList.toggle("is-shown", on);
-      toggle.setAttribute("aria-expanded", on);
-      toggle.textContent = on ? "Close" : "Files";
-      if (on) list.querySelector("a[aria-current]")?.scrollIntoView({ block: "center" });
+      filesBtn.setAttribute("aria-expanded", on);
+      if (on) { toggle.focus({ preventScroll: true }); list.querySelector("a[aria-current]")?.scrollIntoView({ block: "center" }); }
+      else if (phone.matches) filesBtn.focus({ preventScroll: true });
     };
-    toggle.addEventListener("click", () => showTree(!tree.classList.contains("is-shown")));
-    find.addEventListener("input", () => showTree(true));
+    const settle = () => {
+      if (phone.matches) document.querySelector(".tree__count").before(sites);
+      else { document.querySelector(".top .back").before(sites); tree.classList.remove("is-shown"); }
+      applyWrap();
+    };
+    filesBtn.addEventListener("click", () => showTree(true));
+    toggle.addEventListener("click", () => showTree(false));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && tree.classList.contains("is-shown")) showTree(false); });
     list.addEventListener("click", (e) => { if (e.target.closest("a")) showTree(false); });
+    // a site link keeps the list open and shows that site's files, so the next tap picks one
+    sites.addEventListener("click", () => { if (phone.matches) { find.value = ""; renderTree(); } });
+
+    // long lines wrap on phones; the button turns that off for whoever wants to scroll sideways
+    let wrap = true;
+    const applyWrap = () => {
+      wrapBtn.setAttribute("aria-pressed", wrap);
+      document.querySelector(".code")?.classList.toggle("is-wrapped", wrap && phone.matches);
+    };
+    wrapBtn.addEventListener("click", () => { wrap = !wrap; applyWrap(); });
+
+    // highlighted HTML cut into lines: a span open at the end of a line is closed and opened again on the next
+    function toLines(html) {
+      const open = [];
+      return html.split("\n").map((row) => {
+        const head = open.join("");
+        for (const m of row.matchAll(/<span[^>]*>|<\/span>/g)) m[0] === "</span>" ? open.pop() : open.push(m[0]);
+        return head + row + "</span>".repeat(open.length);
+      });
+    }
 
     let files = [];
     let loadToken = 0;
@@ -289,10 +357,12 @@
       const token = ++loadToken;
       tabs.hidden = true;
       markCurrent();
-      pathEl.textContent = p;
+      pathEl.textContent = phone.matches ? p.split("/").pop() : p;
+      pathEl.title = p;
       rawEl.hidden = !entry;
       rawEl.href = fileUrl(p);
       body.scrollTo(0, 0);
+      if (phone.matches) scrollTo(0, 0);
       if (!entry) {
         metaEl.textContent = "";
         body.replaceChildren(el("p", { className: "note", textContent: "No such file in this repository." }));
@@ -350,16 +420,22 @@
         }
       }
       metaEl.textContent = `${lines} lines · ${size(bytes)}`;
-      const code = el("code");
-      if (window.hljs && bytes <= MAX_HIGHLIGHT && lang !== "plaintext") {
-        code.innerHTML = hljs.highlight(text, { language: lang, ignoreIllegals: true }).value;
-      } else {
-        code.textContent = text;
-      }
-      const nums = el("div", { className: "code__nums", ariaHidden: "true", textContent: Array.from({ length: lines }, (_, i) => i + 1).join("\n") });
-      body.replaceChildren(...parts, el("div", { className: "code" }, nums, el("pre", {}, code)));
+      const clean = text.replace(/\r/g, "").replace(/\n$/, "");
+      const plain = document.createElement("i");
+      plain.textContent = clean;
+      const html = window.hljs && bytes <= MAX_HIGHLIGHT && lang !== "plaintext"
+        ? hljs.highlight(clean, { language: lang, ignoreIllegals: true }).value
+        : plain.innerHTML;
+      const code = el("pre", { className: "code" });
+      code.style.setProperty("--digits", String(lines).length);
+      const raw = clean.split("\n");
+      code.innerHTML = toLines(html).map((row, i) => `<span class="code__line" style="--in:${raw[i].match(/^[\t ]*/)[0].replace(/\t/g, "  ").length}">${row}</span>`).join("");
+      body.replaceChildren(...parts, code);
+      applyWrap();
     }
 
+    phone.addEventListener("change", () => { settle(); show(); });
+    settle();
     find.addEventListener("input", renderTree);
     tabs.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-mode]");
@@ -368,6 +444,7 @@
       show();
     });
     addEventListener("hashchange", show);
+    document.addEventListener("touchstart", () => {}, { passive: true }); // iPhones show :active only then
 
     fetch("files.json")
       .then((r) => r.json())

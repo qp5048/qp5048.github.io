@@ -64,7 +64,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: .18em;
 }
-.contact dd a:hover { color: #a3271e; }
+@media (hover: hover) { .contact dd a:hover { color: #a3271e; } }
 .contact__close {
   position: absolute;
   top: 20px;
@@ -80,7 +80,7 @@
   cursor: pointer;
 }
 .contact__close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.contact__close:hover { color: #a3271e; }
+@media (hover: hover) { .contact__close:hover { color: #a3271e; } }
 .contact :focus-visible { outline: 2px solid #a3271e; outline-offset: 3px; }
 
 /* phones: a sheet at the bottom edge, under the thumb */

@@ -181,3 +181,6 @@ document.querySelectorAll('[data-bag-open]').forEach((b) => b.addEventListener('
 bag.on(paintCount);
 paintCount();
 buildBag();
+
+// iPhones only show the pressed look (:active) when someone listens for touches
+document.addEventListener("touchstart", () => {}, { passive: true });

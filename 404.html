@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- the portfolio used to live at /Tsuki-Yatai/: old links land on the same page at its new address -->
-  <script>(function () { var p = location.pathname; if (/^\/Tsuki-Yatai(\/|$)/i.test(p)) location.replace((p.replace(/^\/Tsuki-Yatai/i, "") || "/") + location.search + location.hash); })();</script>
+  <!-- old links land at the new address: the portfolio used to live at /Tsuki-Yatai/, the restaurant at /tsuki-yatai/ -->
+  <script>(function () { var p = location.pathname, to = p.replace(/^\/Tsuki-Yatai(?=\/|$)/, "").replace(/^\/tsuki-yatai(?=\/|$)/, "/yue-lou") || "/"; if (to !== p) location.replace(to + location.search + location.hash); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Not found — Zakharii, web projects</title>
   <meta name="robots" content="noindex">
@@ -53,12 +53,13 @@
       min-height: 170px; padding: 18px; text-decoration: none; overflow: hidden;
       transition: transform .5s var(--ease);
     }
-    .doors a:hover, .doors a:focus-visible { transform: translateY(-6px); }
+    .doors a:focus-visible { transform: translateY(-6px); }
+    @media (hover: hover) { .doors a:hover { transform: translateY(-6px); } }
     .doors a:focus-visible { outline: 3px solid #dda94b; outline-offset: 3px; }
     .doors b { font-weight: 400; line-height: .95; font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
     .doors small { font-size: .82rem; opacity: .8; }
-    .tsuki { background: #16120f; color: #efe7da; box-shadow: 0 0 0 1px #3a3129 inset; }
-    .tsuki b { font-family: "Dela Gothic One", sans-serif; text-transform: uppercase; }
+    .yue { background: #16120f; color: #efe7da; box-shadow: 0 0 0 1px #3a3129 inset; }
+    .yue b { font-family: "Dela Gothic One", sans-serif; text-transform: uppercase; }
     .hearth { background: #000; color: #fff; box-shadow: 0 0 0 1px #333 inset; }
     .hearth b { font-family: "Bedstead Double", "Courier New", monospace; color: #ff0; }
     .valv { background: #eef0ed; color: #1b2023; border-radius: 12px; }
@@ -69,7 +70,7 @@
     .velmont b { font-family: "Velmont Cormorant", Georgia, serif; color: #f5e5c4; letter-spacing: -.02em; }
 
     .back { justify-self: start; padding: .9em 1.6em; border-radius: 999px; background: #f1e6d2; color: var(--night); font-weight: 600; text-decoration: none; transition: transform .4s var(--ease); }
-    .back:hover { transform: translateY(-2px); }
+    @media (hover: hover) { .back:hover { transform: translateY(-2px); } }
     footer { padding: 0 16px max(18px, env(safe-area-inset-bottom, 0px)); text-align: center; font-size: .82rem; color: rgb(241 230 210 / .6); }
 
     /* every door the same shape; each keeps its own colours and lettering */
@@ -100,7 +101,7 @@
     <h1 class="code">404</h1>
     <p class="lead">No page lives at this address. It may have moved, or the link lost a letter. These five are still open:</p>
     <ul class="doors" aria-label="Projects">
-      <li><a class="tsuki" href="/tsuki-yatai/"><b>Tsuki Yatai</b><small>Asian restaurant in Paris</small></a></li>
+      <li><a class="yue" href="/yue-lou/"><b>Yue Lou</b><small>Chinese restaurant in Paris</small></a></li>
       <li><a class="hearth" href="/hearthnet/"><b>Hearthnet</b><small>Teletext studio</small></a></li>
       <li><a class="valv" href="/skolan/"><b>Valvskolan</b><small>School under the rock</small></a></li>
       <li><a class="huiji" href="/tea/"><b>Hui Ji</b><small>Tea house</small></a></li>

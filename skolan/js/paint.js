@@ -26,7 +26,11 @@ function rng(seed) {
 
 function el(name, attrs = {}, parent) {
   const node = document.createElementNS(NS, name);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  for (const [k, v] of Object.entries(attrs)) {
+    // Safari ignores var() in an attribute, so colours go in as styles
+    if (k === "fill" || k === "stroke") node.style.setProperty(k, v);
+    else node.setAttribute(k, v);
+  }
   if (parent) parent.append(node);
   return node;
 }

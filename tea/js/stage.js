@@ -106,7 +106,13 @@ export function createStage(host, { fov = 30, camera = [0, 0.6, 3.2], target = [
   const look = new THREE.Vector3(...target);
   cam.lookAt(look);
 
-  let dirty = true, visible = true, raf = 0, draw = null;
+  let dirty = true, visible = true, raf = 0, draw = null, orbit = 0;
+  const from = new THREE.Vector3(...camera).sub(look); // where the camera stands, seen from the target
+  let dist = from.length();
+  function stand() {
+    cam.position.copy(from).normalize().multiplyScalar(dist).applyAxisAngle(THREE.Object3D.DEFAULT_UP, orbit).add(look);
+    cam.lookAt(look);
+  }
   const tickers = new Set();
   const resizers = new Set();
 
@@ -119,10 +125,8 @@ export function createStage(host, { fov = 30, camera = [0, 0.6, 3.2], target = [
     if (fit) {
       const v = THREE.MathUtils.degToRad(fov) / 2;
       const hz = Math.atan(Math.tan(v) * cam.aspect);
-      const dist = 1.04 * Math.max(fit[1] / 2 / Math.tan(v), fit[0] / 2 / Math.tan(hz));
-      const dir = new THREE.Vector3(...camera).sub(look).normalize();
-      cam.position.copy(look).addScaledVector(dir, dist);
-      cam.lookAt(look);
+      dist = 1.04 * Math.max(fit[1] / 2 / Math.tan(v), fit[0] / 2 / Math.tan(hz));
+      stand();
     }
     dirty = true;
     kick();
@@ -143,6 +147,8 @@ export function createStage(host, { fov = 30, camera = [0, 0.6, 3.2], target = [
   return {
     renderer, scene, camera: cam, canvas, look,
     render() { dirty = true; kick(); },
+    // walk around the table: the angle is kept within +-limit
+    orbit(da, limit = Infinity) { orbit = Math.min(limit, Math.max(-limit, orbit + da)); stand(); dirty = true; kick(); },
     // fn(t) runs every frame while registered; return value ignored
     tick(fn) { tickers.add(fn); kick(); return () => tickers.delete(fn); },
     aim(x, y, z) { look.set(x, y, z); cam.lookAt(look); dirty = true; kick(); },
@@ -171,31 +177,38 @@ export const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p +
 export const linear = (p) => p;
 export const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
 
-// Drag to turn an object around its vertical axis, with a little inertia.
-export function dragToTurn(stage, onTurn) {
+// Drag to turn something around its vertical axis. A sideways drag turns it, an
+// up-and-down swipe still scrolls the page, and a quick release keeps it going.
+export function dragToTurn(stage, onTurn, speed = 0.011) {
   const el = stage.canvas;
-  let down = false, lastX = 0, v = 0, stopSpin = null;
+  let id = null, x = 0, last = 0, v = 0, stopSpin = null;
+  const turn = (a) => { onTurn(a); stage.render(); };
+  el.style.touchAction = 'pan-y';
   el.addEventListener('pointerdown', (e) => {
-    down = true; lastX = e.clientX; v = 0;
-    el.setPointerCapture(e.pointerId);
-    if (stopSpin) { stopSpin(); stopSpin = null; }
+    if (e.button || id !== null) return;
+    id = e.pointerId; x = e.clientX; last = e.timeStamp; v = 0;
+    el.setPointerCapture(id);
+    stopSpin?.(); stopSpin = null;
   });
   el.addEventListener('pointermove', (e) => {
-    if (!down) return;
-    const dx = e.clientX - lastX; lastX = e.clientX;
-    v = dx * 0.012;
-    onTurn(v);
-    stage.render();
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - x, dt = Math.max(1, e.timeStamp - last);
+    if (!dx) return;
+    x = e.clientX; last = e.timeStamp;
+    v = v * 0.4 + ((dx * speed) / dt) * 0.6; // radians per millisecond, evened out
+    turn(dx * speed);
+    el.parentElement.classList.add('is-turned');
   });
-  const up = () => {
-    if (!down) return;
-    down = false;
-    if (reduced || Math.abs(v) < 0.002) return;
-    stopSpin = stage.tick(() => {
-      v *= 0.93;
-      onTurn(v);
-      stage.render();
-      if (Math.abs(v) < 0.0015 && stopSpin) { stopSpin(); stopSpin = null; }
+  const up = (e) => {
+    if (e.pointerId !== id) return;
+    id = null;
+    if (reduced || e.timeStamp - last > 90) return; // the finger had stopped
+    let then = performance.now();
+    stopSpin = stage.tick((now) => {
+      const dt = Math.min(40, Math.max(0, now - then)); then = now;
+      v *= Math.exp(-dt / 320);
+      turn(v * dt);
+      if (Math.abs(v) < 0.00008) { stopSpin?.(); stopSpin = null; }
     });
   };
   el.addEventListener('pointerup', up);

@@ -1,6 +1,6 @@
 // The pour at the top of the brewing page: scrolling through the section
 // plays the pre-computed pour forwards and backwards.
-import { webglAvailable, createStage, reduced } from './stage.js';
+import { webglAvailable, createStage, dragToTurn, reduced } from './stage.js';
 import { loadPour } from './pour-data.js';
 import { createPour } from './pour.js';
 import { liquorColour, teaById } from './data.js';
@@ -38,6 +38,7 @@ else {
     .then((sc) => {
       scene = sc;
       stage.scene.add(sc.group);
+      dragToTurn(stage, (a) => stage.orbit(-a * 0.7, 0.5));
       sc.setColour(liquorColour(teaById('da-hong-pao'), 1));
       host.classList.remove('cutout--loading');
       update();

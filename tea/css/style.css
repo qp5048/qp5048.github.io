@@ -78,7 +78,7 @@ body {
 img, svg, canvas { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
-a:hover { text-decoration-color: var(--seal); }
+@media (hover: hover) { a:hover { text-decoration-color: var(--seal); } }
 ::selection { background: var(--seal); color: var(--on-seal); }
 input, textarea { caret-color: var(--seal); }
 :focus-visible { outline: 3px solid var(--seal); outline-offset: 3px; }
@@ -274,7 +274,7 @@ html { scrollbar-color: var(--roast-2) var(--board-dark); }
 }
 .strip a:nth-child(2) { --paper: var(--news); rotate: -1.4deg; }
 .strip a:nth-child(3) { --paper: var(--ticket); rotate: 1deg; }
-.strip a:hover { translate: 0 -3px; }
+@media (hover: hover) { .strip a:hover { translate: 0 -3px; } }
 .strip a[aria-current="page"] { --paper: var(--seal); color: var(--on-seal); }
 
 .bag-stub {
@@ -303,7 +303,7 @@ html { scrollbar-color: var(--roast-2) var(--board-dark); }
   background: var(--paper) var(--grain);
   filter: url(#tear-c) var(--lift-0);
 }
-.bag-stub:hover { translate: 0 -3px; }
+@media (hover: hover) { .bag-stub:hover { translate: 0 -3px; } }
 .bag-stub .icon { width: .9em; height: .9em; }
 .bag-stub__count {
   display: inline-grid;
@@ -355,8 +355,8 @@ html { scrollbar-color: var(--roast-2) var(--board-dark); }
   transition: filter .12s steps(2, end);
 }
 .stub .icon { width: .85em; height: .85em; stroke-width: 2.4; }
-.stub:hover { translate: 0 -3px; }
-.stub:hover::before { filter: url(#tear-b) var(--lift-1); }
+@media (hover: hover) { .stub:hover { translate: 0 -3px; } }
+@media (hover: hover) { .stub:hover::before { filter: url(#tear-b) var(--lift-1); } }
 .stub:active { translate: 0 1px; }
 .stub:active::before { filter: url(#tear-b) var(--lift-press); }
 .stub--seal { --paper: var(--seal); color: var(--on-seal); }
@@ -376,7 +376,7 @@ html { scrollbar-color: var(--roast-2) var(--board-dark); }
   font: 700 var(--step-0)/1.2 var(--type);
   text-decoration: none;
 }
-.fist-link:hover .fist { translate: 6px 0; }
+@media (hover: hover) { .fist-link:hover .fist { translate: 6px 0; } }
 .fist { width: 82px; height: auto; aspect-ratio: 120 / 48; flex: none; transition: translate .14s steps(2, end); }
 .fist--left { scale: -1 1; }
 
@@ -520,7 +520,7 @@ p { margin: 0; text-wrap: pretty; }
 .bag__price { grid-row: 1; grid-column: 2; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .bag__qty { grid-column: 2; display: flex; align-items: center; gap: 4px; justify-self: end; }
 .bag__qty button { display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; }
-.bag__qty button:hover { background: var(--roast); color: var(--on-roast); border-color: var(--roast); }
+@media (hover: hover) { .bag__qty button:hover { background: var(--roast); color: var(--on-roast); border-color: var(--roast); } }
 .bag__qty output { min-width: 2ch; text-align: center; font-weight: 700; }
 .bag__empty { padding: 36px 0; color: var(--ink-2); }
 .bag__empty strong { display: block; margin-bottom: 6px; color: var(--ink); font: 400 var(--step-2)/1 var(--wood); text-transform: uppercase; }
@@ -755,7 +755,8 @@ p { margin: 0; text-wrap: pretty; }
 .colours li + li { margin-left: -16px; }
 .colours li:nth-child(even) { --z: 2; }
 .colours li:nth-child(4) { --z: 3; }
-.colours li:hover, .colours li:focus-within { z-index: 10; }
+.colours li:focus-within { z-index: 10; }
+@media (hover: hover) { .colours li:hover { z-index: 10; } }
 .colours .tape { left: 50%; top: -12px; translate: -50% 0; }
 .colour {
   --tilt: 0deg;
@@ -785,7 +786,7 @@ p { margin: 0; text-wrap: pretty; }
 .colour__line { font-size: var(--step--1); line-height: 1.45; }
 .colour__more { display: inline-flex; align-items: center; gap: .4em; font: 700 .8rem/1.2 var(--type); letter-spacing: .04em; }
 .colour__more .icon { width: 1em; height: 1em; }
-.colour:hover { translate: 0 -4px; }
+@media (hover: hover) { .colour:hover { translate: 0 -4px; } }
 .colour { transition: translate .14s steps(2, end); }
 
 /* three pours */
@@ -854,7 +855,7 @@ p { margin: 0; text-wrap: pretty; }
 }
 .chip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper) var(--grain); filter: url(#tear-c) var(--lift-0); }
 .chip .zh { color: var(--seal); font-size: .9em; }
-.chip:hover { translate: 0 -2px; }
+@media (hover: hover) { .chip:hover { translate: 0 -2px; } }
 .chip[aria-pressed="true"] { --paper: var(--roast); color: var(--on-roast); }
 .chip[aria-pressed="true"] .zh { color: var(--on-seal); }
 .chips li:nth-child(odd) .chip { rotate: -1.2deg; }
@@ -871,7 +872,8 @@ p { margin: 0; text-wrap: pretty; }
 .catalogue > li:nth-child(6n + 3), .catalogue > li:nth-child(6n + 5) { grid-column: span 5; }
 .catalogue > li:nth-child(even) { --z: 2; }
 .catalogue > li:nth-child(5n + 2) { --z: 3; margin-top: 18px; }
-.catalogue > li:hover, .catalogue > li:focus-within { z-index: 20; }
+.catalogue > li:focus-within { z-index: 20; }
+@media (hover: hover) { .catalogue > li:hover { z-index: 20; } }
 .catalogue > li:last-child:nth-child(6n + 1):not(:first-child) { grid-column: 3 / span 6; --z: 4; margin-top: -10px; }
 @media (min-width: 561px) {
   .catalogue > li:last-child:nth-child(6n + 1):not(:first-child) .packet { --tilt: -2.2deg; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 22px; }
@@ -953,10 +955,10 @@ p { margin: 0; text-wrap: pretty; }
 .choices__group > p { margin-bottom: 8px; font: 700 .78rem/1.2 var(--type); letter-spacing: .08em; text-transform: uppercase; }
 .choices__list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .choices__list button { min-height: 40px; padding: .35em .7em; border: 1.5px solid var(--ink); background: transparent; font: 700 .86rem/1.2 var(--type); cursor: pointer; text-align: left; }
-.choices__list button:hover:not([disabled]) { background: var(--roast); color: var(--on-roast); border-color: var(--roast); }
+@media (hover: hover) { .choices__list button:hover:not([disabled]) { background: var(--roast); color: var(--on-roast); border-color: var(--roast); } }
 .choices__list button[disabled] { opacity: .45; cursor: not-allowed; }
 .choices__list button .zh { margin-right: .3em; color: var(--seal); }
-.choices__list button:hover:not([disabled]) .zh { color: var(--on-seal); }
+@media (hover: hover) { .choices__list button:hover:not([disabled]) .zh { color: var(--on-seal); } }
 .gift__sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; --paper: var(--ticket); --tilt: -1deg; }
 .gift__sum .num { font: 400 var(--step-3)/1 var(--slab); }
 
@@ -1209,44 +1211,87 @@ p { margin: 0; text-wrap: pretty; }
    WebKit draws the SVG tear and ink filters on the CPU, so a phone showed bare kraft for seconds.
    There the torn edge is a 9-slice mask (assets/paper/torn.png, tools/torn-mask.py), which the GPU
    draws at once; the soft lift shadows step aside with the filters. */
-html.lite .scrap::before,
-html.lite .tape,
-html.lite .masthead::before,
-html.lite .strip a::before,
-html.lite .bag-stub::before,
-html.lite .stub::before,
-html.lite .stub:hover::before,
-html.lite .stub:active::before,
-html.lite .stub[disabled]::before,
-html.lite .punch label::before,
-html.lite .bag__paper::before,
-html.lite .bag__close,
-html.lite .toast::before,
-html.lite .ticket::before,
-html.lite .wrapper-disc::before,
-html.lite .chip::before {
+html.lite .scrap::before, html.lite .tape, html.lite .masthead::before, html.lite .strip a::before, html.lite .bag-stub::before, html.lite .stub::before, html.lite .stub:active::before, html.lite .stub[disabled]::before, html.lite .punch label::before, html.lite .bag__paper::before, html.lite .bag__close, html.lite .toast::before, html.lite .ticket::before, html.lite .wrapper-disc::before, html.lite .chip::before {
   filter: brightness(var(--age, 1)) !important;
   -webkit-mask-box-image: url("../assets/paper/torn.png") 16 fill / 16px round;
   mask-border: url("../assets/paper/torn.png") 16 fill / 16px round;
 }
+@media (hover: hover) { html.lite .stub:hover::before {
+  filter: brightness(var(--age, 1)) !important;
+  -webkit-mask-box-image: url("../assets/paper/torn.png") 16 fill / 16px round;
+  mask-border: url("../assets/paper/torn.png") 16 fill / 16px round;
+} }
 html.lite .seal,
 html.lite .bag-stub__count,
 html.lite .bag__stamp,
 html.lite .booking__done { filter: none !important; }
 /* small scraps (tabs, chips, stubs) get a finer tear, so the edge doesn't eat the word */
-html.lite .strip a::before,
-html.lite .bag-stub::before,
-html.lite .stub::before,
-html.lite .stub:hover::before,
-html.lite .stub:active::before,
-html.lite .stub[disabled]::before,
-html.lite .punch label::before,
-html.lite .bag__close,
-html.lite .chip::before,
-html.lite .tape {
+html.lite .strip a::before, html.lite .bag-stub::before, html.lite .stub::before, html.lite .stub:active::before, html.lite .stub[disabled]::before, html.lite .punch label::before, html.lite .bag__close, html.lite .chip::before, html.lite .tape {
   -webkit-mask-box-image: url("../assets/paper/torn.png") 16 fill / 8px round;
   mask-border: url("../assets/paper/torn.png") 16 fill / 8px round;
 }
+@media (hover: hover) { html.lite .stub:hover::before {
+  -webkit-mask-box-image: url("../assets/paper/torn.png") 16 fill / 8px round;
+  mask-border: url("../assets/paper/torn.png") 16 fill / 8px round;
+} }
 
 /* pages fade into one another where the browser can */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
+/* ---------- Fingers: a press answers at once, a quick second tap is a tap and not a zoom ---------- */
+a, button, label, select, summary, input, [role="button"], [role="tab"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  .stub:active, .chip:active, .strip a:active, .bag-stub:active, .colour:active, .fist-link:active, .choices__list button:active, .punch label:active, .bag__qty button:active { scale: .96; filter: brightness(.86); transition-duration: 0s; }
+}
+
+/* ================================================================
+   Phones: say what it is, show the tea, keep everything one tap away
+   ================================================================ */
+.hero__shop { margin: 18px 0 0 clamp(6px, 2vw, 28px); }
+.cutout__hint { transition: opacity .3s; }
+.cutout.is-turned .cutout__hint { opacity: 0; }
+
+/* a live shadow on a moving 3D picture is what makes a phone stutter: a painted one lies still */
+html.lite .cutout canvas, html.lite .pour-intro__board .cutout canvas { filter: none; }
+html.lite .hero__pot::before {
+  content: "";
+  position: absolute;
+  left: 14%; right: 8%; bottom: 13%;
+  height: 20%;
+  background: radial-gradient(closest-side, rgb(40 20 8 / .42), transparent);
+}
+
+@media (max-width: 860px) {
+  .hero { margin-top: 16px; }
+  .hero__lede { margin: 14px 0 0; padding: 12px 18px 11px; font-size: var(--step-0); }
+  .hero__shop { margin: 16px 0 0 6px; }
+  .hero__stage { min-height: 350px; margin-top: 4px; }
+}
+@media (max-width: 560px) {
+  /* one row of colours to swipe, one row to search and sort: the teas start on the first screen */
+  .page-head p { padding-block: 10px; font-size: var(--step-0); line-height: 1.45; }
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+  .filters .chips { grid-column: 1 / -1; flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 6px; overflow-x: auto; scrollbar-width: none; }
+  .filters .chips::-webkit-scrollbar { display: none; }
+  .filters .chips li { flex: none; }
+  .filters .field { min-width: 0; }
+  .filters .field > span { display: none; }
+  .filters .field select { width: 9.6em; }
+  .filters__count { grid-column: 1 / -1; margin: 0; }
+
+  .bag__qty button { width: 44px; height: 44px; }
+
+  /* the brewing card: a tea is two lines, not seven */
+  .guide tr { grid-template-columns: auto auto 1fr auto; gap: 6px 14px; align-items: end; padding: 12px 0; }
+  .guide td:first-child { grid-column: 1 / 4; }
+  .guide td:last-child { grid-column: 4; grid-row: 1; align-self: start; }
+  .guide td:last-child a { display: block; margin: -10px -6px; padding: 10px 6px; }
+  .guide td.n { white-space: nowrap; }
+  /* and a garden is its number, its name and what grows there */
+  .gardens tr { grid-template-columns: 2.2rem minmax(0, 1fr); gap: 2px 10px; padding: 12px 0; }
+  .gardens td:nth-child(n) { grid-column: 2; }
+  .gardens td:first-child { grid-column: 1; grid-row: 1 / span 4; font-size: 1.35rem; }
+  .gardens td[data-label]::before { display: none; }
+  .gardens td:last-child { color: var(--ink-2); }
+  .gardens td:last-child::before { content: "We visit: "; display: inline; font-size: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: inherit; }
+}

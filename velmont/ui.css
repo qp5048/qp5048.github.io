@@ -20,18 +20,19 @@ h1{font-size:clamp(3.4rem,6.6vw,6rem)}
 h2{font-size:clamp(2.4rem,4.2vw,4rem)}
 p{color:var(--muted);max-width:52ch;text-wrap:pretty}
 a,button{color:inherit;font:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s}
-a:hover,button:hover{color:var(--gold)}
+@media (hover: hover) { a:hover, button:hover {color:var(--gold)} }
 :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border:1px solid #6d5f48;border-radius:3px;font-weight:500;font-size:.95rem;line-height:1.3;white-space:nowrap}
-.btn:hover{border-color:var(--gold)}
-.solid,.solid:hover{background:var(--gold);border-color:var(--gold);color:#17120a;font-weight:600}
-.solid:hover{background:#edd09a;border-color:#edd09a}
+@media (hover: hover) { .btn:hover {border-color:var(--gold)} }
+.solid {background:var(--gold);border-color:var(--gold);color:#17120a;font-weight:600}
+@media (hover: hover) { .solid:hover {background:var(--gold);border-color:var(--gold);color:#17120a;font-weight:600} }
+@media (hover: hover) { .solid:hover {background:#edd09a;border-color:#edd09a} }
 .price{display:block;font-weight:500;font-size:1.7rem;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* ---------- top ---------- */
 .strip{display:flex;justify-content:space-between;gap:16px;padding:7px var(--pad);background:#090807;color:var(--muted);font-size:.8rem;line-height:1.4}
-.strip a{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.strip a:hover{color:var(--gold)}.strip svg{width:14px;height:14px}
+.strip a{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}@media (hover: hover) { .strip a:hover {color:var(--gold)} }.strip svg{width:14px;height:14px}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px;height:var(--head);padding:0 var(--pad);background:var(--ground);border-bottom:1px solid var(--rule)}
 .brand{display:inline-flex;align-items:center;gap:12px;margin-right:auto;font:1.2rem Georgia,serif;letter-spacing:.2em;color:var(--gold)}
 .brand img{width:32px;height:auto}
@@ -59,7 +60,6 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px
 .viewer:active{cursor:grabbing}.viewer:focus-visible{outline-offset:-6px}
 .viewer img,.viewer canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .viewer:not([data-view]) img,.viewer[data-view=side]:not(.revolving) img{transform:translateX(-6%)}
-.viewer[data-view=dial],.viewer[data-view=back],.viewer[data-view=movement]{cursor:auto}
 .viewer[data-view=dial] img,.viewer[data-view=movement] img,.viewer[data-view=back] img{transform:scale(.86)}
 .draghelp{color:var(--muted);font-size:.875rem;text-align:center}
 
@@ -72,7 +72,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px
 .item{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:14px;text-align:left}
 .item .plate{grid-column:1/-1;aspect-ratio:1/1.02;margin-bottom:18px}
 .item img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:translate(-8%,-4%) scale(1.45);transition:transform .7s var(--ease)}
-.item:hover img{transform:translate(-8.3%,-4.2%) scale(1.52)}
+@media (hover: hover) { .item:hover img {transform:translate(-8.3%,-4.2%) scale(1.52)} }
 .item .name{font:500 clamp(1.7rem,2.3vw,2.3rem)/1.1 var(--serif)}
 .item strong{font-weight:500;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
 .item .kind{grid-column:1/-1;margin-top:4px;color:var(--muted)}
@@ -197,3 +197,11 @@ dialog.out{animation:sink .22s ease-in forwards}dialog.out::backdrop{animation:d
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* pages fade into one another where the browser can */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+
+/* ---------- Fingers: a press answers at once, a quick second tap is a tap and not a zoom ---------- */
+a, button, label, select, summary, input, [role="button"], [role="tab"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: none){
+.btn:active,.item:active,.swatches button:active,.close:active,#hamb:active,.tabs button:active{transform:scale(.97);filter:brightness(.8);transition-duration:0s}
+}
+
+@media (max-width: 345px) { header { padding-inline: 12px; } header #cart { padding-inline: 10px; } header #cart svg { display: none; } }

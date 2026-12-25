@@ -1,6 +1,6 @@
 # Design
 
-This repository holds five portfolio sites, each with its own visual world. This file records all five: Tsuki Yatai (`tsuki-yatai/`) and Velmont (`velmont/`), recorded from their shipped code; Valvskolan (`skolan/`), built from its direction contract in `.impeccable/surfaces/skolan-index-html.md`; Hui Ji (`tea/`), recorded from the shipped `tea/` code; and Hearthnet (`hearthnet/`), a black-screen teletext service recorded from the shipped `hearthnet/` code and the hub card `.door--hearth` (direction contract in `.impeccable/surfaces/hearthnet-index-html.md`). Each world's tokens live in its own stylesheet (`css/style.css`, or `ui.css` for Velmont); nothing is shared between worlds.
+This repository holds five portfolio sites, each with its own visual world. This file records all five: Yue Lou (`yue-lou/`) and Velmont (`velmont/`), recorded from their shipped code; Valvskolan (`skolan/`), built from its direction contract in `.impeccable/surfaces/skolan-index-html.md`; Hui Ji (`tea/`), recorded from the shipped `tea/` code; and Hearthnet (`hearthnet/`), a black-screen teletext service recorded from the shipped `hearthnet/` code and the hub card `.door--hearth` (direction contract in `.impeccable/surfaces/hearthnet-index-html.md`). Each world's tokens live in its own stylesheet (`css/style.css`, or `ui.css` for Velmont); nothing is shared between worlds.
 
 ## The hub — five doors
 
@@ -354,9 +354,9 @@ The quote on 500: a blue panel with yellow heading, cyan dot leaders, yellow fig
 
 Where the build differs from the direction contract (the code wins): the hero computer is drawn in the eight colours (white body), not beige; the red primary action and Fastext key go to 501, not 500; double height is a separate half-width cut of Bedstead set at 2em; panels, the chat room and the open forum thread are framed with thick colour bars above and below as well as bands; and the decorator marquee scrolls linearly rather than in steps.
 
-## Tsuki Yatai — a night market on paper
+## Yue Lou — a Chinese restaurant on paper
 
-An Asian restaurant in Paris told as the paper of a street stall after dark. The first screen answers what, where and when; four popular dishes with prices come next. The look: the menu is thin newsprint, the photos are flash prints, the order is a thermal receipt, and everything sits on the black street.
+A Chinese restaurant in Paris told as the paper of a street kitchen after dark. The first screen answers what, where and when; four popular dishes with prices come next. The look: the menu is thin newsprint, the photos are flash prints, the order is a thermal receipt, and everything sits on the black street.
 
 ### Colour
 Dark street ground; paper is the only light surface; red is the stamp.
@@ -374,19 +374,21 @@ Dark street ground; paper is the only light surface; red is the stamp.
 ### Type
 - **Dela Gothic One** for signs and titles.
 - **Zen Kaku Gothic New** for text.
+- **Noto Sans SC** 900 for the Chinese dish names; only the characters used are loaded, so extend `text=` in the page head when a dish is added.
 - **Martian Mono** for small print: captions, prices, the open sign.
 
 ### Signature components
-- **First screen**: "Asian restaurant in Paris", both main buttons, open sign, address and hours on the left; a Three.js bowl (GLB by cathole_1, CC BY) on the right turns as you scroll, never pinned. Phones put the bowl above the words.
+- **First screen**: "Chinese restaurant in Paris", both main buttons, open sign, address and hours on the left; a Three.js bowl (GLB by cathole_1, CC BY) on the right turns as you scroll or drag it, never pinned. Phones put the bowl above the words.
 - **Popular dishes** (`.pick`): square flash prints with name, price and a red order button.
 - **Address line** (`.top-line`): All projects, the address and the phone above the header. The author credit lives in the footer.
-- **Crumpled menu** (`js/crumple.js`, `js/paper-menu.js`, `js/sheet-print.js`): about 150 large Voronoi facets fold the sheet into a wad; the paper carries the printed menu, copied from the HTML sheet's own boxes, words, photos and dates (measured untilted under `.is-measured`); scrolling through a pinned stage eases it flat, creases a little darker while crumpled, then the HTML menu takes over pixel for pixel. On a tall phone the paper is as long as the screen. The hint and button fade while it opens.
+- **Paper-ball menu** (`js/paper-menu.js`, `assets/paper/`): seven photographed poses of one sheet, cut out, played as stop motion over a second when the menu reaches the top of the screen or on a tap, until the paper fills the screen; it then fades into the menu, printed on the same creases. Phones get their own upright set of frames.
+- **Thumb bar** (`.thumb-bar`): phones only, Menu / Book a table / Call, shown once the first screen's buttons have scrolled away.
 - **Flash prints** (`js/stamp.js`): white-bordered photos with a hand tilt per id and a seven-segment date imprint; a print shows its subject in words when the photo fails.
 - **Open sign** (`.status-sign`): live open or closed state in Paris time, on the first screen and in the footer.
 - **Receipt drawer**: the order as a thermal receipt.
 
 ### Motion
-GSAP ScrollTrigger: the bowl turn, the menu unfolding, a pinned horizontal gallery where the title rides with the strip, a slow drift on the story photo. Reduced motion shows every state finished.
+GSAP ScrollTrigger: the bowl turn, a pinned horizontal gallery where the title rides with the strip, a slow drift on the story photo. Reduced motion shows every state finished.
 
 ### Layout
 Max width 1200px, gutter `clamp(16px, 4vw, 48px)`. The menu is one sheet with tabs (a fading edge on phones shows they swipe) and two dish columns on desktop.

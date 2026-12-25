@@ -94,7 +94,7 @@ function product(i,s=0){
  <dl><dt>Case</dt><dd>${m.size}, ${m.metal.toLowerCase()}</dd><dt>Movement</dt><dd>${m.drive}</dd><dt>Dial</dt><dd>${m.dial}</dd><dt>Crystal</dt><dd>Sapphire</dd><dt>Fits a wrist of</dt><dd>${m.wrist} cm</dd></dl>
  <div class="strapName">Strap: <span>${m.straps[s]}</span></div><div class="swatches">${swatches(m,s)}</div>
  <button class="btn solid" id="add"><svg><use href="#bag"/></svg>Add to bag</button></div></div>`,'wide');
- const table=turntable($('#content .viewer'),i,s),hint=$('.draghelp'),tabs=$('.tabs'),bar=$('.tabs .bar');
+ const table=turntable($('#content .viewer'),i,s,()=>selectView('side')),hint=$('.draghelp'),tabs=$('.tabs'),bar=$('.tabs .bar');
  const tabsObserver=new ResizeObserver(()=>placeBar(false));tabsObserver.observe(tabs);
  release=()=>{tabsObserver.disconnect();table.dispose()};
  function placeBar(animate=true){
@@ -104,7 +104,7 @@ function product(i,s=0){
  }
  function selectView(v,spin=false){
   tabs.querySelectorAll('button').forEach(x=>{x.classList.toggle('selected',x.dataset.view===v);x.setAttribute('aria-pressed',String(x.dataset.view===v))});
-  placeBar(spin);hint.style.visibility=v==='side'?'visible':'hidden';table.show(v,spin)
+  placeBar(spin);table.show(v,spin)
  }
  tabs.querySelectorAll('button').forEach(x=>x.onclick=()=>selectView(x.dataset.view,true));
  const straps=[...content.querySelectorAll('[data-strap]')];
@@ -155,3 +155,6 @@ function infoPage(id){
  let [title,a,b]=data[id];show(`<h2>${title}</h2><p>${a}</p><p>${b}</p>${id==='about'?'<a class="btn" href="#inside">See inside the Nocturne</a>':''}`)
 }
 route(true);
+
+// iPhones only show the pressed look (:active) when someone listens for touches
+document.addEventListener("touchstart", () => {}, { passive: true });

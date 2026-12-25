@@ -65,9 +65,10 @@ canvas.onwebglcontextrestored=()=>createRenderer(canvas).then(d=>{drawStory=d;sc
 
 // ---------- A watch you turn by hand: the first screen and every product window ----------
 // viewer holds an <img> (a rendered photo) and a <canvas> (the live model, once it has loaded)
-function turntable(viewer,i,band=0){
+// onTurn is called when a drag starts on a still view (dial, caseback, movement): the page switches to 360° and the drag goes on
+function turntable(viewer,i,band=0,onTurn){
  const m=models[i],cv=viewer.querySelector('canvas'),photo=viewer.querySelector('img'),preloads=new Map();
- let view='side',angle=0,tilt=0,goal=0,tiltGoal=0,steerID=0,steerLast=0,flick=null,grab=null,draw=null,anim=0,pending=0,request=0,reveal=false,alive=true;
+ let view='side',angle=0,tilt=0,goal=0,tiltGoal=0,steerID=0,steerLast=0,flick=null,grab=null,still=null,draw=null,anim=0,pending=0,request=0,reveal=false,alive=true;
  function frame(t){
   if(t===0)return 'v'+i+band+'.webp';
   if(!i&&!band)return 'spin'+String(t).padStart(2,'0')+'.webp';
@@ -110,17 +111,22 @@ function turntable(viewer,i,band=0){
  function aim(a,t=tiltGoal){goal=a;tiltGoal=t;if(reduce.matches){angle=a;tilt=t;return repaint()}if(!steerID)steerID=requestAnimationFrame(steer)}
  function snap(a,t=0){cancelAnimationFrame(steerID);steerID=steerLast=0;angle=goal=a;tilt=tiltGoal=t}
  viewer.onpointerdown=e=>{
-  if(view!=='side'||e.button)return;cancelAnimationFrame(anim);flick=null;
+  if(e.button)return;
+  if(view!=='side'){if(onTurn){still=[e.clientX,view];viewer.setPointerCapture(e.pointerId)}return}
+  cancelAnimationFrame(anim);flick=null;
   grab=[e.clientX,e.clientY,goal,tiltGoal];viewer.setPointerCapture(e.pointerId)
  };
  viewer.onpointermove=e=>{
+  if(still&&Math.abs(e.clientX-still[0])>6){
+   const from=still[1]==='dial'?0:Math.PI;still=null;onTurn();snap(from);grab=[e.clientX,e.clientY,from,0]
+  }
   if(!grab)return;
   const a=grab[2]+(e.clientX-grab[0])*.014,now=performance.now();
   flick=[a,now,flick&&now>flick[1]?mix(flick[2],(a-flick[0])/(now-flick[1]),.6):0];
   aim(a,e.pointerType==='mouse'?clamp(grab[3]+(e.clientY-grab[1])*.004,-.36,.36):tiltGoal)
  };
  // a quick release keeps the watch turning for a moment
- viewer.onlostpointercapture=()=>{if(grab&&flick&&performance.now()-flick[1]<90)aim(goal+clamp(flick[2]*260,-1.4,1.4));grab=flick=null};
+ viewer.onlostpointercapture=()=>{if(grab&&flick&&performance.now()-flick[1]<90)aim(goal+clamp(flick[2]*260,-1.4,1.4));grab=flick=still=null};
  viewer.onkeydown=e=>{
   if(view!=='side'||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();cancelAnimationFrame(anim);
   aim(e.key==='Home'?0:e.key==='End'?Math.PI:goal+(e.key==='ArrowRight'?.27:-.27),0)

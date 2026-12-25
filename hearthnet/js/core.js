@@ -456,3 +456,6 @@ Hearth.timeAgo = function timeAgo(t) {
   return "just now";
 };
 Hearth.motionOK = motionOK;
+
+// iPhones only show the pressed look (:active) when someone listens for touches
+document.addEventListener("touchstart", () => {}, { passive: true });

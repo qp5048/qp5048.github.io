@@ -174,3 +174,6 @@ export function setupTabs(tablist, onChange) {
 document.documentElement.classList.add("js");
 paintAll();
 setupMenu();
+
+// iPhones only show the pressed look (:active) when someone listens for touches
+document.addEventListener("touchstart", () => {}, { passive: true });

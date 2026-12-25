@@ -1,6 +1,6 @@
 import { icon, esc } from './common.js';
 import { TEAS, teaById, strength, leafAfter, nextIdealSecs, liquorColour, verdict, steepPlan } from './data.js';
-import { webglAvailable, createStage, reduced } from './stage.js';
+import { webglAvailable, createStage, dragToTurn, reduced } from './stage.js';
 import { loadPour } from './pour-data.js';
 import { createPour } from './pour.js';
 
@@ -44,7 +44,7 @@ teasEl.innerHTML = TEAS.map((t) => `<button type="button" data-tea="${t.id}" ari
 $('[data-guide]').innerHTML = TEAS.map((t) => {
   const b = t.brew;
   const plan = steepPlan(t);
-  return `<tr><td><span class="zh" lang="zh">${t.zh}</span>${esc(t.name)}</td><td data-label="Leaf">${b.grams} g</td><td data-label="Water">${b.temp} &deg;C</td><td data-label="First steeps">${plan.slice(0, 3).join(', ')} s</td><td data-label="Infusions">${plan.length}</td><td><a href="?tea=${t.id}" data-try="${t.id}">Brew it</a></td></tr>`;
+  return `<tr><td><span class="zh" lang="zh">${t.zh}</span>${esc(t.name)}</td><td class="n" data-label="Leaf">${b.grams} g</td><td class="n" data-label="Water">${b.temp} &deg;C</td><td class="n" data-label="First steeps">${plan.slice(0, 3).join(', ')} s</td><td class="n" data-label="Infusions">${plan.length}</td><td><a href="?tea=${t.id}" data-try="${t.id}">Brew it</a></td></tr>`;
 }).join('');
 
 function say(msg) { live.textContent = msg; }
@@ -248,6 +248,7 @@ async function buildTable() {
   const stage = createStage(host, { fov: 24, camera: [0.2, 3.2, 3.9], target: [-0.4, 0.64, 0], fit: [2.0, 1.55], label: 'A cloisonné teapot pouring into a porcelain cup on the brewing table' });
   const sc = await createPour(stage, { pour: await loadPour() });
   stage.scene.add(sc.group);
+  dragToTurn(stage, (a) => stage.orbit(-a * 0.7, 0.5));
   sc.setColour(liquorColour(s.tea, 1));
   if (s.phase === 'steeping') sc.steam(true);
   host.classList.remove('cutout--loading');

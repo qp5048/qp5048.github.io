@@ -93,7 +93,7 @@ h2 { font-size: var(--step-4); }
 h3 { font-size: var(--step-2); letter-spacing: -.01em; }
 p { margin: 0; text-wrap: pretty; }
 a { color: var(--paint-ink); text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
-a:hover { text-decoration-thickness: 2.5px; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2.5px; } }
 img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
@@ -179,13 +179,13 @@ input, textarea { caret-color: var(--paint); }
   box-shadow: 0 1px 0 rgb(255 255 255 / .2) inset, 0 8px 18px -10px rgb(10 25 50 / .7);
   transition: transform .25s var(--ease-out), background-color .2s, box-shadow .25s var(--ease-out);
 }
-.btn:hover { background: #1c4279; transform: translateY(-1px); box-shadow: 0 1px 0 rgb(255 255 255 / .2) inset, 0 12px 22px -10px rgb(10 25 50 / .7); }
+@media (hover: hover) { .btn:hover { background: #1c4279; transform: translateY(-1px); box-shadow: 0 1px 0 rgb(255 255 255 / .2) inset, 0 12px 22px -10px rgb(10 25 50 / .7); } }
 .btn:active { transform: translateY(1px); }
 .btn svg { width: 1.1em; height: 1.1em; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .btn--paint { background: var(--paint); }
-.btn--paint:hover { background: color-mix(in oklab, var(--paint), black 14%); }
+@media (hover: hover) { .btn--paint:hover { background: color-mix(in oklab, var(--paint), black 14%); } }
 .btn--ghost { background: rgb(240 242 239 / .94); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
-.btn--ghost:hover { background: #fff; }
+@media (hover: hover) { .btn--ghost:hover { background: #fff; } }
 .btn--small { min-height: 40px; padding: .45em .9em; font-size: var(--step--1); }
 .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
@@ -208,7 +208,7 @@ input, textarea { caret-color: var(--paint); }
   cursor: pointer;
   transition: background-color .2s, box-shadow .2s;
 }
-.chip:hover { box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+@media (hover: hover) { .chip:hover { box-shadow: inset 0 0 0 1.5px var(--ink-3); } }
 .chip .bullet { font-size: .72rem; }
 .chip:not(:has(.bullet)) { padding-inline: 1.05em; }
 .chip[aria-pressed="false"] { background: transparent; color: var(--ink-2); }
@@ -277,7 +277,7 @@ input, textarea { caret-color: var(--paint); }
   box-shadow: inset 0 0 0 4px var(--ink);
   transition: transform .3s var(--ease-out), box-shadow .3s;
 }
-.line-nav a:hover::before { transform: scale(1.15); }
+@media (hover: hover) { .line-nav a:hover::before { transform: scale(1.15); } }
 .line-nav a[aria-current="page"]::before { background: var(--paint); box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 7px #fff; transform: scale(1.25); }
 .line-nav a[aria-current="page"] { color: var(--paint-ink); }
 
@@ -365,7 +365,7 @@ input, textarea { caret-color: var(--paint); }
 .board__foot { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #2c363d; }
 .board__foot > a { display: block; padding: 14px 20px; color: var(--board-ink); text-decoration: none; transition: background-color .2s; }
 .board__foot > a + a { border-left: 1px solid #2c363d; }
-.board__foot > a:hover { background: #1b242a; }
+@media (hover: hover) { .board__foot > a:hover { background: #1b242a; } }
 .board__label { display: block; color: var(--amber); font-size: .8rem; font-weight: 600; }
 .board__foot strong { display: block; margin-top: 2px; font-weight: 500; font-size: .95rem; line-height: 1.35; }
 .board__note { padding: 18px 20px; color: var(--board-dim); }
@@ -421,7 +421,7 @@ input, textarea { caret-color: var(--paint); }
 .upcoming { margin: 0; padding: 0; list-style: none; border-top: 3px solid var(--ink); }
 .upcoming li { border-bottom: 1px solid var(--rock-edge); }
 .upcoming a { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 4px; color: var(--ink); text-decoration: none; transition: background-color .2s; }
-.upcoming a:hover { background: rgb(255 255 255 / .55); }
+@media (hover: hover) { .upcoming a:hover { background: rgb(255 255 255 / .55); } }
 .upcoming .when { font-family: var(--mono); font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--ink-2); line-height: 1.3; }
 .upcoming .when b { display: block; font-family: var(--font); font-size: 1.6rem; color: var(--ink); letter-spacing: -.02em; }
 .upcoming .what { font-weight: 600; font-size: 1.1rem; line-height: 1.3; }
@@ -430,16 +430,16 @@ input, textarea { caret-color: var(--paint); }
 .news-lead { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); }
 .story-big { display: grid; gap: 18px; color: var(--ink); text-decoration: none; }
 .story-big h3 { font-size: var(--step-3); }
-.story-big:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+@media (hover: hover) { .story-big:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; } }
 .frame { overflow: hidden; border-radius: 6px; background: linear-gradient(135deg, var(--rock-2), #d3d9d5); aspect-ratio: 3 / 2; max-width: 100%; box-shadow: 0 0 0 1px var(--rock-edge); }
 .frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
-a:hover .frame img { transform: scale(1.04); }
+@media (hover: hover) { a:hover .frame img { transform: scale(1.04); } }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--ink-2); font-size: var(--step--1); font-weight: 600; }
 .cat { display: inline-block; padding: .12em .55em; border-radius: 4px; background: var(--ink); color: #fff; font-size: .78rem; font-weight: 600; }
 .story-list { display: grid; align-content: start; margin: 0; padding: 0; list-style: none; border-top: 3px solid var(--ink); }
 .story-list li { border-bottom: 1px solid var(--rock-edge); }
 .story-list a { display: grid; gap: 6px; padding: 20px 2px; color: var(--ink); text-decoration: none; }
-.story-list a:hover strong { text-decoration: underline; text-underline-offset: .15em; }
+@media (hover: hover) { .story-list a:hover strong { text-decoration: underline; text-underline-offset: .15em; } }
 .story-list strong { font-size: 1.2rem; line-height: 1.3; }
 
 /* Visit invitation */
@@ -461,7 +461,7 @@ a:hover .frame img { transform: scale(1.04); }
   cursor: pointer;
   transition: background-color .2s, color .2s;
 }
-.tab:hover { color: #fff; background: rgb(255 255 255 / .08); }
+@media (hover: hover) { .tab:hover { color: #fff; background: rgb(255 255 255 / .08); } }
 .tab[aria-selected="true"] { background: #fff; color: var(--ink); }
 .tab:focus-visible { box-shadow: 0 0 0 5px var(--ink); }
 
@@ -484,7 +484,7 @@ a:hover .frame img { transform: scale(1.04); }
 
 .stepper { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
 .stepper button { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; cursor: pointer; }
-.stepper button:hover { background: var(--rock-2); }
+@media (hover: hover) { .stepper button:hover { background: var(--rock-2); } }
 .stepper output { min-width: 9.5em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ---------- 9. Timetable ---------- */
@@ -551,7 +551,7 @@ a:hover .frame img { transform: scale(1.04); }
 .side-card p { color: var(--ink-2); font-size: .95rem; }
 .checks { display: grid; gap: 4px; margin: 14px 0 0; padding: 0; border: 0; }
 .checks label { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; border-radius: 6px; cursor: pointer; font-weight: 500; }
-.checks label:hover { background: var(--rock-2); }
+@media (hover: hover) { .checks label:hover { background: var(--rock-2); } }
 .checks input { width: 20px; height: 20px; accent-color: var(--danger); }
 
 /* ---------- 11. Calendar ---------- */
@@ -680,7 +680,7 @@ a:hover .frame img { transform: scale(1.04); }
 .slot input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .slot span { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--rock-edge); font-size: .9rem; line-height: 1.25; transition: box-shadow .2s, background-color .2s; }
 .slot span b { font-size: 1rem; }
-.slot input:hover + span { box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+@media (hover: hover) { .slot input:hover + span { box-shadow: inset 0 0 0 1.5px var(--ink-3); } }
 .slot input:checked + span { background: var(--plate); color: #fff; box-shadow: none; }
 .slot input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
 .field { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
@@ -706,7 +706,7 @@ a:hover .frame img { transform: scale(1.04); }
 .ticket li b { font-family: var(--mono); color: var(--amber); font-weight: 500; font-size: .95rem; }
 .ticket li span { grid-column: 1; color: var(--board-dim); font-size: .88rem; }
 .ticket button { grid-row: span 2; align-self: center; padding: 6px 10px; border: 0; border-radius: 6px; background: #2a343b; color: var(--board-ink); font-size: .8rem; cursor: pointer; }
-.ticket button:hover { background: #3a464e; }
+@media (hover: hover) { .ticket button:hover { background: #3a464e; } }
 .ticket p { color: var(--board-dim); font-size: .92rem; }
 
 /* ---------- 14. Footer: the platform edge ---------- */
@@ -858,3 +858,9 @@ a:hover .frame img { transform: scale(1.04); }
 
 /* pages fade into one another where the browser can */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
+/* ---------- Fingers: a press answers at once, a quick second tap is a tap and not a zoom ---------- */
+a, button, label, select, summary, input, [role="button"], [role="tab"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  .btn:active, .chip:active, .tab:active, .stepper button:active, .slot:active, .ticket button:active { transform: scale(.97); filter: brightness(.86); transition-duration: 0s; }
+}

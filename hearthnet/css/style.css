@@ -95,7 +95,7 @@ strong, b { font-weight: 400; color: var(--y); }
 em { font-style: normal; color: var(--c); }
 
 a { color: var(--c); text-decoration: none; }
-a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+@media (hover: hover) { a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 /* links inside running text keep an underline: cyan alone is too close to white */
 .prose a, .note a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 
@@ -227,8 +227,8 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
 .index { display: grid; }
 .index li { display: flex; align-items: baseline; gap: 1ch; }
 .index a, .index .lbl { display: flex; align-items: baseline; gap: 1ch; width: 100%; color: var(--w); }
-.index a:hover { text-decoration: none; background: var(--b); }
-.index a:hover .lbl-t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+@media (hover: hover) { .index a:hover { text-decoration: none; background: var(--b); } }
+@media (hover: hover) { .index a:hover .lbl-t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 .index .dots { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; color: var(--c); }
 .index .dots::after { content: "................................................................................"; }
 .index .no { color: var(--y); }
@@ -244,14 +244,14 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
   cursor: var(--cur-hand), pointer; text-decoration: none;
   text-align: center;
 }
-.btn:hover { background: var(--w); text-decoration: none; }
+@media (hover: hover) { .btn:hover { background: var(--w); text-decoration: none; } }
 .btn:active { background: var(--y); }
 .btn--y { background: var(--y); }
 .btn--g { background: var(--g); }
 .btn--r { background: var(--r); }
 .btn--m { background: var(--m); }
 .btn--line { background: var(--b); color: var(--w); }
-.btn--line:hover { background: var(--c); color: var(--k); }
+@media (hover: hover) { .btn--line:hover { background: var(--c); color: var(--k); } }
 .btn--sm { min-height: var(--row); padding: 0 1ch; }
 .btn[disabled] { background: var(--k); color: var(--w); box-shadow: inset 0 0 0 2px var(--w); cursor: var(--cur-arrow), not-allowed; opacity: 1; }
 .btn .no { color: inherit; }
@@ -308,9 +308,9 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .fastext a::before { content: ""; flex: none; width: 1ch; height: var(--row); background: currentColor; }
-.fastext a:hover { text-decoration: none; background: currentColor; }
-.fastext a:hover span { color: var(--k); }
-.fastext a:hover::before { background: var(--k); }
+@media (hover: hover) { .fastext a:hover { text-decoration: none; background: currentColor; } }
+@media (hover: hover) { .fastext a:hover span { color: var(--k); } }
+@media (hover: hover) { .fastext a:hover::before { background: var(--k); } }
 .fastext .k-r { color: var(--r); }
 .fastext .k-g { color: var(--g); }
 .fastext .k-y { color: var(--y); }
@@ -391,7 +391,7 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
   cursor: var(--cur-hand), pointer; white-space: nowrap;
 }
 .station[aria-current="true"] { background: var(--y); color: var(--k); }
-.station:hover { background: var(--w); color: var(--k); }
+@media (hover: hover) { .station:hover { background: var(--w); color: var(--k); } }
 .station--empty { visibility: hidden; }
 .ring-site { display: grid; gap: 0; min-height: calc(var(--row) * 6); }
 .ring-site h4 { color: var(--y); }
@@ -405,7 +405,7 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
   width: 100%; padding: 0 1ch; border: 0; background: transparent; color: var(--w);
   text-align: left; cursor: var(--cur-hand), pointer;
 }
-.threads button:hover { background: var(--b); }
+@media (hover: hover) { .threads button:hover { background: var(--b); } }
 .threads button[aria-expanded="true"] { background: var(--g); color: var(--k); }
 .threads button[aria-expanded="true"] span { color: var(--k); }
 .threads .n { color: var(--y); text-align: right; }
@@ -546,7 +546,7 @@ input[type="range"]::-moz-range-thumb { width: 2ch; height: var(--row); backgrou
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "REVEAL"; color: var(--k); background: var(--c); padding: 0 1ch; height: var(--row); }
 .faq details[open] summary::after { content: "HIDE"; background: var(--y); }
-.faq summary:hover { color: var(--y); }
+@media (hover: hover) { .faq summary:hover { color: var(--y); } }
 .faq details p { color: var(--c); padding-top: calc(var(--row) * .5); max-width: 60ch; }
 
 /* ---------- 600: guestbook ---------- */
@@ -624,9 +624,9 @@ canvas.mosaic { max-width: 100%; }
 .key { --key: var(--c); display: inline-flex; align-items: center; gap: 1ch; justify-self: start; padding-right: 1ch; white-space: nowrap; color: var(--key); }
 .key::before { content: ""; width: 1ch; height: var(--row); background: var(--key); }
 .key .no { color: var(--y); }
-.key:hover { text-decoration: none; background: var(--key); color: var(--k); }
-.key:hover .no { color: var(--k); }
-.key:hover::before { background: var(--k); }
+@media (hover: hover) { .key:hover { text-decoration: none; background: var(--key); color: var(--k); } }
+@media (hover: hover) { .key:hover .no { color: var(--k); } }
+@media (hover: hover) { .key:hover::before { background: var(--k); } }
 .key.k-g { --key: var(--g); } .key.k-y { --key: var(--y); } .key.k-r { --key: var(--r); }
 
 /* labelled control groups: the label sits straight on its control */
@@ -681,3 +681,9 @@ canvas.mosaic { max-width: 100%; }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 ::view-transition-old(root) { display: none; }
+
+/* ---------- Fingers: a press answers at once, a quick second tap is a tap and not a zoom ---------- */
+a, button, label, select, summary, input, [role="button"], [role="tab"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  .btn:active, .key:active, .station:active, .threads button:active, .fastext a:active, .index a:active { filter: invert(1); }
+}
