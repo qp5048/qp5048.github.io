@@ -1,7 +1,7 @@
 import './common.js';
 import { addTeaToBag, icon } from './common.js';
 import { TEAS, FAMILIES, teaById, fmtPrice, strength, liquorColour } from './data.js';
-import { THREE, webglAvailable, loadModel, addPaperEdge, createStage, dragToTurn, reduced } from './stage.js';
+import { THREE, webglAvailable, loadModel, addPaperEdge, createStage, dragToTurn, turnWithPage, reduced } from './stage.js';
 
 // ---------------------------------------------------------------
 // Tea of the month ticket
@@ -87,23 +87,20 @@ async function buildTeapot() {
   stage.scene.add(spin);
   potHost.classList.remove('cutout--loading');
 
-  let drag = 0;
-  const fromScroll = () => (reduced ? 0 : scrollY * 0.0042);
-  const place = () => {
-    spin.rotation.y = -0.5 + drag + fromScroll();
+  dragToTurn(stage, (dv) => { spin.rotation.y += dv; });
+  turnWithPage(stage, (dv, p) => {
+    spin.rotation.y += dv;
     // a slow lean, as if someone lifted it to pour while you read
-    spin.rotation.z = reduced ? 0 : Math.min(0.32, scrollY * 0.00045);
-    stage.render();
-  };
-  dragToTurn(stage, (dv) => { drag += dv; place(); });
-  addEventListener('scroll', place, { passive: true });
-  place();
+    spin.rotation.z = Math.max(0, Math.min(0.32, (p - 0.45) * 0.7));
+  }, { span: 7 });
+  stage.render();
 }
 
 async function buildSachet() {
   const stage = createStage(sachetHost, { fov: 30, camera: [0, 0.15, 2.6], target: [0, 0.02, 0], label: 'A Hui Ji tea sachet with a printed paper tag' });
   const sachet = await loadModel('sachet', 1.4);
   await document.fonts.ready;
+  const tags = [];
   sachet.traverse((n) => {
     if (n.isMesh && n.material.name === 'dalam') {
       // the tag has no UVs in the file: project them flat from its own outline
@@ -118,8 +115,11 @@ async function buildSachet() {
       }
       n.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       n.material = new THREE.MeshStandardMaterial({ map: tagTexture(), roughness: 0.85 });
+      tags.push(n);
     }
   });
+  // the print is on one side only: seen from behind the tag is plain brown card
+  for (const n of tags) n.add(new THREE.Mesh(n.geometry, new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 0.9, side: THREE.BackSide })));
   const hold = new THREE.Group();
   sachet.rotation.x = -Math.PI / 2;
   sachet.position.y = -0.1;
@@ -128,9 +128,7 @@ async function buildSachet() {
   stage.scene.add(hold);
   sachetHost.classList.remove('cutout--loading');
   dragToTurn(stage, (dv) => { hold.rotation.y += dv; });
-  if (!reduced) {
-    stage.tick((t) => { hold.rotation.z = -0.18 + Math.sin(t / 1400) * 0.05; stage.render(); });
-  }
+  turnWithPage(stage, (dv) => { hold.rotation.y += dv; hold.rotation.z = -0.18 + Math.sin(performance.now() / 1400) * 0.05; }, { span: 6, drift: 0.35 });
   stage.render();
 }
 

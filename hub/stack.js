@@ -8,13 +8,14 @@
   const head = document.querySelector(".cover");
   const doors = [...document.querySelectorAll(".door")].map((el, i) => {
     el.style.setProperty("--i", i);
-    return { el, i, title: el.querySelector(".door__title"), body: el.querySelector(".door__body"), pic: el.querySelector(".door__pic") };
+    return { el, i, title: el.querySelector(".door__title"), body: el.querySelector(".door__body"), pic: el.querySelector(".door__pic"), model: el.querySelector(".turn3d") };
   });
   // a wide touch screen (tablet on its side): the first tap opens a door, the second one enters
   const noHover = matchMedia("(hover: none) and (min-width: 961px)");
   const N = doors.length;
   // how far a picture may outgrow the gap it stands in (the watch file has wide empty margins)
-  const BLEED = [1.16, 1, 1, 1.14, 1.6];
+  const BLEED = [1.75, 1, 1, 1.1, 1.6];
+  const WIDE = [1.2, .86, .86, .86, .86], COVER = [.72, .42, .42, .42, .5];
   const mix = (a, b, t) => a + (b - a) * t;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   // rest on both ends of a step, so a half-finished swipe still shows one clear card
@@ -45,12 +46,13 @@
       // the picture gets whatever the words leave
       const from = d.tyOpen + th + 14, to = open - 20 - d.body.offsetHeight - 18;
       const room = Math.max(90, to - from);
-      d.osOpen = Math.min((room * BLEED[d.i]) / ph, (W * .86) / pw, 1.5);
-      d.oxOpen = W / 2;
+      d.osOpen = Math.min((room * BLEED[d.i]) / ph, (W * WIDE[d.i]) / pw, 1.5);
+      // the chopsticks run off the edge of the card, never to a cut in mid-air
+      d.oxOpen = d.i ? W / 2 : Math.max(W / 2, W + 4 - (pw * d.osOpen) / 2);
       d.oyOpen = from + room / 2;
-      d.osCover = Math.min((row * 1.5) / ph, (W * (d.i === 4 ? .5 : .42)) / pw);
-      d.oxCover = W + (d.i === 4 ? 6 : 12) - (pw * d.osCover) / 2;
-      d.oyCover = (d.i === 4 ? -6 : 14) + (ph * d.osCover) / 2;
+      d.osCover = Math.min((row * (d.i ? 1.5 : 2.2)) / ph, (W * COVER[d.i]) / pw);
+      d.oxCover = W + [54, 12, 12, 12, 6][d.i] - (pw * d.osCover) / 2;
+      d.oyCover = [-46, 14, 14, 14, -6][d.i] + (ph * d.osCover) / 2;
     }
   }
 
@@ -81,6 +83,8 @@
       s.setProperty("--ox", mix(d.oxCover, d.oxOpen, o).toFixed(2) + "px");
       s.setProperty("--oy", mix(d.oyCover, d.oyOpen, o).toFixed(2) + "px");
       s.setProperty("--os", mix(d.osCover, d.osOpen, o).toFixed(4));
+      // the bowl, the pot and the watch go once round while their card opens
+      d.model?.turnTo(Math.round(o * 360));
     }
   }
   // in the plain column: the door across the middle of the screen, or -1 at the very top
@@ -137,8 +141,7 @@
   addEventListener("pageshow", refresh);
   fits.addEventListener("change", apply);
   document.fonts?.ready.then(refresh);
-  for (const d of doors) if (d.pic.tagName === "IMG" && !d.pic.complete) d.pic.addEventListener("load", refresh, { once: true });
-  if (fits.matches && scrollY < 4) {
+    if (fits.matches && scrollY < 4) {
     root.classList.add("is-arriving");
     setTimeout(() => root.classList.remove("is-arriving"), 1500);
   }

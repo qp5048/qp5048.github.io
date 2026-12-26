@@ -21,7 +21,9 @@ const cache = new Map();
 // Loads a model, centres it on the floor and scales its largest side to `size`.
 // `drop(mesh)` removes parts before measuring (the cup file holds two cups).
 export async function loadModel(name, size = 1, drop = null) {
-  if (!cache.has(name)) cache.set(name, loader.loadAsync(`assets/models/${name}.glb`));
+  // a dropped request gets one more try, and a failed one is not remembered
+  const url = `assets/models/${name}.glb`;
+  if (!cache.has(name)) cache.set(name, loader.loadAsync(url).catch(() => wait(800).then(() => loader.loadAsync(url))).catch((e) => { cache.delete(name); throw e; }));
   const gltf = await cache.get(name);
   const inner = gltf.scene.clone(true);
   const gone = [];
@@ -94,8 +96,8 @@ export function createStage(host, { fov = 30, camera = [0, 0.6, 3.2], target = [
   renderer.toneMappingExposure = exposure;
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const daylight = () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; };
+  daylight();
   scene.environmentIntensity = 0.75;
   const key = new THREE.DirectionalLight(0xfff1dc, 1.8);
   key.position.set(-2.5, 4, 3);
@@ -139,6 +141,10 @@ export function createStage(host, { fov = 30, camera = [0, 0.6, 3.2], target = [
   }
   // animations keep their clock off-screen; only drawing sleeps
   function kick() { if (!raf && (visible || tickers.size)) raf = requestAnimationFrame(frame); }
+
+  // phones take the graphics memory back when they like: a still picture stands in, then the room is lit again
+  canvas.addEventListener('webglcontextlost', () => host.classList.add('is-lost'));
+  canvas.addEventListener('webglcontextrestored', () => { host.classList.remove('is-lost'); daylight(); dirty = true; kick(); });
 
   new ResizeObserver(resize).observe(host);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { dirty = true; kick(); } }, { rootMargin: '120px' }).observe(host);
@@ -213,6 +219,24 @@ export function dragToTurn(stage, onTurn, speed = 0.011) {
   };
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
+}
+
+// The page turns the thing as it crosses the screen: `span` radians from the bottom edge to the top.
+// Between swipes it keeps drifting a little until someone takes hold of it.
+export function turnWithPage(stage, onTurn, { span = 3, drift = 0.22 } = {}) {
+  if (reduced) return;
+  const host = stage.canvas.parentElement;
+  let at = null, last = 0, held = false;
+  stage.canvas.addEventListener('pointerdown', () => { held = true; });
+  const where = () => { const r = host.getBoundingClientRect(); return 1 - (r.top + r.height) / (innerHeight + r.height); };
+  stage.tick((now) => {
+    const p = where(), dt = Math.min(64, now - (last || now)); last = now;
+    if (p < -0.1 || p > 1.1) { at = p; return; }
+    if (at === null) at = p;
+    const step = (p - at) * (1 - Math.pow(0.82, dt / 16.7)); at += step;
+    const by = step * span + (held ? 0 : (drift * dt) / 1000);
+    if (Math.abs(by) > 1e-5) { onTurn(by, p); stage.render(); }
+  });
 }
 
 // Paper label drawn on a canvas, reused as a texture.

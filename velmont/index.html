@@ -25,13 +25,17 @@
 <div class="strip" id="top"><a href="../"><svg><use href="#back"/></svg>All projects</a><span>Demo shop: nothing is sold</span></div>
 <header>
  <a class="brand" href="#top" aria-label="Velmont, back to the top"><img src="mark.svg" alt="" width="64" height="54">VELMONT</a>
- <nav id="nav" aria-label="Main"><a href="#watches">Watches</a><a href="#inside">Inside</a><a href="#size">Size guide</a><a href="#delivery">Delivery and warranty</a></nav>
+ <nav id="nav" aria-label="Main"><a href="#watches">Watches</a><a href="movement.html">How it works</a><a href="#size">Size guide</a><a href="care.html">Care and service</a></nav>
  <button id="cart" class="btn"><svg><use href="#bag"/></svg>Bag (<span>0</span>)</button>
  <button id="hamb" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
 </header>
 
 <main>
 <section id="hero">
+ <div class="showcase">
+  <div class="viewer" tabindex="0" role="slider" aria-label="Turn the Nocturne" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img draggable="false" src="v00.webp" width="1400" height="1400" alt="Velmont Nocturne with a black dial and a fluted gold bezel"><canvas hidden></canvas></div>
+  <span class="draghelp">Drag to turn it</span>
+ </div>
  <div class="copy">
   <h1>Nocturne</h1>
   <p class="what">Automatic mechanical watch, 41&nbsp;mm</p>
@@ -39,11 +43,7 @@
   <strong class="price">€1,208</strong>
   <div class="strapName">Strap: <span>Black leather</span></div>
   <div class="swatches"></div>
-  <div class="actions"><button class="btn solid"><svg><use href="#bag"/></svg>Add to bag</button><a class="btn" href="#watches">See all six watches</a></div>
- </div>
- <div class="showcase">
-  <div class="viewer" tabindex="0" role="slider" aria-label="Turn the Nocturne" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img draggable="false" src="v00.webp" width="1400" height="1400" alt="Velmont Nocturne with a black dial and a fluted gold bezel"><canvas hidden></canvas></div>
-  <span class="draghelp">Drag to turn it</span>
+  <div class="actions"><button class="btn solid"><svg><use href="#bag"/></svg>Add to bag</button><a class="btn" href="watch.html?w=nocturne">See it up close</a></div>
  </div>
 </section>
 
@@ -57,22 +57,29 @@
   <div id="display"><img id="poster" src="v00.webp" alt="" loading="lazy"><canvas id="watch" aria-hidden="true"></canvas></div>
   <div id="annotations"></div>
   <div class="chapter" id="anatomy"><h2>Inside the Nocturne</h2><p>Seven parts, and what each one does for you.</p></div>
-  <div class="chapter" id="mechanics"><h2>No battery</h2><p>The movement winds itself while you wear it. The balance wheel swings back and forth and sets the pace for the gears that drive the hands.</p></div>
-  <div class="chapter" id="craft"><h2>Easy to read</h2><p>Each hour marker is set individually and cut with polished facets, so the dial catches the light when you turn your wrist.</p><button class="btn" data-watch="0">Choose a strap and buy</button></div>
+  <div class="chapter" id="mechanics"><h2>No battery</h2><p>The movement winds itself while you wear it. The balance wheel swings back and forth and sets the pace for the gears that drive the hands.</p><a class="btn" href="movement.html">See it run</a></div>
+  <div class="chapter" id="craft"><h2>Easy to read</h2><p>Each hour marker is set individually and cut with polished facets, so the dial catches the light when you turn your wrist.</p><a class="btn" href="watch.html?w=nocturne">Choose a strap and buy</a></div>
  </div>
 </section>
 
+<section id="words-ad">
+ <div class="pair"><a class="plate" href="watch.html?w=nocturne#engraving"><img src="engraved.webp" width="1200" height="857" loading="lazy" alt="The back of a Nocturne with the words For Anna, 2026 around the edge"></a>
+ <div><h2>Your words on the back</h2><p>A name, a date, a line only one person will understand. Up to 24 letters, engraved around the caseback at no extra cost. You see them on the watch while you type.</p><a class="btn" href="watch.html?w=nocturne#engraving">Try an engraving</a></div></div>
+</section>
+
 <section id="size">
- <div class="heading"><div><h2>Which size fits you?</h2><p>Wrap a strip of paper around your wrist just above the bone and measure it. The watches below are shown at their true sizes next to each other.</p></div></div>
+ <div class="heading"><div><h2>Which size fits you?</h2><p>Wrap a strip of paper around your wrist just above the bone and measure it. The watches stand next to each other at their true sizes.</p></div>
+ <label class="slide"><span>Your wrist<output id="wristOut"></output></span><input id="wrist" type="range" min="13.5" max="21.5" step="0.5" value="17"><b id="wristSay" aria-live="polite"></b></label></div>
  <ul class="sizes"></ul>
 </section>
 
 <section id="delivery">
- <h2>Delivery, returns and warranty</h2>
+ <h2>Before you buy</h2>
  <dl>
-  <div><dt>Delivery</dt><dd>Free and insured across the EU, 2 to 4 working days. You sign for the parcel.</dd></div>
-  <div><dt>Returns</dt><dd>30 days to change your mind, as long as the watch is unworn. We pay for the return.</dd></div>
-  <div><dt>Warranty</dt><dd>Five years on the movement and two years on the case, the crown and the crystal.</dd></div>
+  <div><dt>Delivery</dt><dd>Free and insured across the EU, 2 to 4 working days.</dd></div>
+  <div><dt>Returns</dt><dd>30 days to change your mind, as long as the watch is unworn.</dd></div>
+  <div><dt>Warranty</dt><dd>Five years on the movement, two on the case, crown and crystal.</dd></div>
+  <div><dt>Living with it</dt><dd>Winding, water, magnets and service, in plain words. <a href="care.html">Care and service</a></dd></div>
  </dl>
  <p class="note-demo">Example terms for a fictional shop.</p>
 </section>
@@ -85,5 +92,5 @@
 </footer>
 
 <dialog id="modal"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div id="content"></div></dialog>
-<script src="watch.js" defer></script><script src="shop.js" defer></script>
+<script src="watch.js" defer></script><script src="shop.js" defer></script><script src="home.js" defer></script>
 </body></html>

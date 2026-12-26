@@ -130,6 +130,13 @@ export async function createBowlScene({ canvas, fallbackEl, onProgress = () => {
   }
 
   // ---- Render loop ----
+  // Phones: the bowl keeps turning slowly, so it reads as a thing and not as a photo.
+  // Wide screens only sway, or the chopsticks would swing across the words.
+  const SPIN = DEVICE.isMobile && innerWidth <= 760 && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.42 : 0;
+  let spun = 0;
+  const lost = (on) => { fallbackEl.hidden = !on; canvas.style.visibility = on ? "hidden" : ""; };
+  canvas.addEventListener("webglcontextlost", () => lost(true));
+  canvas.addEventListener("webglcontextrestored", () => lost(false));
   const clock = new THREE.Clock();
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05);
@@ -137,7 +144,8 @@ export async function createBowlScene({ canvas, fallbackEl, onProgress = () => {
     parallax.x += (parallax.tx - parallax.x) * 0.05;
     parallax.y += (parallax.ty - parallax.y) * 0.05;
 
-    pivot.rotation.y = bowlState.rotY + introState.rotY + handState.rotY + parallax.x * 0.25 + Math.sin(t * 0.5) * 0.03;
+    if (!handState.held) spun += SPIN * dt;
+    pivot.rotation.y = bowlState.rotY + introState.rotY + handState.rotY + spun + parallax.x * 0.25 + Math.sin(t * 0.7) * (SPIN ? 0 : 0.14);
     pivot.rotation.x = bowlState.tilt + parallax.y * 0.08;
     root.scale.setScalar(bowlState.scale * introState.scale);
     root.position.set(bowlState.x, bowlState.y + introState.lift + Math.sin(t * 1.1) * 0.02, 0);
@@ -163,11 +171,13 @@ export async function createBowlScene({ canvas, fallbackEl, onProgress = () => {
 function loadModel(path, onProgress) {
   if (!path) return Promise.reject(new Error("no model path"));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  return new Promise((resolve, reject) => {
+  const load = () => new Promise((resolve, reject) => {
     loader.load(path, (gltf) => resolve(gltf.scene),
       (e) => { if (e.total) onProgress(Math.min(e.loaded / e.total, 0.99)); },
       reject);
   });
+  // a dropped request gets one more try
+  return load().catch(() => new Promise((r) => setTimeout(r, 800)).then(load));
 }
 
 // Scale to BOWL_CONFIG.modelSize, stand it on y = 0, enable shadows. Returns height.

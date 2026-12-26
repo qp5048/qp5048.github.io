@@ -105,16 +105,16 @@
 }
 @media (hover: hover) { .is-stack .door:hover .door__pic { transform: translate(var(--ox, 0px), var(--oy, 0px)) rotate(calc((1 - var(--o, 0)) * var(--turn, 0deg))) scale(var(--os, .5)); } }
 
-.is-stack .yue__bowl { width: 300px; --turn: -70deg; }
+.is-stack .yue__bowl { width: 430px; }
 .is-stack .yue__kanji { font-size: 92vw; right: -12vw; top: auto; bottom: calc(100% - var(--ph, 480px)); opacity: var(--o, 0); transition: none; }
 @media (hover: hover) { .is-stack .door--yue:hover .yue__kanji { transform: none; } }
 .is-stack .hearth__tv { width: 330px; }
 .is-stack .valv__board { width: 290px; --turn: -5deg; }
-.is-stack .huiji__wrapper { width: 290px; rotate: none; --turn: 24deg; }
+.is-stack .huiji__wrapper { width: 290px; rotate: none; --turn: 14deg; }
 @media (hover: hover) { .is-stack .door--huiji:hover .huiji__wrapper { rotate: none; } }
 .is-stack .door--velmont .door__body { bottom: calc(100% - var(--ph, 480px) + 20px + env(safe-area-inset-bottom, 0px)); }
 .is-stack .door--velmont .door__desc { color: #d8d1c5; }
-.is-stack .velmont__watch { width: 310px; --turn: 24deg; }
+.is-stack .velmont__watch { width: 310px; }
 /* the vines climb the edges of the card and stay off the words */
 .is-stack .valv__vine { inset: -40px auto auto -30px; width: calc(100% + 60px); height: calc(var(--ph, 480px) + 40px); opacity: var(--o, 0); }
 

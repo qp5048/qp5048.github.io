@@ -104,11 +104,18 @@ async function boot() {
     bowlState = hero.bowlState;
     introState = hero.introState;
     handState = hero.handState;
-    heroScene = await hero.createBowlScene({
+    // on a slow line the page opens with a picture of the bowl and the live one takes over when it arrives
+    const still = document.getElementById("bowl-fallback");
+    const making = hero.createBowlScene({
       canvas: document.getElementById("bowl-canvas"),
       fallbackEl: document.getElementById("bowl-fallback"),
       onProgress: (p) => setProgress(0.1 + p * 0.8),
     });
+    heroScene = await Promise.race([making, new Promise((r) => setTimeout(r, 4500, null))]);
+    if (!heroScene) {
+      still.hidden = false;
+      making.then((scene) => { heroScene = scene; if (scene.mode === "webgl") { still.hidden = true; makeBowlTurnable(); } });
+    }
   } catch (err) {
     console.warn("3D could not load, showing an image instead.", err);
     document.getElementById("bowl-canvas").hidden = true;
@@ -156,22 +163,28 @@ function playIntro() {
     .from(".site-header", { opacity: 0, y: -20, duration: 0.8 }, 0.3);
 }
 
+function makeBowlTurnable() {
+  if (heroScene?.mode !== "webgl") return;
+  const heroEl = document.getElementById("hero");
+  heroEl.classList.add("is-turnable");
+  makeTurnable(document.getElementById("bowl-canvas"), (a) => { handState.rotY += a; handState.held = true; }, { onFirst: () => heroEl.classList.add("is-turned") });
+}
+
 // The page never waits for the bowl: it turns while the first screen scrolls away
 function setupHeroScroll() {
   const heroEl = document.getElementById("hero");
   new IntersectionObserver(([e]) => heroScene?.setActive(e.isIntersecting)).observe(heroEl);
-  if (heroScene?.mode === "webgl") {
-    heroEl.classList.add("is-turnable");
-    makeTurnable(document.getElementById("bowl-canvas"), (a) => { handState.rotY += a; }, { onFirst: () => heroEl.classList.add("is-turned") });
-  }
+  makeBowlTurnable();
   // phones: the bar at the thumb comes up once the first screen's own buttons have gone
   const thumb = document.getElementById("thumb-bar");
   new IntersectionObserver(([e]) => thumb.classList.toggle("is-up", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-92px 0px 0px" })
     .observe(document.querySelector(".hero__actions"));
   if (!hasGSAP || reduceMotion) return;
+  // on phones the bowl leaves long before the words do: it gets a whole turn while it is still in sight
+  const phone = window.innerWidth <= 760;
   gsap.to(bowlState, {
-    rotY: "+=2.6", tilt: 0.22, ease: "none",
-    scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 1 },
+    rotY: phone ? "+=6.3" : "+=2.6", tilt: 0.22, ease: "none",
+    scrollTrigger: { trigger: "#hero", start: "top top", end: () => (phone ? "+=" + window.innerHeight * 0.4 : "bottom top"), scrub: phone ? 0.4 : 1 },
   });
 }
 

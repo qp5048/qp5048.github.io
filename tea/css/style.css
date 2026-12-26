@@ -601,6 +601,11 @@ p { margin: 0; text-wrap: pretty; }
   cursor: grab;
 }
 .cutout canvas:active { cursor: grabbing; }
+/* a rendered picture until the live model stands there, and whenever the phone drops it */
+.cutout__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; filter: drop-shadow(5px 12px 9px rgb(40 20 8 / .45)); }
+.cutout--loading .cutout__still, .is-lost .cutout__still { visibility: visible; }
+.cutout--loading:has(.cutout__still)::after { content: none; }
+.is-lost canvas { visibility: hidden; }
 .cutout__hint {
   position: absolute;
   font: 700 .78rem/1.2 var(--type);

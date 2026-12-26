@@ -1,6 +1,6 @@
 import { bag, addTeaToBag, icon, esc, toast, openBag } from './common.js';
 import { TEAS, FAMILIES, teaById, familyById, fmtPrice, steepPlan } from './data.js';
-import { THREE, webglAvailable, loadModel, addPaperEdge, createStage, dragToTurn, tween, canvasTexture, reduced } from './stage.js';
+import { THREE, webglAvailable, loadModel, addPaperEdge, createStage, dragToTurn, turnWithPage, tween, canvasTexture, reduced } from './stage.js';
 
 const PAPERS = { puer: 'scrap--puer', news: 'scrap--news', ticket: 'scrap--ticket', stain: 'scrap--stain', kraft: 'scrap--kraft', roast: 'scrap--roast' };
 const TEARS = ['tear-a', 'tear-b', 'tear-c'];
@@ -416,6 +416,7 @@ async function buildBox() {
   root.rotation.y = -0.35;
   stage.scene.add(root);
   dragToTurn(stage, (dv) => { root.rotation.y += dv; });
+  turnWithPage(stage, (dv) => { root.rotation.y += dv; }, { span: 1.6, drift: 0 });
 
   // soft shadows: the box sits on the table, the walls shade what lies inside
   const { renderer, scene } = stage;

@@ -126,7 +126,7 @@
       translate: -50% -50%;
       transition: transform 1.4s var(--ease);
     }
-    @media (hover: hover) { .door--yue:hover .yue__bowl { transform: rotate(40deg) scale(1.06); } }
+    @media (hover: hover) { .door--yue:hover .yue__bowl { transform: scale(1.06); } }
     @media (hover: hover) { .door--yue:hover .yue__kanji { transform: translateX(-4%); } }
 
     /* Door 2: Hearthnet — a teletext service: black screen, eight colours, Bedstead */
@@ -216,8 +216,13 @@
     }
     .huiji__wrapper::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; border: 2px solid #a6321f; box-shadow: 0 0 0 5px #ede3cd, 0 0 0 6px #a6321f; }
     .huiji__wrapper b { position: absolute; inset: 0; display: grid; place-items: center; color: #a6321f; font: 900 48cqw/1 "Noto Serif SC", "Songti SC", "SimSun", serif; }
-    .huiji__seal { position: absolute; right: -4%; bottom: 6%; display: grid; place-items: center; width: 22%; aspect-ratio: 1; background: #a6321f; color: #f8ecd8; font: 900 8.6cqw/1.05 "Noto Serif SC", "Songti SC", "SimSun", serif; writing-mode: vertical-rl; rotate: -6deg; }
+    .huiji__pot { position: absolute; z-index: 1; left: -9%; top: -9%; width: 118%; filter: drop-shadow(5px 14px 9px rgb(40 22 10 / .45)); }
+    .huiji__seal { position: absolute; z-index: 2; right: -4%; bottom: 6%; display: grid; place-items: center; width: 22%; aspect-ratio: 1; background: #a6321f; color: #f8ecd8; font: 900 8.6cqw/1.05 "Noto Serif SC", "Songti SC", "SimSun", serif; writing-mode: vertical-rl; rotate: -6deg; }
     @media (hover: hover) { .door--huiji:hover .huiji__wrapper { rotate: 30deg; } }
+    /* a rendered 3D model that turns (hub/turn3d.js) */
+    .turn3d { display: block; aspect-ratio: 1; }
+    .turn3d img, .turn3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .turn3d [hidden] { display: none; }
     /* Door 5: Velmont — black velvet, gold leaf, a watch in the light */
     @font-face { font-family: "Velmont Cormorant"; src: url("velmont/cormorant.woff2") format("woff2"); font-display: swap; }
     .door--velmont { background: #070707 url("hub/velvet-door.webp") 50% 50% / cover; color: #f5e9d2; }
@@ -226,7 +231,7 @@
     .door--velmont .door__tags li { border-radius: 0; background: none; box-shadow: 0 0 0 1px #cba86770 inset; color: #e4c185; letter-spacing: .04em; }
     .door--velmont .door__cta { border-radius: 0; background: none; box-shadow: 0 0 0 1px #e4c185 inset; color: #e4c185; font-weight: 500; letter-spacing: .04em; }
     .velmont__watch { position: absolute; z-index: -1; left: 50%; top: 24%; width: min(60%, 250px); height: auto; translate: -50% -50%; filter: drop-shadow(0 24px 30px rgb(0 0 0 / .6)); transition: transform 1.2s var(--ease); }
-    @media (hover: hover) { .door--velmont:hover .velmont__watch { transform: rotate(-8deg) scale(1.05); } }
+    @media (hover: hover) { .door--velmont:hover .velmont__watch { transform: scale(1.05); } }
 
     /* ---- wide screens: one row under the name ---- */
     @media (min-width: 961px) {
@@ -257,7 +262,7 @@
       .door__body { position: absolute; left: clamp(20px, 2.2vw, 48px); bottom: 40px; width: min(24vw, 400px); opacity: 0; transform: translateY(40px); transition: transform .7s var(--ease), opacity .25s; }
       .door__body .door__tags li:first-child { display: none; }
       .door .door__pic { top: 38%; transition: top .8s var(--ease), left .8s var(--ease), transform 1.2s var(--ease); }
-      .door--yue .yue__bowl { width: min(23vw, 46vh, 430px); left: 58%; }
+      .door--yue .yue__bowl { width: min(31vw, 64vh, 600px); left: 50%; }
       .door--huiji .huiji__wrapper { width: min(17.6vw, 40vh, 380px); }
       .door--velmont .velmont__watch { width: min(31vw, 62vh, 560px); left: 54%; }
       .door--valv .door__title { font-size: clamp(1.5rem, 2.45vw, 4.4rem); }
@@ -270,12 +275,12 @@
       @media (hover: hover) { .door:hover .door__body { opacity: 1; transform: none; transition-delay: .12s; } }
       .door:is(:focus-visible, .is-open) .door__pic { top: 25%; left: 50%; }
       @media (hover: hover) { .door:hover .door__pic { top: 25%; left: 50%; } }
-      .door--yue:is(:focus-visible, .is-open) .yue__bowl { transform: rotate(40deg) scale(.82); }
-      @media (hover: hover) { .door--yue:hover .yue__bowl { transform: rotate(40deg) scale(.82); } }
+      .door--yue:is(:focus-visible, .is-open) .yue__bowl { transform: scale(.86); }
+      @media (hover: hover) { .door--yue:hover .yue__bowl { transform: scale(.86); } }
       .door--huiji:is(:focus-visible, .is-open) .huiji__wrapper { transform: scale(.9); rotate: 0deg; }
       @media (hover: hover) { .door--huiji:hover .huiji__wrapper { transform: scale(.9); rotate: 0deg; } }
-      .door--velmont:is(:focus-visible, .is-open) .velmont__watch { transform: rotate(-8deg) scale(.86); }
-      @media (hover: hover) { .door--velmont:hover .velmont__watch { transform: rotate(-8deg) scale(.86); } }
+      .door--velmont:is(:focus-visible, .is-open) .velmont__watch { transform: scale(.9); }
+      @media (hover: hover) { .door--velmont:hover .velmont__watch { transform: scale(.9); } }
     }
     @media (min-width: 961px) and (max-width: 1240px) {
       .door--yue .door__title { font-size: 2.7vw; }
@@ -283,12 +288,12 @@
       .door--hearth .door__title { font-size: 3.2vw; }
       .door--huiji .door__title { font-size: 4.8vw; }
       .door__desc { font-size: .98rem; }
-      .door--yue .yue__bowl { width: 17.5vw; }
+      .door--yue .yue__bowl { width: 28vw; }
     }
     @media (min-width: 1720px) { .door__desc { font-size: 1.2rem; } .door__kind { font-size: 1.2rem; } .door__body { width: 440px; } .door__tags li { font-size: .92rem; } .door__cta { font-size: 1.1rem; } .cover-line, .foot a { font-size: 1.15rem; } }
     @media (min-width: 961px) and (max-height: 760px) {
       .page { --bar: 92px; }
-      .door--yue .yue__bowl { width: min(19vw, 40vh); }
+      .door--yue .yue__bowl { width: min(30vw, 62vh); }
       .cover { font-size: 3.2rem; }
       .door__title { font-size: clamp(1.8rem, 3.2vw, 3.6rem); }
       .door__body { bottom: 28px; }
@@ -307,7 +312,7 @@
       .hearth__tv { top: 30%; width: min(78%, 320px); }
       /* each picture gets the top of its door to itself and the text starts below it */
       .door, .door--hearth { flex: 0 0 auto; justify-content: flex-start; min-height: 0; padding-top: 330px; padding-bottom: 64px; }
-      .yue__bowl { top: 185px; width: 230px; }
+      .yue__bowl { top: 165px; width: 390px; }
       .hearth__tv { top: 175px; width: min(86%, 330px); }
       .valv__board { top: 185px; }
       .door--valv { padding-inline: 48px; }
@@ -352,7 +357,7 @@
       <!-- Button 1: the restaurant -->
       <a class="door door--yue" href="yue-lou/">
         <p class="yue__kanji" aria-hidden="true">月</p>
-        <img class="yue__bowl door__pic" src="yue-lou/assets/noodle-bowl.svg" alt="" width="640" height="640">
+        <span class="yue__bowl door__pic turn3d" data-sheet="hub/turn/bowl-turn.webp" aria-hidden="true"><img src="hub/turn/bowl.webp" alt="" width="1000" height="1000"><canvas width="380" height="380" hidden></canvas></span>
         <h2 class="door__title">Yue Lou</h2>
         <span class="door__kind" aria-hidden="true">Restaurant</span>
         <div class="door__body">
@@ -369,7 +374,7 @@
       <!-- Button 2: the social network studio -->
       <a class="door door--hearth" href="hearthnet/">
         <div class="hearth__tv door__pic" aria-hidden="true">
-          <span class="row"><span>P100 HEARTHNET</span><span class="y">21:04:33</span></span>
+          <span class="row"><span>P100 HEARTHNET</span><span class="y" id="tv-clock">21:04:33</span></span>
           <span class="big">HEARTHNET</span>
           <span class="row band"><span>Small networks, built by hand</span></span>
           <span class="row"><span>Guestbooks</span><span class="y">201</span></span>
@@ -419,7 +424,7 @@
       </a>
       <!-- Button 4: the tea house -->
       <a class="door door--huiji" href="tea/">
-        <div class="huiji__wrapper door__pic" aria-hidden="true"><b>汇</b><span class="huiji__seal">汇记茶庄</span></div>
+        <div class="huiji__wrapper door__pic" aria-hidden="true"><span class="huiji__pot turn3d" data-sheet="hub/turn/pot-turn.webp" aria-hidden="true"><img src="hub/turn/pot.webp" alt="" width="1000" height="1000"><canvas width="380" height="380" hidden></canvas></span><span class="huiji__seal">汇记茶庄</span></div>
         <h2 class="door__title"><span>Hui Ji</span></h2>
         <span class="door__kind" aria-hidden="true">Tea house</span>
         <div class="door__body">
@@ -434,7 +439,7 @@
       </a>
       <!-- Button 5: the watch boutique -->
       <a class="door door--velmont" href="velmont/">
-        <img class="velmont__watch door__pic" src="hub/velmont-watch.webp" alt="" width="600" height="600" loading="lazy">
+        <span class="velmont__watch door__pic turn3d" data-sheet="hub/turn/watch-turn.webp" aria-hidden="true"><img src="hub/turn/watch.webp" alt="" width="1000" height="1000"><canvas width="380" height="380" hidden></canvas></span>
         <h2 class="door__title">Velmont</h2>
         <span class="door__kind" aria-hidden="true">Watch boutique</span>
         <div class="door__body">
@@ -463,6 +468,9 @@
       <button class="contact__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </dialog>
   </div>
+  <script>/* the teletext page keeps the visitor's time */
+    (function tell() { document.getElementById("tv-clock").textContent = new Date().toTimeString().slice(0, 8); setTimeout(tell, 1000 - Date.now() % 1000); })();</script>
+  <script src="hub/turn3d.js"></script>
   <script src="hub/stack.js"></script>
   <script src="hub/contact.js"></script>
 </body>

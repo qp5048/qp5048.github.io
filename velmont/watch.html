@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Velmont | A watch up close</title>
+<meta name="description" content="Turn the watch, try what it can do, choose the strap and see your engraving on the back.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qp5048.github.io/velmont/watch.html">
+<meta property="og:title" content="Velmont | A watch up close">
+<meta property="og:description" content="Turn the watch, try what it can do, choose the strap and see your engraving on the back.">
+<meta property="og:image" content="https://qp5048.github.io/hub/og/velmont.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0e0c"><link rel="icon" href="mark.svg"><link rel="stylesheet" href="ui.css">
+<link rel="preload" href="w.frag" as="fetch" crossorigin>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4.6 7.5h14.8l1.2 13h-17zM8.5 10V6a3.5 3.5 0 1 1 7 0v4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+</defs></svg>
+
+<div class="strip" id="top"><a href="../"><svg><use href="#back"/></svg>All projects</a><span>Demo shop: nothing is sold</span></div>
+<header>
+ <a class="brand" href="index.html" aria-label="Velmont, the shop"><img src="mark.svg" alt="" width="64" height="54">VELMONT</a>
+ <nav id="nav" aria-label="Main"><a href="index.html#watches">Watches</a><a href="movement.html">How it works</a><a href="index.html#size">Size guide</a><a href="care.html">Care and service</a></nav>
+ <button id="cart" class="btn"><svg><use href="#bag"/></svg>Bag (<span>0</span>)</button>
+ <button id="hamb" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
+</header>
+
+<main>
+<div class="beside">
+ <script>/* the photo of the right watch, before anything else has loaded */
+ document.write('<div class="showcase"><div class="viewer" tabindex="0" role="slider" aria-label="Turn the watch" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img draggable="false" src="v'+Math.max(0,['nocturne','apex','portico','mariner','selene','meridian'].indexOf(new URLSearchParams(location.search).get('w')))+'0.webp" width="1400" height="1400" alt=""><canvas hidden></canvas></div><span class="draghelp">Drag to turn it</span></div>')</script>
+ <div class="text">
+  <section id="buy" data-view="side"></section>
+  <section id="try" data-view="dial"></section>
+  <section id="engraving" data-view="back">
+   <h2>Your words on the back</h2>
+   <p>Up to 24 letters, engraved by hand at no extra cost. An engraved watch takes three days longer and can’t be returned.</p>
+   <label class="field"><span>Engraving</span><input id="words" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For Anna, 2026"></label>
+   <p class="aside" id="left" aria-live="polite">24 characters left</p>
+   <button class="btn solid" data-add><svg><use href="#bag"/></svg>Add to bag</button>
+  </section>
+  <section id="specs" data-view="crown"><h2>In numbers</h2><dl></dl></section>
+ </div>
+</div>
+<section id="watches"><div class="heading"><h2>The other watches</h2><a class="btn" href="index.html#watches">See all six</a></div><div class="items"></div></section>
+</main>
+
+<footer>
+ <img class="signature" src="mobile.svg" alt="Velmont" loading="lazy">
+ <nav aria-label="Footer"><button data-info="about">About</button><button data-info="partner">Partnerships</button><button data-info="privacy">Privacy</button></nav>
+ <p>Velmont is a fictional brand. Designed and built by Zakharii. <a href="/source/#velmont/watch.html">Source code</a></p>
+</footer>
+
+<dialog id="modal"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div id="content"></div></dialog>
+<script src="watch.js" defer></script><script src="shop.js" defer></script><script src="product.js" defer></script>
+</body></html>

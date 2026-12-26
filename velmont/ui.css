@@ -42,6 +42,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px
 
 /* ---------- first screen: the watch, its price, its straps ---------- */
 #hero{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);min-height:min(calc(100svh - var(--head) - 32px),920px)}
+#hero .showcase{order:2}
 #hero .copy{align-self:center;padding:40px clamp(20px,3vw,56px) 48px var(--pad)}
 #hero .what{margin-top:16px;color:var(--ink);font-size:1.2rem}
 #hero .about{margin-top:12px;max-width:44ch}
@@ -59,9 +60,9 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px
 .viewer{position:relative;aspect-ratio:1;cursor:grab;touch-action:pan-y;user-select:none}
 .viewer:active{cursor:grabbing}.viewer:focus-visible{outline-offset:-6px}
 .viewer img,.viewer canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.viewer:not([data-view]) img,.viewer[data-view=side]:not(.revolving) img{transform:translateX(-6%)}
+.viewer:not([data-view]) img,.viewer[data-view=side]:not(.revolving) img{transform:translateX(-6%)}.viewer.touched~.draghelp,.scrolled .showcase .draghelp{opacity:0}
 .viewer[data-view=dial] img,.viewer[data-view=movement] img,.viewer[data-view=back] img{transform:scale(.86)}
-.draghelp{color:var(--muted);font-size:.875rem;text-align:center}
+.draghelp{transition:opacity .4s;color:var(--muted);font-size:.875rem;text-align:center}
 
 /* ---------- the collection ---------- */
 #watches,#size,#delivery{padding:var(--gap) var(--pad) 0}
@@ -71,8 +72,8 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px
 .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(36px,4vw,64px) clamp(14px,1.8vw,30px)}
 .item{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:14px;text-align:left}
 .item .plate{grid-column:1/-1;aspect-ratio:1/1.02;margin-bottom:18px}
-.item img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:translate(-8%,-4%) scale(1.45);transition:transform .7s var(--ease)}
-@media (hover: hover) { .item:hover img {transform:translate(-8.3%,-4.2%) scale(1.52)} }
+.item canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.item img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:translate(-8%,-4%) scale(1.45)}
 .item .name{font:500 clamp(1.7rem,2.3vw,2.3rem)/1.1 var(--serif)}
 .item strong{font-weight:500;font-size:1.1rem;color:var(--ink);font-variant-numeric:tabular-nums}
 .item .kind{grid-column:1/-1;margin-top:4px;color:var(--muted)}
@@ -103,6 +104,47 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px
 /* one plate is 56 mm wide */
 .sizes img{position:absolute;left:50%;top:50%;width:calc(var(--mm)/56*100%);height:auto;max-width:none;transform:translate(-50%,-50%)}
 .sizes b{color:var(--ink);font:500 1.5rem/1.2 var(--serif)}
+
+.sizes a{display:grid}.sizes li{transition:opacity .3s}.sizes li.off{opacity:.38}.sizes .fit{color:var(--gold)}.sizes .off .fit{color:inherit}
+.slide{display:grid;gap:10px;color:var(--muted);font-size:.95rem}.slide>span{display:flex;justify-content:space-between;gap:20px}.slide output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.slide b{font-weight:500;color:var(--ink)}
+#size .slide{width:min(100%,360px);flex:none}
+input[type=range]{appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(#6d5f48,#6d5f48) center/100% 2px no-repeat;cursor:grab;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--gold)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--gold)}
+input[type=range]::-moz-range-track{background:none}
+
+/* ---------- the engraving, on the front page ---------- */
+#words-ad{padding:var(--gap) var(--pad) 0}
+.pair{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(28px,5vw,90px)}
+.pair .plate{aspect-ratio:7/5}.pair .plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pair p{margin:18px 0 28px}
+
+/* ---------- a watch beside its text: the watch stays, the words go by ---------- */
+.beside{display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr)}
+.beside .showcase{position:sticky;top:var(--head);height:calc(100vh - var(--head));height:calc(100dvh - var(--head))}
+.beside .showcase .viewer{width:min(100%,104svh)}
+.beside .text{padding:0 var(--pad) 0 clamp(28px,4vw,72px)}
+.beside section{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:calc(88vh - var(--head));padding:48px 0}
+.beside section>*{max-width:100%}
+.beside h1{font-size:clamp(2.9rem,5vw,4.8rem)}.beside h2{font-size:clamp(2.2rem,3.3vw,3.2rem)}
+.beside section>p{margin-top:18px}.beside .what{color:var(--ink);font-size:1.15rem}
+.beside .price{margin-top:24px;font-size:2rem}.beside .aside{margin-top:16px;font-size:.9rem}
+.beside .actions{margin-top:28px}.beside .control{width:100%;margin-top:26px}
+.beside .more a,#delivery dd a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.keys [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.readout{margin-left:10px;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.speed{position:absolute;left:24px;bottom:18px;gap:0}.speed .btn{min-height:44px;padding:0 18px;background:var(--plate);border-radius:0;margin-left:-1px}.speed [aria-pressed=true]{z-index:1}
+.field{display:block;width:min(100%,420px);margin-top:26px;color:var(--muted);font-size:.95rem}
+.field input{display:block;width:100%;margin-top:8px;padding:13px 14px;border:1px solid #6d5f48;border-radius:3px;background:#17140f;color:var(--ink);font:500 1.5rem/1.2 var(--serif);caret-color:var(--gold)}
+.field input::placeholder{color:#978d7d}
+#engraving .btn{margin-top:22px}
+.beside dl{width:100%;margin-top:24px}
+.beside dl div{display:grid;grid-template-columns:minmax(7rem,2fr) 3fr;gap:20px;padding:12px 0;border-top:1px solid var(--rule)}.beside dl div:last-child{border-bottom:1px solid var(--rule)}
+.beside ol{margin:20px 0 0;padding-left:1.3em;color:var(--muted);max-width:52ch}.beside li{padding:5px 0 5px 6px}.beside li::marker{color:var(--gold);font-variant-numeric:tabular-nums}
+table{width:100%;margin-top:22px;border-collapse:collapse;font-size:.95rem;text-align:left}
+th,td{padding:12px 14px 12px 0;border-top:1px solid var(--rule);vertical-align:top}thead th{border:0;color:var(--muted);font-weight:400}tbody th{font-weight:600}td{color:var(--muted)}
+#nav [aria-current]{color:var(--gold)}
+.beside+section{border-top:1px solid var(--rule);padding-bottom:var(--gap)!important}
 
 /* ---------- delivery ---------- */
 #delivery{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px clamp(32px,6vw,110px);padding-bottom:var(--gap)}
@@ -168,7 +210,7 @@ dialog.out{animation:sink .22s ease-in forwards}dialog.out::backdrop{animation:d
 @media(max-width:800px){
  :root{--head:60px}
  .brand{font-size:1rem}.brand img{width:27px}
- #hero{display:flex;flex-direction:column-reverse;min-height:0}
+ #hero{min-height:0}
  #hero .copy{align-self:stretch;padding:22px var(--pad) 0}
  .showcase{height:min(43svh,100vw)}.showcase .viewer{width:min(70svh,150vw);top:50%}.showcase .draghelp{bottom:8px;right:14px;font-size:.8rem}
  #hero .what{margin-top:6px;font-size:1.05rem}#hero .price{margin-top:12px;font-size:1.6rem}
@@ -184,6 +226,19 @@ dialog.out{animation:sink .22s ease-in forwards}dialog.out::backdrop{animation:d
  .basketRow{grid-template-columns:84px 1fr;gap:14px}.basketRow strong{grid-column:2}
  .compare dl{grid-template-columns:1fr;gap:2px}.compare dd{text-align:left;min-height:3.2em}.compare .btn{padding:0 12px;font-size:.875rem;width:100%}
 }
+/* phones: the watch is pinned under the header and turns while the words pass beneath it */
+@media(max-width:800px){
+ .pair{grid-template-columns:1fr}#size .slide{width:100%}
+ #hero{display:block}#hero .showcase{position:sticky;top:var(--head);z-index:5}
+ .beside{display:block}.beside .showcase{z-index:5;height:min(42svh,100vw);border-bottom:1px solid var(--rule)}.beside .showcase .viewer{width:min(68svh,140vw);top:50%}
+ .beside .viewer[data-live]{width:min(56svh,118vw)}
+ .beside .text{padding:0 var(--pad)}.beside section{min-height:52svh;justify-content:flex-start;padding:34px 0 40px}.beside section:first-child{padding-top:24px}
+ .beside section:last-child{min-height:0;padding-bottom:64px}
+ .beside h1{font-size:2.9rem}.beside #buy .what{margin-top:6px}.beside #buy .about{order:9;margin-top:22px}.beside #buy .price{margin-top:12px;font-size:1.6rem}.beside #buy .strapName{margin-top:12px}.beside #buy .actions{margin-top:18px;width:100%}
+ .speed{left:var(--pad);bottom:10px}.speed~.draghelp{display:none}.speed .btn{min-height:40px;padding:0 13px;font-size:.875rem}
+}
+/* phones on their side keep the two columns */
+@media(max-height:540px) and (orientation:landscape){.beside{display:grid;grid-template-columns:1fr 1fr}.beside .showcase{height:calc(100svh - var(--head));border:0}.beside section{min-height:80svh}}
 @media(max-width:480px){.sizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* upright story: the watch above, the words below */
 @media(max-aspect-ratio:1/1){

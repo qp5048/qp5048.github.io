@@ -83,6 +83,7 @@ void main(){
   br+=.16*sin(o.x*14.+o.y*3.2)+.32*g(o.x-.14*o.y-.12,.068);
   if(m==19)br=.37+.37*b+.13*tex+.24*g(o.x+.43*o.y+.43,.19);
   C=m==18?vec3(.96,.982,1.)*br:vec3(.23,.246,.25)*br;
+  if(style==5.&&m==19&&abs(o.z+.318)<.003)C=mix(C,vec3(.72,.7,.66),texture(engrave,vec2(.5-o.x*.5,.5-o.y*.5)).r);
  }else if(m==5||m==20||m==21){
   // leather: 5 the buckle half, 20 the holed half, 21 the keepers (model.py strap())
   float t=atan(abs(o.y),o.z+1.54);
@@ -142,7 +143,8 @@ void main(){
   if(style!=2.&&r<.83&&o.z>.128)b=b*.9+.35;
   if(style==1.||style==3.)b+=.187*cos(13.*o.x+2.2*o.y)+.2*sin(o.y*9.+5.*o.z);
   C=metal(b,m==4);
-  if(m==0&&abs(o.z+.236)<.003&&r>.712&&r<.848)C*=1.-.6*texture(engrave,vec2(.5-o.x*.5,.5-o.y*.5)).r;
+  if(m==0&&abs(o.z+.236)<.003&&r>.712&&r<.848)C*=1.-.8*texture(engrave,vec2(.5-o.x*.5,.5-o.y*.5)).r;
+  if(style==2.&&m==1&&abs(o.z+.185)<.003)C*=1.-.72*texture(engrave,vec2(.5-o.x*.5,.5-o.y*.5)).r;
   if(style!=2.&&o.z<.104&&o.z>-.149&&r<.84)ao*=.89;
  }
  outColor=vec4(C*ao,1.);

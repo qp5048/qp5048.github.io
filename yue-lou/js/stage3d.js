@@ -39,6 +39,10 @@ export function createStage(canvas, { shadows = !isMobile, fov = 30 } = {}) {
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  // a phone that took the graphics memory back gives an empty one: light the scene again
+  canvas.addEventListener("webglcontextrestored", () => {
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  });
   scene.environmentIntensity = 0.5;
 
   // A bare bulb over the stall: one hard warm key light from above, a weak fill
