@@ -319,6 +319,9 @@ Blue one-row cells with white text, 1ch gaps; the pressed or checked one turns c
 #### Mosaic pictures and titles
 Canvases holding a grid of palette digits, one per sextant block, two blocks per column and three per row, so a picture keeps the text cell's shape (`aspect-ratio` from 0.6em by 1.35em cells). They are redrawn at device pixels on resize with snapped rectangles, so edges stay crisp. Pictures come from `mosaic-art.py` (drawn at mosaic resolution, two colours per cell); titles are rasterised from Bedstead at runtime.
 
+#### Globe
+On 100 (`js/globe.js`): a 72 by 48 block globe, green land and blue sea, two colours per cell, one yellow cell on Norrköping. It turns two degrees ten times a second, follows the scroll and a finger, and has a Hold key; with reduced motion it starts held.
+
 #### Reveal and Hold
 The FAQ hides each answer behind a cyan REVEAL tag that becomes a yellow HIDE when open, with a "Reveal all" button. The rotating guestbook ticker on 100 has previous and next keys and a yellow Hold key (`aria-pressed`) that pauses the subpages, numbered 1/3 in a magenta band.
 

@@ -124,6 +124,7 @@
       </section>
 
       <div class="split split--even">
+        <div class="stack">
         <section class="stack" aria-labelledby="what-title">
           <h2 class="dh dh--y" id="what-title">The good parts of the early web.</h2>
           <p>Rebuilt with today's care for speed, privacy and screen readers. Every page here is a working sample of something we build: hop a webring on <a href="build.html#p202" class="y">202</a>, decorate a homepage on <a href="build.html#p204" class="y">204</a> or sit in a chat room on <a href="build.html#p205" class="y">205</a>.</p>
@@ -137,6 +138,12 @@
             <li>Logins through a big platform, unless you insist</li>
           </ul>
         </section>
+        </div>
+        <figure class="globe">
+          <canvas class="mosaic" id="globe" role="img" aria-label="Teletext drawing of a spinning globe with a yellow block on Norrk&ouml;ping"></canvas>
+          <figcaption>Every homepage had a spinning globe. On ours the yellow block is the studio. Push it, or let the page turn it.</figcaption>
+          <button class="btn btn--sm btn--y" type="button" id="globe-hold" aria-pressed="false" aria-label="Hold the globe">Hold</button>
+        </figure>
       </div>
     </main>
 
@@ -190,5 +197,7 @@
   <script src="js/core.js" defer></script>
   <script src="js/entries.js" defer></script>
   <script src="js/start.js" defer></script>
+  <script src="js/globe-map.js" defer></script>
+  <script src="js/globe.js" defer></script>
 </body>
 </html>

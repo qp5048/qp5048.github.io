@@ -338,6 +338,9 @@ html.motion .screen { animation: rows .7s steps(14, end) both; }
 .offer { display: grid; gap: var(--row); }
 .hero-art { display: grid; gap: 0; align-content: start; }
 .hero-art figcaption { color: var(--c); }
+.globe { display: grid; gap: var(--row); justify-items: start; margin: 0; }
+.globe canvas { max-width: 36ch; touch-action: pan-y; }
+.globe figcaption { max-width: 36ch; color: var(--c); }
 .counter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1ch; }
 .counter__digits { display: inline-flex; gap: 2px; }
 .counter__digits span { display: inline-block; width: 1ch; text-align: center; background: var(--b); color: var(--y); }
