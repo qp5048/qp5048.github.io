@@ -19,6 +19,8 @@ const table=turntable($('.beside .viewer'),0,0,{
   // without the slow motion the hands keep the visitor's time
   Object.assign(l,{...beat(hands,run),rotor:l.rotor})
  },
+ // without WebGL: the rendered movement for everything inside, the whole watch for the two outer views
+ photo:v=>v==='rotor'?'back0.webp':v==='hands'?'v00.webp':'movement.webp',
  // the dial, the hands and the strap leave when the text goes inside
  scene(){const goal=/rotor|hands/.test(table.view)?0:1;bare+=(goal-bare)*(reduce.matches?1:.07);if(Math.abs(goal-bare)<.002)bare=goal;else table.wake(60);return{d:bare}}
 });

@@ -24,14 +24,6 @@ export const BOWL_CONFIG = {
 
   // Optional HDRI environment (.hdr). null = built-in studio environment.
   hdriPath: null,
-
-
-  // No-WebGL fallback: rotation frames assets/frames/bowl_000.webp … bowl_119.webp
-  frames: {
-    enabled: false,
-    count: 120,
-    path: (i) => `assets/frames/bowl_${String(i).padStart(3, "0")}.webp`,
-  },
 };
 
 // ---------- State animated by GSAP (main.js) ----------
@@ -215,38 +207,30 @@ function footCentre(model) {
 }
 
 // ---------- Fallback without WebGL ----------
+// The same bowl, rendered all the way round: 48 views in one sheet, made for the hub.
 function createFallback(fallbackEl) {
   fallbackEl.hidden = false;
   const img = fallbackEl.querySelector("img");
-  let draw = null;
+  const VIEWS = 48, COLS = 8, SIDE = 380;
+  const c = document.createElement("canvas");
+  c.width = c.height = SIDE;
+  const ctx = c.getContext("2d");
+  const sheet = new Image();
+  let shown = -1, active = false;
+  sheet.src = "../hub/turn/bowl-turn.webp";
+  sheet.decode().then(() => img.replaceWith(c)).catch(() => {});
 
-  if (BOWL_CONFIG.frames.enabled) {
-    const { count, path } = BOWL_CONFIG.frames;
-    const c = document.createElement("canvas");
-    c.width = c.height = 800;
-    const ctx = c.getContext("2d");
-    const frames = Array.from({ length: count }, (_, i) => { const im = new Image(); im.src = path(i); return im; });
-    img.replaceWith(c);
-    draw = () => {
-      const turn = (((bowlState.rotY / (Math.PI * 2)) % 1) + 1) % 1;
-      const im = frames[Math.round(turn * (count - 1))];
-      if (im.complete && im.naturalWidth) {
-        ctx.clearRect(0, 0, c.width, c.height);
-        ctx.drawImage(im, 0, 0, c.width, c.height);
-      }
-    };
-  }
-
-  const target = fallbackEl.firstElementChild;
-  let active = false;
   function loop() {
     if (!active) return;
-    const unit = fallbackEl.clientHeight / 7;
-    const rot = draw ? 0 : bowlState.rotY; // a top-down photo can simply spin
-    target.style.transform =
-      `translate(${bowlState.x * unit}px, ${-bowlState.y * unit}px) scale(${bowlState.scale * introState.scale}) rotate(${rot}rad)`;
+    // the still picture is the view at rotY 2.9; the sheet turns the same way from there
+    const turn = (bowlState.rotY + introState.rotY + handState.rotY - 2.9) / (Math.PI * 2);
+    const n = ((Math.round(turn * VIEWS) % VIEWS) + VIEWS) % VIEWS;
+    if (c.isConnected && n !== shown) {
+      shown = n;
+      ctx.clearRect(0, 0, SIDE, SIDE);
+      ctx.drawImage(sheet, (n % COLS) * SIDE, Math.floor(n / COLS) * SIDE, SIDE, SIDE, 0, 0, SIDE, SIDE);
+    }
     fallbackEl.style.opacity = bowlState.opacity;
-    if (draw) draw();
     requestAnimationFrame(loop);
   }
   function setActive(on) {
@@ -255,5 +239,5 @@ function createFallback(fallbackEl) {
     if (on) requestAnimationFrame(loop);
   }
   setActive(true);
-  return Promise.resolve({ mode: draw ? "frames" : "image", setActive });
+  return Promise.resolve({ mode: "frames", setActive });
 }

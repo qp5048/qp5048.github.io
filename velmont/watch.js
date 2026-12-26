@@ -126,7 +126,7 @@ function turntable(viewer,i,band=0,opts={}){
  function paintPhoto(yaw){
   const rev=++request,step=(Math.round(yaw*count/(Math.PI*2))%count+count)%count,front=view!=='back'&&view!=='dial';
   viewer.dataset.view=front?'side':view;viewer.classList.toggle('revolving',Boolean(front&&step));
-  const url=front?frame(step):view+i+(band||'')+'.webp',im=fetchView(url);
+  const url=opts.photo?.(view)||(front?frame(step):view+i+(band||'')+'.webp'),im=fetchView(url);
   const apply=()=>{if(rev===request&&!draw){cv.hidden=true;photo.style.visibility='';if(photo.getAttribute('src')!==url){photo.removeAttribute('srcset');photo.src=url}}};
   if(im.complete&&im.naturalWidth)apply();else im.onload=apply
  }

@@ -69,11 +69,17 @@ function fallback(host, text) {
   host.insertAdjacentHTML('beforeend', `<p class="cutout__fallback">${text}</p>`);
 }
 
+// no live model: the rendered picture stays, without the promise that it turns
+function noModel(host) {
+  host.classList.remove('cutout--loading');
+  host.classList.add('is-lost', 'is-turned');
+}
+
 if (!webglAvailable()) {
-  fallback(potHost, 'This browser cannot draw 3D, so the cloisonné teapot stays in the cupboard.');
+  noModel(potHost);
   fallback(sachetHost, '');
 } else {
-  buildTeapot().catch((e) => { console.error(e); fallback(potHost, 'The teapot could not be loaded.'); });
+  buildTeapot().catch((e) => { console.error(e); noModel(potHost); });
   buildSachet().catch((e) => { console.error(e); sachetHost.classList.remove('cutout--loading'); });
 }
 

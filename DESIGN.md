@@ -9,6 +9,7 @@ The hub (`index.html`, `hub/stack.css`, `hub/stack.js`) is neutral ground: warm 
 - **Upright phones and tablets:** a stack of cards on one sticky screen (`.is-stack`). The cover shows the name and all five doors; each swipe opens one card, the others fold to 40–46px strips that stay as navigation. A tap on a strip opens it, a tap on the open card enters the site. The script writes only transforms and custom properties while scrolling. The scroll snaps one card per swipe.
 - **Wide screens:** five posters under the name, a large picture and a wordmark. The words rise on hover or keyboard focus; on touch screens the first tap opens a door and the second enters.
 - **No script, reduced motion, phones on their side, very low screens:** a plain column of doors.
+- **Turning models** (`.turn3d`, `hub/turn3d.js`, `hub/turn/`): the bowl, the teapot and the watch are the sites' own 3D models rendered all the way round, 48 views in a sheet, so they show on phones without WebGL. A sharp still stands at rest. Each goes once round while its card opens, on hover, and now and then by itself; with reduced motion only the still shows.
 - **The name is the contacts button** (`hub/contact.css`, `hub/contact.js`): every three seconds "Zakharii" rolls over to an underlined "Contacts" and back, and holds on "Contacts" under the pointer or focus. A press opens a cream panel under the header (a bottom sheet up to 960px) with the email and Telegram.
 - Text never sits on Valvskolan's vines: the drawing is wider than its card so the stems run along the edges.
 - Pages cross-fade between the hub and the sites (`@view-transition`); Hearthnet cuts, like a TV.
@@ -48,7 +49,7 @@ Text never sits on paint without a solid plate or the rock behind it.
 Signs are rectangles with 8–14px radii, never pills (chips are the only round controls). Shadows are offset and soft, tinted navy or graphite.
 
 ### Motion
-One authored moment per page (the painting brushing on), plus responsive motion only: board rows flapping on class change, the toast sliding up. Everything is visible before animation and respects `prefers-reduced-motion`.
+One authored moment per page (the painting brushing on), trains that ride the three lines on the home page from stop to stop as the page scrolls and open their doors on arrival (`js/trains.js`), plus responsive motion only: board rows flapping on class change, the toast sliding up. Everything is visible before animation and respects `prefers-reduced-motion`.
 
 ### Layout
 Max width 1240px, gutter `clamp(16px, 4vw, 48px)` plus safe-area insets. Lists are ruled (3px graphite rule on top, hairlines between rows) instead of cards; panels appear only where a tool needs a surface (details, allergens, booking).
@@ -397,6 +398,8 @@ Max width 1200px, gutter `clamp(16px, 4vw, 48px)`. The menu is one sheet with ta
 
 A shop first: the watch, its price and its straps on the first screen, all six models right after, then how it works, which size fits, and delivery terms. The watches carry all the colour.
 
+Pages: the shop (`index.html`), one page for all six models (`watch.html?w=nocturne`), how the movement runs (`movement.html`), care and service (`care.html`).
+
 ### Colour
 Flat dark grounds, one gold. No gradients, glitter or glow.
 
@@ -412,10 +415,12 @@ Flat dark grounds, one gold. No gradients, glitter or glow.
 - **Cormorant** (500) for model names and headings, **Manrope** for everything else. Prices are Manrope with tabular figures. No labels above headings.
 
 ### Signature components
-- **Turntable** (`turntable()` in `watch.js`): a watch turned by hand, live WebGL over a rendered photo; used on the first screen and in every product window.
+- **Turntable** (`turntable()` in `watch.js`): a watch turned by hand and by the page, live WebGL over a rendered photo. The hands show the visitor's own time, the balance beats and the rotor falls to the bottom. On phones it stays pinned under the header while the words go by. If the phone takes the graphics memory back, the photo stands in until it returns.
+- **Shelf** (`shelf()` in `shop.js`): the six cards turn with the scroll on phones and with the pointer on wide screens, from sheets of 29 rendered views (`tools/shelf.py`).
+- **Something to try on each model page** (`product.js`): slow motion, a working chronograph, setting the time, a dive bezel, tonight's real moon phase, a second city's time. Each can be engraved, and the words appear on the metal while typing.
 - **Scroll story** (`#inside`, 330vh): the Nocturne comes apart with a name and a use for every part, shows its movement, closes, and ends with a buy button. Pre-rendered frames replace it without WebGL.
 - **True-scale size guide**: every plate is 56 mm wide; `frame` in `shop.js` says how many millimetres each picture covers.
-- **Windows**: product, compare, bag, information.
+- **Windows**: compare, bag, information.
 
 ### Layout
 Max width 1680px. Buttons and plates are square or 3px. Collection: three columns, two on phones. On phones the first screen fits watch, name, price, straps and both buttons.

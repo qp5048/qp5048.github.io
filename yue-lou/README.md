@@ -52,7 +52,7 @@ python -m http.server 8000      # then open http://localhost:8000
 npx serve .
 ```
 
-An internet connection is needed for the libraries, fonts and photos (all from CDNs).
+Serve the whole repository, not this folder alone: the libraries are in `../vendor`. An internet connection is needed for the fonts and photos.
 
 ## Using your own 3D model
 

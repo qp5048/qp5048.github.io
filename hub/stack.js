@@ -89,7 +89,16 @@
   }
   // in the plain column: the door across the middle of the screen, or -1 at the very top
   const nearest = () => (scrollY < 40 ? -1 : doors.findIndex((d) => d.el.getBoundingClientRect().bottom > innerHeight / 2));
-  const queue = () => { if (!on) here = nearest(); else if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  // the plain column on phones: a model faces you in the middle of the screen and turns away towards its edges
+  function turnColumn() {
+    if (innerWidth > 960) return;
+    for (const d of doors) {
+      if (!d.model) continue;
+      const r = d.model.getBoundingClientRect(), x = clamp((r.top + r.height / 2) / innerHeight - .5, -1, 1);
+      d.model.turnTo(Math.round(-Math.sign(x) * Math.max(0, Math.abs(x) - .12) * 420));
+    }
+  }
+  const queue = () => { if (!on) { here = nearest(); turnColumn(); } else if (!queued) { queued = true; requestAnimationFrame(draw); } };
   // turning the phone swaps the stack for the column and back: stay on the same door
   function stay(i) {
     if (i < 0) return scrollTo({ top: 0, behavior: "instant" });

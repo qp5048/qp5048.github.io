@@ -6,6 +6,7 @@
 import { CLASSES, DEFAULT_CLASS, LINES, EVENTS, EVENT_GROUPS, NEWS, photo, lessonsFor } from "./data.js";
 import { stockholmNow, toMinutes, formatDate, isoWeek, mondayOf, addDays, savedClass, saveClass, esc } from "./common.js";
 import { boardDay, menuFor, weekdayOf, holidayOn } from "./school-day.js";
+import { runTrains } from "./trains.js";
 
 // ---------- Departure board ----------
 const select = document.getElementById("board-class");
@@ -137,3 +138,6 @@ setInterval(renderBoard, 30_000);
       <li><a href="news.html"><strong>All news</strong></a></li>
     </ul>`;
 })();
+
+// ---------- Trains on the three lines ----------
+runTrains(document.querySelectorAll(".line-row__map"));
