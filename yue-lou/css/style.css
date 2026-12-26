@@ -287,6 +287,8 @@ html { scrollbar-color: var(--street-line) var(--street); }
 }
 .cart-btn__count:empty, .cart-btn__count[data-zero] { background: var(--street-line); color: var(--on-street-2); }
 
+.footer__bowl { display: none; }
+
 /* ---------- 6. FIRST SCREEN: the facts on the left, the bowl on the right ---------- */
 .hero {
   position: relative;
@@ -895,13 +897,19 @@ body:has(.drawer.is-open) .toast { display: none; }
   .hero { display: block; min-height: 0; padding-top: calc(var(--top-h) + 33svh); padding-bottom: 24px; }
   .hero__copy { max-width: none; }
   .hero__canvas { top: var(--top-h); height: 35svh; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-  .hero__fallback { inset: var(--top-h) 0 auto; height: 35svh; }
+  .hero__fallback { inset: var(--top-h) 0 auto; height: 35svh; place-items: center end; }
   .hero__title { font-size: min(12.4vw, 4.4rem); }
   .hero__slogan { margin-top: 14px; font-size: 1rem; }
   .hero__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
   .hero__actions .btn { padding-inline: .5em; font-size: .95rem; white-space: nowrap; }
   .hero__facts { margin-top: 18px; font-size: .9rem; }
   .hero__kanji { top: calc(var(--top-h) + 18px); bottom: auto; left: var(--gutter); right: auto; font-size: 1.2rem; }
+
+  /* the live bowl moves down here once the first screen is gone (setupFooterBowl); a picture without WebGL */
+  .footer__bowl { position: relative; display: block; width: 100vw; height: 36svh; margin: -14px calc(50% - 50vw) 10px; }
+  .footer__bowl .hero__canvas { top: 0; z-index: 0; height: 100%; pointer-events: auto; }
+  .footer__bowl img { position: absolute; right: 0; bottom: 0; width: auto; height: 118%; }
+  .footer__bowl:has(canvas:not(.is-lost)) img { visibility: hidden; }
 
   .popular__list { gap: 30px 14px; }
   .pick__name { margin-top: 14px; font-size: 1.02rem; }

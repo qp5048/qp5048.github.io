@@ -142,6 +142,7 @@ async function boot() {
   setupGallery();
   setupAbout();
   setupFooterPrint();
+  setupFooterBowl();
   setupCredits();
   playIntro();
   if (hasGSAP) ScrollTrigger.refresh();
@@ -173,7 +174,11 @@ function makeBowlTurnable() {
 // The page never waits for the bowl: it turns while the first screen scrolls away
 function setupHeroScroll() {
   const heroEl = document.getElementById("hero");
-  new IntersectionObserver(([e]) => heroScene?.setActive(e.isIntersecting)).observe(heroEl);
+  const canvas = document.getElementById("bowl-canvas");
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && canvas.parentElement !== heroEl) heroEl.prepend(canvas);
+    heroScene?.setActive(e.isIntersecting);
+  }).observe(heroEl);
   makeBowlTurnable();
   // phones: the bar at the thumb comes up once the first screen's own buttons have gone
   const thumb = document.getElementById("thumb-bar");
@@ -232,6 +237,23 @@ function setupGallery() {
 }
 
 // a snapshot of the street pinned beside the invitation to come by
+// Phones: the same live bowl stands above "Come by tonight" and turns with the page.
+// One scene and one canvas: it moves between the two places, which are never on screen together.
+function setupFooterBowl() {
+  const slot = document.getElementById("footer-bowl"), canvas = document.getElementById("bowl-canvas");
+  if (window.innerWidth > 760) return;
+  let last = window.scrollY;
+  new IntersectionObserver(([e]) => {
+    if (heroScene?.mode !== "webgl") return;
+    if (e.isIntersecting) { slot.append(canvas); heroScene.setActive(true); }
+    else if (canvas.parentElement === slot) heroScene.setActive(false);
+  }, { rootMargin: "80px 0px" }).observe(slot);
+  window.addEventListener("scroll", () => {
+    if (!reduceMotion && canvas.parentElement === slot) handState.rotY += (window.scrollY - last) * 0.011;
+    last = window.scrollY;
+  }, { passive: true });
+}
+
 function setupFooterPrint() {
   const holder = document.querySelector("[data-footer-print]");
   if (!holder) return;

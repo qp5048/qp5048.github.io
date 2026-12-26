@@ -126,7 +126,7 @@ export async function createBowlScene({ canvas, fallbackEl, onProgress = () => {
   // Wide screens only sway, or the chopsticks would swing across the words.
   const SPIN = DEVICE.isMobile && innerWidth <= 760 && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.42 : 0;
   let spun = 0;
-  const lost = (on) => { fallbackEl.hidden = !on; canvas.style.visibility = on ? "hidden" : ""; };
+  const lost = (on) => { fallbackEl.hidden = !on; canvas.style.visibility = on ? "hidden" : ""; canvas.classList.toggle("is-lost", on); };
   canvas.addEventListener("webglcontextlost", () => lost(true));
   canvas.addEventListener("webglcontextrestored", () => lost(false));
   const clock = new THREE.Clock();

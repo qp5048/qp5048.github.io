@@ -392,7 +392,7 @@ Dark street ground; paper is the only light surface; red is the stamp.
 - **Receipt drawer**: the order as a thermal receipt.
 
 ### Motion
-GSAP ScrollTrigger: the bowl turn, a pinned horizontal gallery where the title rides with the strip, a slow drift on the story photo. Reduced motion shows every state finished.
+GSAP ScrollTrigger: the bowl turn (on phones a whole turn while it is in sight, a slow spin at rest, and the same live bowl again above "Come by tonight"), a pinned horizontal gallery where the title rides with the strip, a slow drift on the story photo. Reduced motion shows every state finished.
 
 ### Layout
 Max width 1200px, gutter `clamp(16px, 4vw, 48px)`. The menu is one sheet with tabs (a fading edge on phones shows they swipe) and two dish columns on desktop.
