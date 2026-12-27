@@ -31,22 +31,27 @@
 </header>
 
 <main>
-<div class="beside">
+<section class="spread first" id="buy">
  <script>/* the photo of the right watch, before anything else has loaded */
- document.write('<div class="showcase"><div class="viewer" tabindex="0" role="slider" aria-label="Turn the watch" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img draggable="false" src="v'+Math.max(0,['nocturne','apex','portico','mariner','selene','meridian'].indexOf(new URLSearchParams(location.search).get('w')))+'0.webp" width="1400" height="1400" alt=""><canvas hidden></canvas></div><span class="draghelp">Drag to turn it</span></div>')</script>
+ {const v='src="v'+Math.max(0,['nocturne','apex','portico','mariner','selene','meridian'].indexOf(new URLSearchParams(location.search).get('w')))+'0.webp" width="1400" height="1400" alt=""';
+ document.write('<div class="showcase" data-view="side"><div class="viewer" tabindex="0" role="slider" aria-label="Turn the watch" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img draggable="false" '+v+'><canvas hidden></canvas></div><img class="still" '+v+'><span class="draghelp">Drag to turn it</span></div>')}</script>
+ <div class="text"></div>
+</section>
+<section class="spread" id="try">
+ <div class="showcase" data-view="dial"><img class="still" width="1200" height="1200" alt=""></div>
+ <div class="text"></div>
+</section>
+<section class="spread" id="engraving">
+ <div class="showcase" data-view="back"><img class="still" width="940" height="940" alt=""></div>
  <div class="text">
-  <section id="buy" data-view="side"></section>
-  <section id="try" data-view="dial"></section>
-  <section id="engraving" data-view="back">
-   <h2>Your words on the back</h2>
-   <p>Up to 24 letters, engraved by hand at no extra cost. An engraved watch takes three days longer and can’t be returned.</p>
-   <label class="field"><span>Engraving</span><input id="words" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For Anna, 2026"></label>
-   <p class="aside" id="left" aria-live="polite">24 characters left</p>
-   <button class="btn solid" data-add><svg><use href="#bag"/></svg>Add to bag</button>
-  </section>
-  <section id="specs" data-view="crown"><h2>In numbers</h2><dl></dl></section>
+  <h2>Your words on the back</h2>
+  <p>Up to 24 letters, engraved by hand at no extra cost. An engraved watch takes three days longer and can’t be returned.</p>
+  <label class="field"><span>Engraving</span><input id="words" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For Anna, 2026"></label>
+  <p class="aside" id="left" aria-live="polite">24 characters left</p>
+  <button class="btn solid" data-add><svg><use href="#bag"/></svg>Add to bag</button>
  </div>
-</div>
+</section>
+<section class="sheet" id="specs"><h2>In numbers</h2><dl></dl></section>
 <section id="watches"><div class="heading"><h2>The other watches</h2><a class="btn" href="index.html#watches">See all six</a></div><div class="items"></div></section>
 </main>
 

@@ -2,86 +2,18 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t)},reduce=matchMedia('(prefers-reduced-motion: reduce)');
 // share of the remaining distance covered per 60 Hz frame, corrected for the real frame time
 const follow=(dt,rate=.2)=>1-Math.pow(1-rate,Math.min(dt,64)/16.7);
-const inside=$('#inside'),stage=$('#stage'),display=$('#display'),canvas=$('#watch'),poster=$('#poster');
-const storyTop=()=>inside?inside.getBoundingClientRect().top+scrollY:Infinity,storyRun=()=>inside?Math.max(1,inside.offsetHeight-stage.offsetHeight):0;
-
-if(inside){
-// ---------- The scroll story: the Nocturne opens, shows its movement and closes again ----------
-const OVER=1.7,LAST=3.3; // the canvas is larger than its box, so a turning watch is never cropped
-const parts=[
- ['Sapphire crystal','Resists everyday scratches',.152,.336,1],
- ['Bezel','Holds the crystal',.232,.304,0],
- ['Hands','Readable at an angle',.319,.413,1],
- ['Dial','Open at six',.409,.406,0],
- ['Movement','Self-winding',.551,.58,1],
- ['Case','41 mm, yellow gold',.659,.47,0],
- ['Caseback','Engraved',.775,.674,1]];
-$('#annotations').innerHTML=parts.map(([name,use,y,,right])=>`<div class="note ${right?'right':''}" style="bottom:${(1-y)*100}%"><b>${name}</b><span>${use}</span></div>`).join('');
-let drawStory,storyTimer=0,storyFallback=false,storyID=0,storyLoaded=false;
-const frames=new Map();
-const onStage=()=>{const r=inside.getBoundingClientRect();return r.top<innerHeight*1.2&&r.bottom>-innerHeight*.2};
-function fade(el,a){el.style.opacity=a;el.style.visibility=a<.002?'hidden':'visible'}
-function schedule(){if(!storyID)storyID=requestAnimationFrame(render)}
-function render(){
- storyID=0;if(!onStage())return;
- if(!storyLoaded){storyLoaded=true;createRenderer(canvas).then(d=>{drawStory=d}).catch(console.warn).finally(()=>{storyFallback=!drawStory;schedule()})}
- const w=stage.clientWidth,h=stage.clientHeight,side=display.offsetWidth,portrait=w<=h,narrow=w<701;
- const q=clamp(-inside.getBoundingClientRect().top/storyRun())*LAST;
- // b: parts lift apart, d: they close behind the movement, c: the dial returns
- const b=sm(.07,.96,q),d=sm(1.19,2.02,q),c=sm(2.28,3.16,q),assembly=b-d;
- const notes=sm(.72,.95,q)*(1-sm(1.17,1.36,q));
- fade($('#annotations'),notes);
- fade($('#anatomy'),1-sm(1.17,1.36,q));
- fade($('#mechanics'),sm(1.67,2,q)*(1-sm(2.32,2.67,q)));
- fade($('#craft'),sm(2.83,3.12,q));
- $('#craft').style.pointerEvents=q>3?'auto':'none';
- const az=-.36-.02*b+.15*d+.27*c,el=-.04-1.105*b+.915*d+.32*c,roll=-.39+.635*b-.065*d-.41*c,width=4.2+2.7*b-4.24*d-.62*c;
- const zoom=portrait?Math.max(.82,side/h/.75):1;
- const artFit=portrait?Math.min(side*.7,h*(h<=700?.33:.37))/side:Math.min(.91,w*.464/side);
- const scale=1+(1/zoom-1)*assembly+(artFit-1)*d;
- const dy=mix(portrait?.54:.53,portrait?.56:.53,b)*(1-d)+d*(portrait?(h<=700?.35:.37):.53);
- const dx=portrait?0:w*(.21*d-.429*c);
- display.style.top=dy*h+'px';display.style.left=w/2+dx+'px';display.style.transform='translate(-50%,-50%) scale('+scale+')';
- $('#annotations').style.top=(portrait?56:53)+'%';$('#annotations').style.transform='translate(-50%,-50%) scale('+(1/zoom)+')';
- if(notes){
-  const outer=Math.min(.455,(w*.438*zoom)/side);
-  $$('.note').forEach((note,i)=>{const [,,,x,right]=parts[i];
-   if(i===6&&narrow){note.style.left=(.5-outer)*100+'%';note.style.right='41%';note.classList.remove('right')}
-   else{note.classList.toggle('right',Boolean(right));note.style.left=(right?x:.5-outer)*100+'%';note.style.right=(right?.5-outer:1-x)*100+'%'}})
- }
- if(drawStory){
-  drawStory({az,el,roll,width,cam:9+3*assembly,assembly,b,d,c,side,strap:0,over:OVER,live:beat()});
-  canvas.style.visibility='visible';poster.hidden=true;
-  clearTimeout(storyTimer);if(!reduce.matches&&!document.hidden)storyTimer=setTimeout(schedule,33)
- }else if(storyFallback)storyFrame(Math.round(30*b+26*d+26*c))
-}
-// without WebGL the same story plays from rendered pictures
-function storyFrame(n){
- const file=i=>i?'f'+i+'.webp':'v00.webp';
- const load=i=>{const src=file(i);if(!frames.has(src)){const im=new Image();im.onload=schedule;im.src=src;frames.set(src,im);if(frames.size>29)frames.delete(frames.keys().next().value)}return frames.get(src)};
- if(poster.getAttribute('src')!==file(n)){const im=load(n);if(im.complete&&im.naturalWidth)poster.src=file(n)}
- for(let i=1;i<=5;i++){if(n+i<83)load(n+i);if(n-i>0)load(n-i)}
-}
-canvas.onwebglcontextlost=e=>{e.preventDefault();drawStory=null;storyFallback=true;poster.hidden=false;canvas.style.visibility='hidden';schedule()};
-canvas.onwebglcontextrestored=()=>createRenderer(canvas).then(d=>{drawStory=d;schedule()}).catch(console.warn);
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);new ResizeObserver(schedule).observe(stage);schedule()
-}
-
-// ---------- A live watch: it turns with the page and under a finger, and it runs ----------
+// ---------- A live watch: it stands still, shows the time and turns under a finger ----------
 // viewer holds an <img> (a rendered photo, there from the first moment) and a <canvas> (the live model, once it has loaded)
-// opts.scroll() gives the turn that comes from the page, in radians; opts.live(state) may change what the moving parts do
+// opts.view is the first view; opts.scroll() gives a turn that comes from the page, in radians; opts.live(state) may change what the moving parts do
 const POSES={
  // loop: 1 keeps the whole strap in the picture as it turns, 0 keeps the case in the middle; bare: 1 takes the strap off
  side:{az:-.36,el:-.04,roll:-.39,width:4.2,grow:1.6,x:-.06,y:0,loop:1,bare:0},
- dial:{az:0,el:0,roll:0,width:2.75,grow:2.4,x:0,y:0,loop:1,bare:0},
- back:{az:-2.86,el:-.1,roll:.12,width:2.5,grow:0,x:0,y:0,loop:0,bare:1},
- crown:{az:-1.12,el:-.2,roll:-.18,width:3.9,grow:.4,x:0,y:0,loop:1,bare:0},
- moon:{az:-.1,el:.12,roll:0,width:1.7,grow:3,x:0,y:.2,loop:1,bare:0},
- open:{az:-.18,el:.16,roll:-.06,width:1.7,grow:3,x:0,y:.24,loop:1,bare:0}
+ dial:{az:0,el:0,roll:0,width:3.2,grow:1.9,x:0,y:0,loop:1,bare:0},
+ back:{az:-2.86,el:-.1,roll:.12,width:2.9,grow:0,x:0,y:0,loop:0,bare:1}
 };
 function turntable(viewer,i,band=0,opts={}){
  const m=models[i],cv=viewer.querySelector('canvas'),photo=viewer.querySelector('img'),preloads=new Map();
- let view='side',pose={...POSES.side},drag=0,tilt=0,goal=0,tiltGoal=0,flick=null,grab=null,draw=null,raf=0,timer=0,last=0,request=0,alive=true,seen=true,spin=null,since=0,quality=1,slow=0,rotor=0,rotorV=0,awake=0;
+ let view=opts.view||'side',pose=POSES[view],drag=0,tilt=0,goal=0,tiltGoal=0,flick=null,grab=null,draw=null,raf=0,timer=0,last=0,request=0,alive=true,seen=true,quality=1,slow=0,rotor=0,rotorV=0,awake=0;
  const count=i||band?24:36,frame=t=>t===0?'v'+i+band+'.webp':!i&&!band?'spin'+String(t).padStart(2,'0')+'.webp':'rot/'+i+band+'-'+t+'.webp';
  function fetchView(url){
   if(!preloads.has(url)){const im=new Image();im.src=url;preloads.set(url,im);if(preloads.size>15)preloads.delete(preloads.keys().next().value)}
@@ -92,17 +24,12 @@ function turntable(viewer,i,band=0,opts={}){
  function tick(now){
   raf=0;if(!alive||!seen||document.hidden)return;
   const dt=Math.min(64,now-(last||now-16.7));last=now;
-  const k=follow(dt,.2),p=POSES[view],kp=reduce.matches?1:follow(dt,.085);
-  for(const n in pose)pose[n]+=(p[n]-pose[n])*kp;
+  const k=follow(dt,.2);
   drag+=(goal-drag)*(reduce.matches?1:k);tilt+=(tiltGoal-tilt)*(reduce.matches?1:k);
-  let entry=0;
-  if(spin){const x=clamp((now-spin.t)/spin.ms);entry=spin.by*Math.pow(1-x,3);if(x===1)spin=null}
-  // at rest it sways a little, so nobody takes it for a photo
-  const sway=reduce.matches||grab||!draw?0:.16*Math.sin((now-since)/1500)*sm(0,1500,now-since);
-  const yaw=drag+fromPage()+entry+sway;
+  const yaw=drag+fromPage();
   viewer.setAttribute('aria-valuenow',(Math.round((drag)*180/Math.PI)%360+360)%360);
   if(draw)paintLive(now,dt,yaw);else paintPhoto(yaw);
-  const moving=grab||spin||now<awake||Math.abs(goal-drag)+Math.abs(tiltGoal-tilt)>.002||Math.abs(p.az-pose.az)+Math.abs(p.width-pose.width)>.004;
+  const moving=grab||now<awake||Math.abs(goal-drag)+Math.abs(tiltGoal-tilt)>.002;
   // a slow phone gets a smaller picture instead of a stutter
   if(draw&&moving){slow=dt>34?slow+1:Math.max(0,slow-1);if(slow>14&&quality>.55){quality*=.8;slow=0}}
   clearTimeout(timer);
@@ -117,9 +44,7 @@ function turntable(viewer,i,band=0,opts={}){
   rotorV+=(-26*Math.sin(rotor-want)-1.1*rotorV)*h;rotor+=rotorV*h;
   const live=beat(undefined,reduce.matches?0:now/1000);live.rotor=reduce.matches?0:rotor;
   opts.live?.(live,now);
-  // the hands sweep from the photographed time to the time it really is
-  if(!reduce.matches&&now-since<1900){const e=1-Math.pow(1-clamp((now-since-250)/1600),3);for(const [n,at] of [['hour',-.98+2*Math.PI],['minute',1.02],['second',3.8]])live[n]=mix(at,live[n],e)}
-  draw({az,el,roll:pose.roll,width,turn,shift:turn*1.52*pose.loop,b:pose.bare,side:viewer.clientWidth,strap:m.codes[band],live,quality,pan:[pose.x*width*(1-turn*pose.loop),pose.y*(1-turn*pose.loop)],...opts.scene?.()});
+  draw({az,el,roll:pose.roll,width,turn,shift:turn*1.52*pose.loop,b:pose.bare,side:viewer.clientWidth||600,strap:m.codes[band],live,quality,pan:[pose.x*width*(1-turn*pose.loop),pose.y*(1-turn*pose.loop)],...opts.scene?.()});
   if(cv.hidden){cv.hidden=false;photo.style.visibility='hidden';viewer.dataset.live=''}
  }
  // without WebGL the same turn plays from rendered pictures
@@ -130,7 +55,7 @@ function turntable(viewer,i,band=0,opts={}){
   const apply=()=>{if(rev===request&&!draw){cv.hidden=true;photo.style.visibility='';if(photo.getAttribute('src')!==url){photo.removeAttribute('srcset');photo.src=url}}};
   if(im.complete&&im.naturalWidth)apply();else im.onload=apply
  }
- function start(){return createRenderer(cv,i).then(d=>{if(!alive)return d?.dispose();draw=d;if(!d)return;since=last=performance.now();if(!reduce.matches&&opts.entry!==0)spin={t:since,ms:1900,by:opts.entry??-2.2};opts.ready?.(d);wake()}).catch(e=>{console.warn(e);wake()})}
+ function start(){return createRenderer(cv,i).then(d=>{if(!alive)return d?.dispose();draw=d;if(!d)return;last=performance.now();opts.ready?.(d);wake()}).catch(e=>{console.warn(e);wake()})}
  // phones take the graphics memory back when they like: show the photo, then draw again
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();draw=null;cv.hidden=true;photo.style.visibility='';delete viewer.dataset.live;wake()});
  cv.addEventListener('webglcontextrestored',()=>{if(alive)start()});
@@ -157,8 +82,10 @@ function turntable(viewer,i,band=0,opts={}){
  addEventListener('scroll',onScroll,{passive:true});document.addEventListener('visibilitychange',onShow);
  start();wake();
  return{
-  show(v){if(v===view)return;view=v;goal=Math.round(goal/(2*Math.PI))*2*Math.PI;tiltGoal=0;wake(900)},
-  strap(b){band=b;if(!draw)wake();else{spin={t:performance.now(),ms:1100,by:reduce.matches?0:-1.1};wake()}},
+  show(v){if(v===view)return;view=v;pose=POSES[v];goal=drag=tiltGoal=tilt=0;wake()},
+  strap(b){band=b;wake()},
+  // what the watch looks like right now, as a still picture
+  still(){if(!draw||cv.hidden)return null;paintLive(performance.now(),0,drag+fromPage());const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c},
   wake,
   get view(){return view},
   get draw(){return draw},
@@ -318,10 +245,9 @@ function glideTo(y,instant=reduce.matches){
 addEventListener('wheel',e=>{
  if(e.ctrlKey||reduce.matches||$('dialog[open]')||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
  e.preventDefault();
- // the 3D story turns a little slower than the page around it
- const unit=e.deltaMode===1?40:e.deltaMode===2?innerHeight:1,y=glideY??scrollY,top=storyTop(),rate=y>=top-1&&y<top+storyRun()?.7:1;
+ const unit=e.deltaMode===1?40:e.deltaMode===2?innerHeight:1;
  if(tween){glideGoal=glideY;tween=null}
- glideGoal=clamp((glideY===null?scrollY:glideGoal)+e.deltaY*unit*rate,0,maxScroll());
+ glideGoal=clamp((glideY===null?scrollY:glideGoal)+e.deltaY*unit,0,maxScroll());
  if(glideY===null)glideY=scrollY;
  if(!glideID)glideID=requestAnimationFrame(glide)
 },{passive:false});

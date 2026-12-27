@@ -34,7 +34,7 @@ const places={'#shop':'#watches','#parts':'#inside','#intro':'#top'};
 function route(instant=false){
  hide();toggleMenu(false);
  const target=$(places[location.hash]||(/^#[a-z]+$/.test(location.hash)?location.hash:'#top'))||$('#top');
- const head=target===inside?0:$('header').offsetHeight+(target.closest('.beside')&&innerWidth<=800?$('.beside .showcase').offsetHeight:0);
+ const head=$('header').offsetHeight;
  glideTo(target.id==='top'?0:target.getBoundingClientRect().top+scrollY-head+1,instant||reduce.matches)
 }
 function toggleMenu(show){$('#hamb').setAttribute('aria-expanded',String(show));$('#nav').classList.toggle('open',show)}
@@ -50,49 +50,11 @@ document.addEventListener('click',e=>{
 const swatches=(m,on)=>m.straps.map((a,j)=>`<button style="background:${colors[a.split(' ')[0]]}" data-strap="${j}" aria-label="${a}" title="${a}" aria-pressed="${on===j}"></button>`).join('');
 function addToBag(i,band,words=''){const k=''+i+band+(words&&'|'+words);cart[k]=Math.min(99,(cart[k]||0)+1);save();basket()}
 
-// ---------- The shelf: every watch turns as its card crosses the screen ----------
-// shelf/<n>.webp is a sheet of 29 rendered views, 6 degrees apart; the photo stands in until it has loaded
+// ---------- The shelf: six photographs, all taken from the same side ----------
 const card=i=>{const m=models[i];return `<a class="item" href="${pageOf(i)}">
- <span class="plate" data-turn="${i}"><img src="v${i}0-s.webp" srcset="v${i}0-s.webp 640w, v${i}0.webp 1400w" sizes="(max-width:800px) 60vw, 40vw" width="1400" height="1400" decoding="async" alt="${m.dial} dial, ${m.straps[0].toLowerCase()}"><canvas width="360" height="360" hidden></canvas></span>
+ <span class="plate"><img src="v${i}0-s.webp" srcset="v${i}0-s.webp 640w, v${i}0.webp 1400w" sizes="(max-width:800px) 60vw, 40vw" width="1400" height="1400" loading="lazy" decoding="async" alt="${m.dial} dial, ${m.straps[0].toLowerCase()}"></span>
  <span class="name">${m.name}</span><strong>${coin(m.price)}</strong><span class="kind">${m.kind}, ${m.size}</span></a>`};
-function shelf(box,list){
- box.innerHTML=list.map(card).join('');
- const plates=[...box.querySelectorAll('.plate')].map((el,n)=>({el,cv:el.querySelector('canvas'),photo:el.querySelector('img'),sheet:null,at:null,goal:0,shown:null,hand:null,column:n,i:+el.dataset.turn}));
- let raf=0,last=0;
- const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
- function goalOf(p){
-  if(p.hand!==null)return p.hand;
-  if(reduce.matches||matchMedia('(hover: hover)').matches&&innerWidth>800)return 0;
-  // straight on in the middle of the screen, turned away at its edges; neighbours are a step apart
-  const r=p.el.getBoundingClientRect(),mid=(r.top+r.height/2-innerHeight*.52)/(innerHeight*.5),x=clamp(mid+(p.column%2?.1:-.1),-1,1);
-  return Math.sign(x)*Math.pow(Math.abs(x),1.25)*72
- }
- function tick(now){
-  raf=0;const k=follow(now-(last||now-16.7),.16);last=now;let busy=false;
-  for(const p of plates){
-   if(!p.sheet)continue;
-   const goal=goalOf(p);if(p.at===null)p.at=goal;
-   p.at+=(goal-p.at)*k;if(Math.abs(goal-p.at)>.4)busy=true;else p.at=goal;
-   const n=clamp(Math.round(p.at/6),-11,14);
-   if(n===p.shown)continue;p.shown=n;
-   // face on, the sharp photo is better than a small frame
-   const front=n===0&&innerWidth>800;p.cv.hidden=front;p.photo.style.visibility=front?'':'hidden';
-   if(!front){const f=n+14;p.cv.getContext('2d').drawImage(p.sheet,f%6*360,Math.floor(f/6)*360,360,360,0,0,360,360)}
-  }
-  if(busy)wake();else last=0
- }
- const near=new IntersectionObserver(all=>all.forEach(e=>{
-  if(!e.isIntersecting)return;near.unobserve(e.target);
-  const p=plates.find(q=>q.el===e.target),im=new Image();im.src='shelf/'+p.i+'.webp';
-  im.decode().then(()=>{p.sheet=im;wake()}).catch(()=>{})
- }),{rootMargin:'400px'});
- plates.forEach(p=>{near.observe(p.el);
-  const a=p.el.closest('a');
-  a.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce.matches)return;const r=p.el.getBoundingClientRect();p.hand=clamp((e.clientX-r.left)/r.width-.5,-.5,.5)*132;wake()});
-  a.addEventListener('pointerleave',()=>{p.hand=null;wake()})
- });
- addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake)
-}
+const shelf=(box,list)=>{box.innerHTML=list.map(card).join('')};
 
 // ---------- Windows: product, compare, bag, information ----------
 let hideTimer,release;

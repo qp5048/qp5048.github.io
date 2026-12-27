@@ -1,11 +1,11 @@
-// One page for each watch: watch.html?w=apex. The watch stays on screen and turns to whatever the text is about.
+// One page for each watch: watch.html?w=apex. Every section has its picture; the live watch stands in the one you are looking at.
 const query=new URLSearchParams(location.search),id=Math.max(0,models.findIndex(m=>m.id===query.get('w'))),watch=models[id];
 let band=/^[0-2]$/.test(query.get('strap'))?+query.get('strap'):0,words='';
 document.title=`${watch.name}, ${watch.kind.toLowerCase()}, ${coin(watch.price)} | Velmont`;
 $('meta[name=description]').content=watch.desc;
 
 const serial=['0418','1127','0263','2045','0716','1539'][id];
-$('#buy').innerHTML=`<h1>${watch.name}</h1><p class="what">${watch.kind}, ${watch.size}</p><p class="about">${watch.desc}</p>
+$('#buy .text').innerHTML=`<h1>${watch.name}</h1><p class="what">${watch.kind}, ${watch.size}</p><p class="about">${watch.desc}</p>
  <strong class="price">${coin(watch.price)}</strong>
  <div class="strapName">Strap: <span>${watch.straps[band]}</span></div><div class="swatches">${swatches(watch,band)}</div>
  <div class="actions"><button class="btn solid" data-add><svg><use href="#bag"/></svg>Add to bag</button><a class="btn" href="#engraving">Add an engraving</a></div>
@@ -18,12 +18,12 @@ const ease=(from,rate=.12)=>{let v=from,t=0;return goal=>{const now=performance.
 const clockText=s=>{const m=Math.floor(((s%86400)+86400)%86400/60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const range=(label,max,value=0,step=1)=>`<label class="slide"><span>${label}<output></output></span><input type="range" min="0" max="${max}" step="${step}" value="${value}"></label>`;
 const demos={
- nocturne:{view:'open',title:'Watch it beat',text:'The wheel at six o’clock swings five times a second, too fast to follow. Slow it down and you can count the swings.',
+ nocturne:{title:'Watch it beat',text:'The wheel at six o’clock swings five times a second, too fast to follow. Slow it down and you can count the swings.',
   html:'<div class="keys"><button class="btn" aria-pressed="false">Slow motion</button></div>',
   start(box){let slow=false,run=0,t=performance.now();const b=box.querySelector('button');
    b.onclick=()=>{slow=!slow;b.setAttribute('aria-pressed',String(slow))};
    live=(l,now)=>{run+=(now-t)/1000*(slow?.09:1);t=now;l.swing=1.9*Math.sin(run*5*Math.PI)}}},
- apex:{view:'dial',title:'Time something',text:'The long hand counts seconds. The counter on the right adds up minutes to thirty, the one below adds up hours. The counter on the left is the watch itself, still running.',
+ apex:{title:'Time something',text:'The long hand counts seconds. The counter on the right adds up minutes to thirty, the one below adds up hours. The counter on the left is the watch itself, still running.',
   html:'<div class="keys"><button class="btn solid" data-go>Start</button><button class="btn" data-zero>Reset</button><output class="readout">0:00.0</output></div>',
   start(box){let since=0,kept=0,back=null;const go=box.querySelector('[data-go]'),out=box.querySelector('output');
    const total=()=>kept+(since?performance.now()-since:0);
@@ -32,15 +32,15 @@ const demos={
    live=(l,now)=>{let s=total()/1000;const ms=Math.floor(s*10);out.textContent=Math.floor(ms/600)+':'+String(Math.floor(ms/10)%60).padStart(2,'0')+'.'+ms%10;
     if(back){const x=clamp((now-back.t)/260);s=(back.from%60)*(1-x);l.chrono=s/60*2*Math.PI;l.chronoMinute=back.from/1800*2*Math.PI*(1-x);l.chronoHour=back.from/43200*2*Math.PI*(1-x);if(x===1)back=null;return}
     s=Math.floor(s*5)/5;l.chrono=s/60*2*Math.PI;l.chronoMinute=s/1800*2*Math.PI;l.chronoHour=s/43200*2*Math.PI}}},
- portico:{view:'dial',title:'Set the time',text:'You wind the Portico by hand, twenty turns of the crown every morning. Pull the crown out one step and the same turns move the hands.',
+ portico:{title:'Set the time',text:'You wind the Portico by hand, twenty turns of the crown every morning. Pull the crown out one step and the same turns move the hands.',
   html:range('Turn the crown',1440,0),
   start(box){const input=box.querySelector('input'),out=box.querySelector('output'),to=ease(0,.16);
    live=l=>{const add=to(+input.value*60);out.textContent=clockText(wallClock()+add);l.hour+=add/43200*2*Math.PI;l.minute+=add/3600*2*Math.PI}}},
- mariner:{view:'dial',title:'Time a dive',text:'Before you go under, turn the bezel until its triangle meets the minute hand. From then on the minute hand shows the minutes you have been down.',
+ mariner:{title:'Time a dive',text:'Before you go under, turn the bezel until its triangle meets the minute hand. From then on the minute hand shows the minutes you have been down.',
   html:range('Minutes under water',59,0),
-  start(box){const input=box.querySelector('input'),out=box.querySelector('output'),to=ease(0,.14),zero=wallClock()/3600*2*Math.PI%(2*Math.PI),turn=ease(0,.045);
-   live=l=>{const add=to(+input.value);out.textContent=input.value+' min';l.bezel=turn(zero);l.minute=zero+add/60*2*Math.PI;l.hour+=add/720*2*Math.PI}}},
- selene:{view:'moon',title:'The moon tonight',text:'The disc at six follows the real moon through its 29½ days. It is set to tonight. Move ahead and it waxes and wanes.',
+  start(box){const input=box.querySelector('input'),out=box.querySelector('output'),to=ease(0,.14),zero=wallClock()/3600*2*Math.PI%(2*Math.PI);
+   live=l=>{const add=to(+input.value);out.textContent=input.value+' min';l.bezel=zero;l.minute=zero+add/60*2*Math.PI;l.hour+=add/720*2*Math.PI}}},
+ selene:{title:'The moon tonight',text:'The disc at six follows the real moon through its 29½ days. It is set to tonight. Move ahead and it waxes and wanes.',
   html:range('Days ahead',30,0),
   start(box){const input=box.querySelector('input'),out=box.querySelector('output'),say=document.createElement('p');say.className='aside';say.setAttribute('aria-live','polite');box.append(say);
    const month=29.530588853,age=add=>(((Date.now()/864e5+add-10962.7597)%month)+month)%month;let shown=null;
@@ -50,7 +50,7 @@ const demos={
     say.textContent=(lit<3?'New moon':lit>97?'Full moon':(p<.5?'Waxing ':'Waning ')+(Math.abs(lit-50)<6?'half moon':lit<50?'crescent':'gibbous moon'))+`, ${lit}% lit.`;
     if(shown!==add&&table.draw){shown=add;table.draw.paintDial(moonDial(table.draw.face,p));table.wake()}};
    input.oninput=show;setTimeout(show)}},
- meridian:{view:'dial',title:'Set it to a city',text:'Pilots keep a second watch on the time at their destination. Pick a city and the hands go there. The small inner numbers count on from 13 to 24.',
+ meridian:{title:'Set it to a city',text:'Pilots keep a second watch on the time at their destination. Pick a city and the hands go there. The small inner numbers count on from 13 to 24.',
   html:'<div class="keys cities">'+[['Your time',''],['London','Europe/London'],['New York','America/New_York'],['Dubai','Asia/Dubai'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney']].map(([n,z],i)=>`<button class="btn" data-zone="${z}" aria-pressed="${!i}">${n}</button>`).join('')+'</div><p class="aside" aria-live="polite"></p>',
   start(box){let zone='';const say=box.querySelector('.aside'),to=ease(0,.07);
    const tell=()=>{const on=box.querySelector('[aria-pressed=true]');say.textContent=`${zone?on.textContent:'Where you are'}: ${clockText(wallClock(zone))}`};
@@ -70,30 +70,30 @@ function moonDial(face,part){
  return c
 }
 const demo=demos[watch.id];
-$('#try').dataset.view=demo.view;
-$('#try').innerHTML=`<h2>${demo.title}</h2><p>${demo.text}</p><div class="control">${demo.html}</div>`+(id===0?'<p class="more"><a href="movement.html">See how the whole movement works</a></p>':'');
+$('#try .text').innerHTML=`<h2>${demo.title}</h2><p>${demo.text}</p><div class="control">${demo.html}</div>`+(id===0?'<p class="more"><a href="movement.html">See how the whole movement works</a></p>':'');
 
 // ---------- The live watch ----------
-const text=$('.beside .text'),blocks=$$('.beside [data-view]');
-const table=turntable($('.beside .viewer'),id,band,{
- // while one block of text goes by, the watch turns a little with it
- scroll(){const b=blocks.find(x=>x.dataset.on==='1');if(!b)return 0;const r=b.getBoundingClientRect(),x=clamp((innerHeight*.6-r.top)/Math.max(1,r.height),0,1);return(b.dataset.view==='side'?-1.5:-.5)*(x-(b.dataset.view==='side'?.35:.5))},
- live:(l,now)=>live(l,now),
+const slots=$$('.showcase[data-view]'),viewer=$('.viewer');
+$('#try .still').src=`dial${id}.webp`;$('#engraving .still').src=`back${id}.webp`;
+const table=turntable(viewer,id,band,{
+ live:(l,now)=>{if(table.view==='dial')live(l,now)},
  ready:d=>{ready(d);engrave()}
 });
 demo.start($('#try .control'));
-// the block nearest to the middle of the free part of the screen decides what the watch shows
-function look(){
- const line=innerWidth<=800?innerHeight*.74:innerHeight*.5;let best=blocks[0];
- for(const b of blocks)if(b.getBoundingClientRect().top<line)best=b;
- if(best.dataset.on==='1')return;
- blocks.forEach(b=>b.dataset.on=b===best?'1':'0');table.show(best.dataset.view)
+// One live model for three pictures: it moves to the one nearest the middle of the screen and leaves a still behind
+function place(){
+ let best=null,near=1e9;
+ for(const s of slots){const r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<near){near=d;best=s}}
+ const from=viewer.parentElement;if(best===from)return;
+ const still=table.still();
+ if(still){still.className='still';from.querySelector('.still').replaceWith(still);still.dataset.shot=''}
+ best.prepend(viewer);table.show(best.dataset.view)
 }
-addEventListener('scroll',look,{passive:true});addEventListener('resize',look);look();
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);place();
 
-text.addEventListener('click',e=>{
- const s=e.target.closest('[data-strap]');
- if(s){band=+s.dataset.strap;table.strap(band);$$('.beside [data-strap]').forEach(x=>x.setAttribute('aria-pressed',String(x===s)));$('.beside .strapName span').textContent=watch.straps[band]}
+$('main').addEventListener('click',e=>{
+ const s=e.target.closest('#buy [data-strap]');
+ if(s){band=+s.dataset.strap;table.strap(band);$$('#buy [data-strap]').forEach(x=>x.setAttribute('aria-pressed',String(x===s)));$('#buy .strapName span').textContent=watch.straps[band]}
  if(e.target.closest('[data-add]'))addToBag(id,band,words)
 });
 

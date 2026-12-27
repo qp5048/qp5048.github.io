@@ -30,19 +30,35 @@
  <button id="hamb" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
 </header>
 
-<main>
-<div class="beside inside">
+<main id="main">
+<section class="spread first">
  <div class="showcase"><div class="viewer" tabindex="0" role="slider" aria-label="Turn the movement" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><img draggable="false" src="movement.webp" width="1400" height="1400" alt="The movement of the Nocturne"><canvas hidden></canvas></div><div class="speed keys" role="group" aria-label="Speed"><button class="btn" data-speed="0.1" aria-pressed="false">Slow</button><button class="btn" data-speed="1" aria-pressed="true">Real</button><button class="btn" data-speed="300" aria-pressed="false">Fast</button></div><span class="draghelp">Drag to turn it</span></div>
- <div class="text">
-  <section data-view="whole"><h1>How it runs without a battery</h1><p>This is the movement of the Nocturne, running at its real speed. A spring pushes, a wheel swings, and between them a row of gears counts the time. Scroll to go through it part by part.</p></section>
-  <section data-view="rotor"><h2>Your wrist winds it</h2><p>Behind the movement hangs a heavy half-disc, the rotor. It always wants to point down, so every time you move your arm it swings round and winds the spring a little tighter. Turn the watch and watch it fall.</p><p>Eight hours on the wrist is enough for about two days.</p></section>
-  <section data-view="spring"><h2>The spring keeps the power</h2><p>The drum at the upper left is the barrel. Inside it lies a thin steel ribbon, wound into a coil. It tries to straighten out again, and that push turns the toothed edge of the drum.</p></section>
-  <section data-view="wheels"><h2>The wheels divide it up</h2><p>Each wheel drives the next one faster than itself. In a movement like this the centre wheel goes round once an hour and carries the minute hand; two wheels later one goes round every minute and carries the seconds hand.</p></section>
-  <section data-view="gate"><h2>The escapement holds it back</h2><p>Left alone, the spring would run down in seconds. The last wheel is stopped by a small lever that lets half a tooth through and then blocks it again. That catch and release is the ticking you hear.</p></section>
-  <section data-view="heart"><h2>The balance counts</h2><p>The balance wheel swings on a hairspring, five beats every second, 18,000 an hour. A big swing takes as long as a small one, and that is why the watch keeps time. Each beat moves the lever and lets the next half tooth through.</p><p>Press Slow under the picture to follow a single swing.</p></section>
-  <section data-view="hands"><h2>And the hands show it</h2><p>Put the dial back and all that is left to see is the hands, set to your own time, and the balance through its window at six.</p><p class="actions"><a class="btn solid" href="watch.html?w=nocturne">See the Nocturne</a><a class="btn" href="care.html">How to look after it</a></p></section>
- </div>
-</div>
+ <div class="text"><h1>How it runs without a battery</h1><p>This is the movement of the Nocturne, running at its real speed. A spring pushes, a wheel swings, and between them a row of gears counts the time. Here it is, part by part.</p></div>
+</section>
+<section class="spread">
+ <div class="plate whole"><img src="part-rotor.webp" width="1080" height="1080" loading="lazy" alt="The back of the Nocturne with its half-disc rotor"></div>
+ <div class="text"><h2>Your wrist winds it</h2><p>Behind the movement hangs a heavy half-disc, the rotor. It always wants to point down, so every time you move your arm it swings round and winds the spring a little tighter.</p><p>Eight hours on the wrist is enough for about two days.</p></div>
+</section>
+<section class="spread">
+ <div class="plate"><img src="part-spring.webp" width="1080" height="1080" loading="lazy" alt="The barrel, a toothed drum"></div>
+ <div class="text"><h2>The spring keeps the power</h2><p>The drum at the upper left is the barrel. Inside it lies a thin steel ribbon, wound into a coil. It tries to straighten out again, and that push turns the toothed edge of the drum.</p></div>
+</section>
+<section class="spread">
+ <div class="plate"><img src="part-wheels.webp" width="1080" height="1080" loading="lazy" alt="A row of brass wheels, each driving the next"></div>
+ <div class="text"><h2>The wheels divide it up</h2><p>Each wheel drives the next one faster than itself. In a movement like this the centre wheel goes round once an hour and carries the minute hand; two wheels later one goes round every minute and carries the seconds hand.</p></div>
+</section>
+<section class="spread">
+ <div class="plate"><img src="part-gate.webp" width="1080" height="1080" loading="lazy" alt="The last wheel and the lever that stops it"></div>
+ <div class="text"><h2>The escapement holds it back</h2><p>Left alone, the spring would run down in seconds. The last wheel is stopped by a small lever that lets half a tooth through and then blocks it again. That catch and release is the ticking you hear.</p></div>
+</section>
+<section class="spread">
+ <div class="plate"><img src="part-heart.webp" width="1080" height="1080" loading="lazy" alt="The balance wheel on its hairspring"></div>
+ <div class="text"><h2>The balance counts</h2><p>The balance wheel swings on a hairspring, five beats every second, 18,000 an hour. A big swing takes as long as a small one, and that is why the watch keeps time. Each beat moves the lever and lets the next half tooth through.</p><p>To follow a single swing, choose Slow under <a href="#main">the picture at the top</a>.</p></div>
+</section>
+<section class="spread">
+ <div class="plate whole"><img src="v00.webp" width="1400" height="1400" loading="lazy" alt="The Nocturne with its dial and hands"></div>
+ <div class="text"><h2>And the hands show it</h2><p>Put the dial back and all that is left to see is the hands and the balance through its window at six.</p><p class="actions"><a class="btn solid" href="watch.html?w=nocturne">See the Nocturne</a><a class="btn" href="care.html">How to look after it</a></p></div>
+</section>
 </main>
 
 <footer>

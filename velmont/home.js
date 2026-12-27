@@ -1,8 +1,8 @@
 // The shop's front page: the Nocturne to turn, the shelf of six and the size guide.
 {
- const m=models[0],box=$('#hero .showcase');let band=0;
- // the page turns the watch: one full turn while the first screen scrolls away
- const hero=turntable($('#hero .viewer'),0,0,{scroll:()=>-clamp(scrollY/Math.max(1,$('#hero').offsetHeight-(innerWidth<=800?box.offsetHeight:0)))*2*Math.PI});
+ const m=models[0];let band=0;
+ // the only thing on the page that moves by itself: the watch turns a little while the first screen scrolls away
+ const hero=turntable($('#hero .viewer'),0,0,{scroll:()=>-clamp(scrollY/$('#hero').offsetHeight)*.8});
  $('#hero .price').textContent=coin(m.price);
  $('#hero .swatches').innerHTML=swatches(m,0);
  $('#hero .swatches').onclick=e=>{const b=e.target.closest('[data-strap]');if(!b)return;

@@ -413,16 +413,17 @@ Flat dark grounds, one gold. No gradients, glitter or glow.
 | `--plate` | `#1f1c18` | The backdrop a watch is photographed on |
 | `--rule` | `#35302a` | Hairlines |
 | `--ink` / `--muted` | `#f3ede2` / `#b9b0a2` | Text, secondary text |
-| `--gold` | `#dcbb7d` | The buy button, the chosen strap, the mark |
+| `--gold` | `#dcbb7d` | The chosen strap, the mark, the current page. The buy button is cream (`--ink`), so the gold on a page is the gold of the watches |
 
 ### Type
 - **Cormorant** (500) for model names and headings, **Manrope** for everything else. Prices are Manrope with tabular figures. No labels above headings.
 
 ### Signature components
-- **Turntable** (`turntable()` in `watch.js`): a watch turned by hand and by the page, live WebGL over a rendered photo. The hands show the visitor's own time, the balance beats and the rotor falls to the bottom. On phones it stays pinned under the header while the words go by. If the phone takes the graphics memory back, the photo stands in until it returns.
-- **Shelf** (`shelf()` in `shop.js`): the six cards turn with the scroll on phones and with the pointer on wide screens, from sheets of 29 rendered views (`tools/shelf.py`).
+- **Stillness.** The watches stand still, whole and with air around them; nothing is pinned, nothing zooms in and nothing covers the words. The one movement that comes with the page is the Nocturne on the first screen turning less than an eighth of a circle as it scrolls away.
+- **Turntable** (`turntable()` in `watch.js`): a watch turned by hand, live WebGL over a rendered photo. It keeps the visitor's own time. If the phone takes the graphics memory back, the photo stands in until it returns.
+- **Spread** (`.spread`): a picture and its words side by side, on phones the picture first. On a model page one live watch moves to the picture nearest the middle of the screen and leaves a still behind (`place()` in `product.js`).
 - **Something to try on each model page** (`product.js`): slow motion, a working chronograph, setting the time, a dive bezel, tonight's real moon phase, a second city's time. Each can be engraved, and the words appear on the metal while typing.
-- **Scroll story** (`#inside`, 330vh): the Nocturne comes apart with a name and a use for every part, shows its movement, closes, and ends with a buy button. Pre-rendered frames replace it without WebGL.
+- **Inside the Nocturne**: one picture of the watch taken apart beside a list of its seven parts.
 - **True-scale size guide**: every plate is 56 mm wide; `frame` in `shop.js` says how many millimetres each picture covers.
 - **Windows**: compare, bag, information.
 
