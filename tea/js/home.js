@@ -2,6 +2,7 @@ import './common.js';
 import { addTeaToBag, icon } from './common.js';
 import { TEAS, FAMILIES, teaById, fmtPrice, strength, liquorColour } from './data.js';
 import { THREE, webglAvailable, loadModel, addPaperEdge, createStage, dragToTurn, turnWithPage, reduced } from './stage.js';
+import { livePhotos } from './halftone.js';
 
 // ---------------------------------------------------------------
 // Tea of the month ticket
@@ -61,6 +62,8 @@ const chart = document.querySelector('[data-chart]');
 // ---------------------------------------------------------------
 // 3D cut-outs
 // ---------------------------------------------------------------
+livePhotos();
+
 const potHost = document.querySelector('[data-cutout="teapot"]');
 const sachetHost = document.querySelector('[data-cutout="sachet"]');
 

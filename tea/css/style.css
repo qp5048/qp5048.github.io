@@ -1071,7 +1071,7 @@ p { margin: 0; text-wrap: pretty; }
 .story__text p:first-of-type::first-letter { float: left; margin: .06em .1em 0 0; font: 400 4.4em/.8 var(--wood); color: var(--seal); }
 .story__side { display: grid; gap: 22px; }
 .clipping { --tilt: 2deg; float: right; width: min(46%, 300px); margin: 6px -46px 16px 22px; padding: 12px 12px 10px; }
-.clipping img { width: 100%; height: auto; mix-blend-mode: multiply; }
+.clipping img, .clipping canvas { width: 100%; height: auto; mix-blend-mode: multiply; }
 .clipping figcaption { margin-top: 6px; font: italic 400 .86rem/1.35 var(--text); color: var(--ink-2); }
 @media (max-width: 560px) { .clipping { float: none; width: auto; margin: 16px 0; } }
 .year { --tilt: 1.4deg; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 14px 18px; align-items: baseline; }

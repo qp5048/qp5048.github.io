@@ -1,4 +1,7 @@
 import { esc } from './common.js';
+import { livePhotos } from './halftone.js';
+
+livePhotos();
 
 // ---------------------------------------------------------------
 // The twelve gardens

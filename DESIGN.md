@@ -72,6 +72,7 @@ Density is high and layered: scraps overlap with negative margins and z-order, s
 - Wood-type condensed caps pressed with an uneven ink mask; typewriter for every number a customer acts on.
 - Seal vermilion as the single red.
 - Stepped, paste-and-lift motion; 3D cut-outs rendered on demand.
+- The pot on the newspaper clippings turns with the page, redrawn in newsprint dots (`js/halftone.js`).
 
 ### Colors
 
