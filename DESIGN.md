@@ -49,7 +49,7 @@ Text never sits on paint without a solid plate or the rock behind it.
 Signs are rectangles with 8–14px radii, never pills (chips are the only round controls). Shadows are offset and soft, tinted navy or graphite.
 
 ### Motion
-One authored moment per page (the painting brushing on), trains that ride the three lines on the home page from stop to stop as the page scrolls and open their doors on arrival (`js/trains.js`), plus responsive motion only: board rows flapping on class change, the toast sliding up. Everything is visible before animation and respects `prefers-reduced-motion`.
+One authored moment per page (the painting brushing on), painted things that move once it is done (a boat sails in, birds cross, clouds drift; afterwards only with the scroll), trains that ride the three lines on the home page from stop to stop as the page scrolls and open their doors on arrival (`js/trains.js`), plus responsive motion only: board rows flapping on class change, the toast sliding up. Everything is visible before animation and respects `prefers-reduced-motion`.
 
 ### Layout
 Max width 1240px, gutter `clamp(16px, 4vw, 48px)` plus safe-area insets. Lists are ruled (3px graphite rule on top, hairlines between rows) instead of cards; panels appear only where a tool needs a surface (details, allergens, booking).

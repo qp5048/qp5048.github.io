@@ -3,7 +3,7 @@
 // the mobile menu and small helpers.
 // =========================================================
 
-import { paintVault, brushIn } from "./paint.js";
+import { paintVault, brushIn, enliven } from "./paint.js";
 
 export const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -87,6 +87,7 @@ function paintAll(animate = true) {
       colors: [css.getPropertyValue("--paint").trim(), css.getPropertyValue("--paint-2").trim()],
     });
     if (animate) brushIn(svg);
+    enliven(svg, animate);
   });
 }
 

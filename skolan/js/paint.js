@@ -169,7 +169,7 @@ function paintForest(g, H, rand, colors) {
     }
   }
   // a line of birds over the forest
-  const birds = el("g", { class: "paint-stems", fill: "none", stroke: colors[0], "stroke-width": 3.5, "stroke-linecap": "round" }, g);
+  const birds = el("g", { class: "paint-stems", "data-live": "birds", fill: "none", stroke: colors[0], "stroke-width": 3.5, "stroke-linecap": "round" }, g);
   for (let i = 0; i < 7; i++) {
     const x = 380 + i * 120 + rand() * 50;
     const y = H * 0.32 + Math.sin(i) * 40 + rand() * 30;
@@ -233,7 +233,8 @@ function paintArcs(g, H, rand, colors) {
     el("path", { d, stroke: color, "stroke-width": 26 }, arcs);
   });
   // clouds drifting below the arcs
-  const clouds = el("g", { class: "paint-leaves", fill: "#ffffff", opacity: 0.9 }, g);
+  const clouds = el("g", { class: "paint-leaves", "data-live": "clouds", fill: "#ffffff", opacity: 0.9 }, g);
+  g.prepend(clouds); // behind the arcs, or they would rub them out
   for (let i = 0; i < 4; i++) {
     const x = 260 + i * 330 + rand() * 80;
     const y = H * (0.55 + rand() * 0.2);
@@ -252,7 +253,7 @@ function paintWaves(g, H, rand, colors) {
     el("path", { d, stroke: i % 2 ? colors[1] : colors[0], "stroke-width": i % 2 ? 6 : 12, opacity: 1 - i * 0.08 }, waves);
   }
   // a small sailing boat
-  const boat = el("g", { class: "paint-leaves", fill: colors[0] }, g);
+  const boat = el("g", { class: "paint-leaves", "data-live": "boat", fill: colors[0] }, g);
   const bx = W * 0.72;
   const by = H - 40 - 6 * 46 - 14;
   el("path", { d: `M${bx - 50},${by} h100 l-18,22 h-64 Z M${bx},${by - 8} v-90 l54,84 Z M${bx - 6},${by - 8} v-70 l-38,66 Z` }, boat);
@@ -321,4 +322,43 @@ export function brushIn(svg) {
   svg.querySelectorAll(".paint-fill").forEach((node) =>
     node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: "ease-out", fill: "backwards" })
   );
+}
+
+/**
+ * The painted things that could move, do: the boat sails in, the birds
+ * cross the wall, and clouds drift. They arrive once
+ * after the painting is finished and then go on only as the page scrolls.
+ */
+const moving = new Map();
+export function enliven(svg, arrive) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !svg.animate) return;
+  const wide = svg.viewBox.baseVal.width;
+  // how far each comes in (of the width), how long it takes, how fast it follows the scroll
+  const WAYS = { boat: [-0.5, 7000, 0.9], birds: [-0.45, 6500, -0.55], clouds: [-0.16, 7000, 0.35] };
+  const movers = [];
+  for (const node of svg.querySelectorAll("[data-live]")) {
+    const kind = node.dataset.live;
+    const [from, time, pace] = WAYS[kind];
+    if (arrive) node.animate([{ transform: `translateX(${Math.round(from * wide)}px)` }, { transform: "none" }], { duration: time, easing: "cubic-bezier(.25,.5,.3,1)" });
+    movers.push((y) => { node.style.translate = `${(y * pace * scale()).toFixed(1)}px ${kind === "birds" ? (-y * 0.25 * scale()).toFixed(1) : 0}px`; });
+    for (const part of node.children) {
+      if (kind === "clouds" || !arrive) break;
+      part.style.transformBox = "fill-box";
+      part.style.transformOrigin = kind === "boat" ? "50% 100%" : "center";
+      const beat = kind === "boat" ? [{ rotate: "-3deg" }, { rotate: "3deg" }] : [{ scale: "1 1" }, { scale: "1 .35" }];
+      part.animate(beat, { duration: kind === "boat" ? 1400 : 260 + Math.random() * 120, iterations: kind === "boat" ? 6 : 18, direction: "alternate", easing: "ease-in-out" });
+    }
+  }
+  if (!movers.length) return;
+  function scale() { return wide / (svg.clientWidth || svg.getBoundingClientRect().width || wide); }
+  const move = () => { const y = Math.max(0, Math.min(scrollY, 1000)); movers.forEach((m) => m(y)); };
+  // a repaint after a resize replaces the pieces: one listener, always the latest set
+  if (!moving.has(svg)) {
+    let queued = false;
+    addEventListener("scroll", () => {
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; moving.get(svg)(); }); }
+    }, { passive: true });
+  }
+  moving.set(svg, move);
+  move();
 }
