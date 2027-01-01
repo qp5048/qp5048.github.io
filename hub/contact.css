@@ -1,40 +1,46 @@
-/* The name in the hub's header is a button: every three seconds it turns into
-   the word "Contacts", and a press opens the panel (hub/contact.js). */
+/* "Kontakta mig": the one solid cream button on the hub. It opens the panel
+   (hub/contact.js); without the script it is a plain mail link. */
 
-.cover-name {
-  align-self: flex-start;
-  display: inline-grid;
-  margin: 0 -.07em 0 0;
-  padding: .08em .07em .1em 0; /* room for the last letter, the clip would shave it */
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  overflow: clip;
+.contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin: 18px 0 0;
+  padding: 0 28px;
+  background: #f1e6d2;
+  color: #15110e;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .2s;
   -webkit-tap-highlight-color: transparent;
 }
-.cover-name:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
-.cover-name span { grid-area: 1 / 1; justify-self: start; transition: transform .55s cubic-bezier(.16, 1, .3, 1), opacity .3s; }
-.cover-name span:last-child {
-  text-decoration: underline;
-  text-decoration-thickness: .035em;
-  text-underline-offset: .1em;
-  transform: translateY(110%);
-  opacity: 0;
-}
-.cover-name.is-contacts span:first-child { transform: translateY(-110%); opacity: 0; }
-.cover-name.is-contacts span:last-child { transform: none; opacity: 1; }
+.contact-btn:active { background: #dda94b; }
+@media (hover: hover) { .contact-btn:hover { background: #dda94b; } }
+.contact-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 
-@media (min-width: 961px) { .cover-name { align-self: flex-end; } }
+/* phones: a small copy in the corner while the cover is out of sight */
+.contact-btn--dock { display: none; }
+@media (max-width: 960px) {
+  .is-past-cover .contact-btn--dock {
+    position: fixed;
+    z-index: 5;
+    top: max(1px, env(safe-area-inset-top, 0px));
+    right: 0;
+    display: inline-flex;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 16px;
+    font-size: .95rem;
+  }
+}
 
 /* ---- the panel ---- */
 .contact {
   position: fixed;
-  inset: var(--bar, 142px) auto auto clamp(22px, 2.2vw, 40px);
+  inset: var(--bar, 142px) clamp(22px, 2.2vw, 40px) auto auto;
   width: min(560px, calc(100vw - 44px));
   max-width: none;
   max-height: calc(100vh - var(--bar, 142px) - 16px);
@@ -97,7 +103,4 @@
 }
 @media (min-width: 600px) and (max-width: 960px) { .contact { padding-inline: 44px; } .contact__close { right: 34px; } }
 
-@media (prefers-reduced-motion: reduce) { .cover-name span, .contact { transition: none; } }
-
-/* the Source code link keeps to its corner and leaves the name free to press */
-.is-stack .foot { left: auto; }
+@media (prefers-reduced-motion: reduce) { .contact-btn, .contact { transition: none; } }

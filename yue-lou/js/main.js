@@ -9,6 +9,7 @@
 // =========================================================
 
 import { GALLERY, HOURS, CREDITS, photo } from "./data.js";
+import { DAY_NAMES, parisNow } from "./hours.js";
 import { setupCart } from "./cart.js";
 import { setupMenu } from "./menu.js";
 import { setupPaperMenu } from "./paper-menu.js";
@@ -282,17 +283,7 @@ function setupAbout() {
 // ---------------------------------------------------------
 // Open now / closed, in Paris time
 // ---------------------------------------------------------
-function parisNow() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Paris", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(new Date());
-  const get = (type) => parts.find((p) => p.type === type).value;
-  const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
-  return { day, hour: Number(get("hour")) + Number(get("minute")) / 60 };
-}
-
 const fmtHour = (h) => `${String(Math.floor(h) % 24).padStart(2, "0")}:00`;
-const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function updateStatus() {
   const { day, hour } = parisNow();

@@ -1,0 +1,6 @@
+/* The hub's fonts, from our own address: no second server to wait for. */
+@font-face { font-family: "Onest"; src: url("onest.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Dela Gothic One"; src: url("dela.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Familjen Grotesk"; src: url("familjen.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "League Gothic"; src: url("league.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Noto Serif SC"; src: url("notoserifsc.woff2") format("woff2"); font-weight: 900; font-display: swap; }

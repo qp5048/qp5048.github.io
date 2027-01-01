@@ -1,25 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Zakharii — web projects</title>
-  <meta name="description" content="Web projects designed and built by Zakharii: Yue Lou, a Chinese restaurant in Paris with a menu that opens from a ball of paper, Hearthnet, a six-page studio site built as a teletext service, Valvskolan, a multi-page Stockholm school site, Hui Ji, a Chinese tea house with interactive 3D brewing, and Velmont, a watch shop with six mechanical watches in live 3D.">
+  <title>Moderna hemsidor för företag i Norrköping | Zakharii</title>
+  <meta name="description" content="Jag skapar moderna hemsidor för företag i Norrköping. Se fem exempel: restaurang, webbstudio, skola, tehus och klockbutik. Snabba, mobilvänliga och byggda för hand.">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="sv_SE">
   <meta property="og:url" content="https://qp5048.github.io/">
-  <meta property="og:title" content="Zakharii — web projects">
-  <meta property="og:description" content="Web projects designed and built by Zakharii: Yue Lou, a Chinese restaurant in Paris with a menu that opens from a ball of paper, Hearthnet, a six-page studio site built as a teletext service, Valvskolan, a multi-page Stockholm school site, Hui Ji, a Chinese tea house with interactive 3D brewing, and Velmont, a watch shop with six mechanical watches in live 3D.">
-  <meta property="og:image" content="https://qp5048.github.io/hub/og/hub.jpg">
+  <meta property="og:title" content="Moderna hemsidor för företag i Norrköping | Zakharii">
+  <meta property="og:description" content="Jag skapar moderna hemsidor för företag i Norrköping. Se fem exempel: restaurang, webbstudio, skola, tehus och klockbutik. Snabba, mobilvänliga och byggda för hand.">
+  <meta property="og:image" content="https://qp5048.github.io/hub/og/hub-sv.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#15110E">
   <link rel="icon" href="hub/favicon.svg" type="image/svg+xml">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@700&family=League+Gothic&family=Onest:wght@400;500;600&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&amp;display=swap&amp;text=%E6%B1%87%E8%AE%B0%E8%8C%B6%E5%BA%84" rel="stylesheet">
+  <link rel="preload" href="hub/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hub/fonts/fonts.css">
 
   <style>
     /* pages fade into one another; it has to be in the head to count on the first paint */
@@ -52,9 +51,11 @@
     a { color: inherit; }
     img { display: block; max-width: 100%; }
 
-    /* the name: a strip above the doors, a cover card on phones (hub/stack.css) */
-    .cover { margin: 0; padding: 26px clamp(22px, 2.2vw, 40px) 22px; font-weight: 600; font-size: clamp(3rem, 4.6vw, 5.4rem); line-height: .92; letter-spacing: -.04em; }
-    .cover-line { display: block; margin-top: 10px; font-size: 1rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: #b9ab95; }
+    /* who, what, where and one button: a strip above the doors, a cover card on phones (hub/stack.css) */
+    .cover { display: flex; flex-direction: column; align-items: flex-start; padding: 22px clamp(22px, 2.2vw, 40px) 26px; }
+    .cover-name { margin: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+    .cover h1 { max-width: 20ch; margin: 12px 0 0; font-weight: 600; font-size: clamp(1.75rem, 8.2vw, 3.4rem); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+    .cover-line { margin: 10px 0 0; font-size: 1rem; line-height: 1.4; color: #b9ab95; }
 
     .page { position: relative; display: flex; flex-direction: column; min-height: 100%; }
 
@@ -236,9 +237,12 @@
     /* ---- wide screens: one row under the name ---- */
     @media (min-width: 961px) {
       .page { --bar: 142px; padding-top: var(--bar); }
-      .cover { position: absolute; inset: 0 0 auto; height: var(--bar); display: flex; align-items: flex-end; gap: 26px; padding-block: 0 calc(var(--bar) * .2); }
-      .cover-line { margin: 0 0 .35em; }
-      .foot { position: absolute; right: clamp(22px, 2.2vw, 40px); top: 0; height: var(--bar); display: flex; align-items: flex-end; padding: 0 0 calc(var(--bar) * .2 - 7px); }
+      .cover { position: absolute; inset: 0 0 auto; height: var(--bar); display: grid; grid-template: "name line line" auto "title title button" auto / max-content 1fr auto; align-content: center; align-items: center; column-gap: 18px; row-gap: 10px; padding-block: 0; }
+      .cover-name { grid-area: name; }
+      .cover h1 { grid-area: title; max-width: none; margin: 0; font-size: clamp(1.6rem, 2.75vw, 3.3rem); white-space: nowrap; }
+      .cover .contact-btn { grid-area: button; justify-self: end; margin: 0; }
+      .cover-line { grid-area: line; margin: 0; }
+      .foot { position: absolute; right: clamp(22px, 2.2vw, 40px); top: 6px; padding: 0; }
       .door { padding: 0 clamp(20px, 2.2vw, 48px) 40px; }
       .door__cta { white-space: nowrap; padding-inline: 1.3em; }
       .hearth__tv { width: 330px; scale: .72; }
@@ -294,7 +298,9 @@
     @media (min-width: 961px) and (max-height: 760px) {
       .page { --bar: 92px; }
       .door--yue .yue__bowl { width: min(30vw, 62vh); }
-      .cover { font-size: 3.2rem; }
+      .cover { row-gap: 2px; }
+      .cover h1 { font-size: clamp(1.5rem, 2.5vw, 2.4rem); }
+      .foot { top: calc(var(--bar) / 2); right: calc(clamp(22px, 2.2vw, 40px) + 12.5rem); translate: 0 -50%; }
       .door__title { font-size: clamp(1.8rem, 3.2vw, 3.6rem); }
       .door__body { bottom: 28px; }
       .door { padding-bottom: 28px; }
@@ -322,7 +328,7 @@
     /* phones turned sideways: picture on the left half, words on the right, one door per screen */
     @media (max-width: 960px) and (orientation: landscape) and (max-height: 560px) {
       .door, .door--hearth { min-height: 100svh; justify-content: center; padding: 72px max(28px, env(safe-area-inset-right, 0px)) 40px 52%; }
-      .cover { padding-block: 16px 14px; }
+      .cover { padding-block: 16px 20px; }
       .door--valv { padding-inline: 52% 40px; }
       .yue__bowl, .hearth__tv, .valv__board, .huiji__wrapper, .velmont__watch { top: 54%; left: 26%; }
       .hearth__tv { width: min(44%, 330px); }
@@ -350,23 +356,28 @@
 </head>
 <body>
   <div class="page">
-    <main class="doors" aria-label="Choose a project">
+    <main class="doors" aria-label="Välj ett exempel">
       <span class="stack__stop" style="--n:0"></span><span class="stack__stop" style="--n:1"></span><span class="stack__stop" style="--n:2"></span><span class="stack__stop" style="--n:3"></span><span class="stack__stop" style="--n:4"></span><span class="stack__stop" style="--n:5"></span>
       <div class="stack__stage">
-      <h1 class="cover"><button class="cover-name" type="button" aria-haspopup="dialog" aria-label="Zakharii, contacts"><span>Zakharii</span><span>Contacts</span></button> <span class="cover-line">Five websites, each its own world.</span></h1>
+      <header class="cover">
+        <p class="cover-name">Zakharii, webbutvecklare</p>
+        <h1>Jag skapar moderna hemsidor för företag i Norrköping</h1>
+        <p class="cover-line">Fem exempel med påhittade företag.</p>
+        <a class="contact-btn" href="mailto:Zaharij729@gmail.com" aria-haspopup="dialog">Kontakta mig</a>
+      </header>
 
       <!-- Button 1: the restaurant -->
       <a class="door door--yue" href="yue-lou/">
         <p class="yue__kanji" aria-hidden="true">月</p>
         <span class="yue__bowl door__pic turn3d" data-sheet="hub/turn/bowl-turn.webp" aria-hidden="true"><img src="hub/turn/bowl.webp" alt="" width="1000" height="1000"><canvas width="380" height="380" hidden></canvas></span>
         <h2 class="door__title">Yue Lou</h2>
-        <span class="door__kind" aria-hidden="true">Restaurant</span>
+        <span class="door__kind" aria-hidden="true">Restaurang</span>
         <div class="door__body">
-        <p class="door__desc">A Chinese restaurant in Paris. Popular dishes with prices, a menu that opens from a ball of real paper, pickup orders and table booking.</p>
+        <p class="door__desc">En kinesisk restaurang i Paris. Populära rätter med priser, en meny som vecklas ut ur en papperskula, beställning för avhämtning och bordsbokning.</p>
         <ul class="door__tags">
-          <li>Restaurant site</li><li>Three.js</li><li>GSAP ScrollTrigger</li><li>Ordering flow</li>
+          <li>Restaurangsajt</li><li>Three.js</li><li>GSAP ScrollTrigger</li><li>Beställning</li>
         </ul>
-        <span class="door__cta">Open the restaurant
+        <span class="door__cta">Öppna restaurangen
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
         </div>
@@ -377,21 +388,21 @@
         <div class="hearth__tv door__pic" aria-hidden="true">
           <span class="row"><span>P100 HEARTHNET</span><span class="y" id="tv-clock">21:04:33</span></span>
           <span class="big">HEARTHNET</span>
-          <span class="row band"><span>Small networks, built by hand</span></span>
-          <span class="row"><span>Guestbooks</span><span class="y">201</span></span>
-          <span class="row"><span>Webrings</span><span class="y">202</span></span>
-          <span class="row"><span>Forums</span><span class="y">203</span></span>
-          <span class="row"><span>Homepages</span><span class="y">204</span></span>
-          <span class="row keys"><span class="r">Quote</span><span class="g">Build</span><span class="y">Work</span><span class="c">Guests</span></span>
+          <span class="row band"><span>Små nätverk, byggda för hand</span></span>
+          <span class="row"><span>Gästböcker</span><span class="y">201</span></span>
+          <span class="row"><span>Webbringar</span><span class="y">202</span></span>
+          <span class="row"><span>Forum</span><span class="y">203</span></span>
+          <span class="row"><span>Hemsidor</span><span class="y">204</span></span>
+          <span class="row keys"><span class="r">Offert</span><span class="g">Bygg</span><span class="y">Jobb</span><span class="c">Gäster</span></span>
         </div>
         <h2 class="door__title">Hearthnet</h2>
-        <span class="door__kind" aria-hidden="true">Web studio</span>
+        <span class="door__kind" aria-hidden="true">Webbstudio</span>
         <div class="door__body">
-        <p class="door__desc">A 90s-web studio as a six-page teletext service: type a page number, hop a webring, decorate a homepage, price a community.</p>
+        <p class="door__desc">En webbstudio i 90-talsstil, byggd som text-tv i sex sidor. Skriv ett sidnummer, inred en hemsida och räkna ut vad en egen mötesplats kostar.</p>
         <ul class="door__tags">
-          <li>Studio site, 6 pages</li><li>Teletext world</li><li>5 live demos</li>
+          <li>Studiosajt, 6 sidor</li><li>Text-tv</li><li>5 demor att prova</li>
         </ul>
-        <span class="door__cta">Open the studio
+        <span class="door__cta">Öppna studion
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
         </div>
@@ -406,19 +417,19 @@
           <circle cx="340" cy="240" r="7" fill="#d0392b"/><circle cx="352" cy="254" r="7" fill="#d0392b"/>
         </svg>
         <div class="valv__board door__pic" aria-hidden="true">
-          <b>Next for class 5B</b>
-          <span><i>08:15</i>English</span>
-          <span><i>09:30</i>Maths</span>
+          <b>Nästa för klass 5B</b>
+          <span><i>08:15</i>Engelska</span>
+          <span><i>09:30</i>Matte</span>
           <span><i>11:40</i>Lunch</span>
         </div>
         <h2 class="door__title"><span>Valvskolan</span></h2>
-        <span class="door__kind" aria-hidden="true">School</span>
+        <span class="door__kind" aria-hidden="true">Skola</span>
         <div class="door__body">
-        <p class="door__desc">A Stockholm school built like a metro station: live timetables, lunch menus, a filterable calendar, news and visit booking.</p>
+        <p class="door__desc">En Stockholmsskola formad som en tunnelbanestation, med scheman, lunchmeny, kalender med filter, nyheter och bokning av besök.</p>
         <ul class="door__tags">
-          <li>School site, 5 pages</li><li>Working tabs</li><li>Generative SVG</li>
+          <li>Skolsajt, 5 sidor</li><li>Schema och kalender</li><li>Generativ SVG</li>
         </ul>
-        <span class="door__cta">Open the school
+        <span class="door__cta">Öppna skolan
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
         </div>
@@ -427,13 +438,13 @@
       <a class="door door--huiji" href="tea/">
         <div class="huiji__wrapper door__pic" aria-hidden="true"><span class="huiji__pot turn3d" data-sheet="hub/turn/pot-turn.webp" aria-hidden="true"><img src="hub/turn/pot.webp" alt="" width="1000" height="1000"><canvas width="380" height="380" hidden></canvas></span><span class="huiji__seal">汇记茶庄</span></div>
         <h2 class="door__title"><span>Hui Ji</span></h2>
-        <span class="door__kind" aria-hidden="true">Tea house</span>
+        <span class="door__kind" aria-hidden="true">Tehus</span>
         <div class="door__body">
-        <p class="door__desc">A Shanghai tea counter as a paper collage. Pour from a 3D teapot and watch the cup darken, build a gift box, shop thirteen teas.</p>
+        <p class="door__desc">Ett tehus i Shanghai som papperscollage. Häll upp ur en tekanna i 3D och se teet mörkna, packa en presentask och välj bland tretton teer.</p>
         <ul class="door__tags">
-          <li>Tea house, 4 pages</li><li>Three.js</li><li>3D brewing</li><li>Gift box</li>
+          <li>Tehus, 4 sidor</li><li>Three.js</li><li>Tebryggning i 3D</li><li>Presentask</li>
         </ul>
-        <span class="door__cta">Open the tea house
+        <span class="door__cta">Öppna tehuset
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
         </div>
@@ -442,13 +453,13 @@
       <a class="door door--velmont" href="velmont/">
         <span class="velmont__watch door__pic turn3d" data-sheet="hub/turn/watch-turn.webp" aria-hidden="true"><img src="hub/turn/watch.webp" alt="" width="1000" height="1000"><canvas width="380" height="380" hidden></canvas></span>
         <h2 class="door__title">Velmont</h2>
-        <span class="door__kind" aria-hidden="true">Watch boutique</span>
+        <span class="door__kind" aria-hidden="true">Klockbutik</span>
         <div class="door__body">
-        <p class="door__desc">Six mechanical watches in live 3D, showing your own time. Start the chronograph, see tonight&rsquo;s moon, engrave the back.</p>
+        <p class="door__desc">Sex mekaniska klockor i 3D som visar din egen tid. Starta kronografen, se kvällens måne och gravera baksidan.</p>
         <ul class="door__tags">
-          <li>Watch boutique</li><li>WebGL</li><li>Scroll story</li><li>6 3D models</li>
+          <li>Klockbutik</li><li>WebGL</li><li>6 modeller i 3D</li>
         </ul>
-        <span class="door__cta">Open the boutique
+        <span class="door__cta">Öppna butiken
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
         </div>
@@ -457,16 +468,19 @@
     </main>
 
     <footer class="foot">
-      <a href="source/">Source code</a>
+      <a href="source/">Källkod</a>
     </footer>
 
+    <!-- phones: the button stays at hand once the cover has scrolled away -->
+    <a class="contact-btn contact-btn--dock" href="mailto:Zaharij729@gmail.com" aria-haspopup="dialog">Kontakta mig</a>
+
     <dialog class="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">I&rsquo;m taking on work now. Write to me.</h2>
+      <h2 id="contact-title">Jag tar emot uppdrag nu. Skriv till mig.</h2>
       <dl>
-        <div><dt>Email</dt><dd><a href="mailto:Zaharij729@gmail.com">Zaharij729@gmail.com</a></dd></div>
+        <div><dt>E-post</dt><dd><a href="mailto:Zaharij729@gmail.com">Zaharij729@gmail.com</a></dd></div>
         <div><dt>Telegram</dt><dd><a href="https://t.me/offormven" target="_blank" rel="noopener">@offormven</a></dd></div>
       </dl>
-      <button class="contact__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <button class="contact__close" type="button" aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </dialog>
   </div>
   <script>/* the teletext page keeps the visitor's time */

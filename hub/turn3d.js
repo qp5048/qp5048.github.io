@@ -46,8 +46,11 @@
   });
   if (calm.matches) return;
 
-  // after the page itself has loaded: fetch the sheets, then turn each thing once as a greeting
+  // after the page itself has loaded: fetch the sheets, then turn each thing once as a greeting.
+  // They weigh over a megabyte, so a phone fetches them only once somebody touches the page.
+  const touched = () => new Promise((go) => { for (const type of ["touchstart", "scroll"]) addEventListener(type, go, { once: true, passive: true }); });
   const start = async () => {
+    if (matchMedia("(hover: none)").matches) await touched();
     for (const t of all) { await t.load(); t.el.spin(); }
     // now and then one of them turns by itself while nobody touches the page
     let n = 0, quiet = performance.now();

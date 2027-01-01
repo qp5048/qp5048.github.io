@@ -5,6 +5,7 @@
 // =========================================================
 
 import { formatPrice, photo } from "./data.js";
+import { pickupTimes } from "./hours.js";
 
 const STORAGE_KEY = "yue-lou-order-v1";
 
@@ -83,17 +84,11 @@ export function setupCart({ lenis }) {
   const trackView = document.getElementById("cart-tracking");
   let lastFocus = null;
 
-  // Pickup times: "As soon as possible" + 15-minute slots for the next 2 hours
+  // Pickup times follow the opening hours, in Paris time (hours.js)
   function fillPickupTimes() {
-    const now = new Date();
-    const start = new Date(now.getTime() + 30 * 60000);
-    start.setMinutes(Math.ceil(start.getMinutes() / 15) * 15, 0, 0);
-    pickup.innerHTML = '<option value="asap">As soon as possible (~20 min)</option>';
-    for (let i = 0; i < 8; i++) {
-      const t = new Date(start.getTime() + i * 15 * 60000);
-      const label = t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-      pickup.insertAdjacentHTML("beforeend", `<option value="${label}">${label}</option>`);
-    }
+    const { asap, slots } = pickupTimes();
+    pickup.innerHTML = (asap ? '<option value="asap">As soon as possible (~20 min)</option>' : "")
+      + slots.map(({ label, ready }) => `<option value="${ready}">${label}</option>`).join("");
   }
 
   function render() {
@@ -194,7 +189,7 @@ export function setupCart({ lenis }) {
     if (!items.length) return;
     const number = `YL-${Math.floor(1000 + Math.random() * 9000)}`;
     document.getElementById("track-number").textContent = number;
-    const when = pickup.value === "asap" ? "in about 20 minutes" : `at ${pickup.value}`;
+    const when = pickup.value === "asap" ? "in about 20 minutes" : pickup.value;
     document.getElementById("track-eta").textContent = `Ready ${when}`;
     showView("tracking");
 

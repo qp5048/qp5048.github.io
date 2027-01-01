@@ -27,8 +27,11 @@
     W = track.clientWidth;
     H = innerHeight;
     strip = H < 640 ? 40 : 46;
-    const row = head.offsetWidth ? Math.min(150, H * .155) : 100;
-    headH = Math.round(H - row * N);
+    // the cover takes the height its words and button need, the closed cards share the rest
+    head.style.height = "auto";
+    headH = Math.max(head.offsetHeight, Math.round(H - Math.min(150, H * .155) * N));
+    head.style.height = "";
+    const row = (H - headH) / N;
     root.style.setProperty("--head", headH + "px");
     stop = track.querySelectorAll(".stack__stop")[1].offsetTop || H * .72;
 
@@ -68,6 +71,7 @@
     if (!on) return;
     const p = clamp(scrollY / stop, 0, N);
     here = Math.round(p) - 1;
+    root.classList.toggle("is-past-cover", p > .5);
     const a = Math.min(N - 1, Math.floor(p)), t = ease(p - a);
     for (const d of doors) {
       const s = d.el.style;
@@ -98,7 +102,7 @@
       d.model.turnTo(Math.round(-Math.sign(x) * Math.max(0, Math.abs(x) - .12) * 420));
     }
   }
-  const queue = () => { if (!on) { here = nearest(); turnColumn(); } else if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  const queue = () => { if (!on) { here = nearest(); root.classList.toggle("is-past-cover", head.getBoundingClientRect().bottom < 0); turnColumn(); } else if (!queued) { queued = true; requestAnimationFrame(draw); } };
   // turning the phone swaps the stack for the column and back: stay on the same door
   function stay(i) {
     if (i < 0) return scrollTo({ top: 0, behavior: "instant" });

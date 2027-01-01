@@ -23,7 +23,7 @@ For the school site, confirmed priority features: a weekly timetable per class a
 A portfolio piece judged on craft: design suited to a modern school in Sweden / Stockholm, and functionality that actually works rather than placeholders.
 
 ## Capabilities and Constraints
-- All content in English (consistent with the other portfolio projects).
+- The hub page and the 404 page are in Swedish, for businesses in Norrköping. The five example sites are in English.
 - A "Made by Zakharii" credit on every page and a link back to the hub ("All projects"); the hub page gets a third entry for this site.
 - No backend: interactivity runs in the browser; anything stored lives in localStorage and is labelled as a demo.
 - Everything about the school is fictional and must be labelled as such (name, staff, address, events, menus).
