@@ -146,7 +146,7 @@
   .is-stack .door .door__tags { display: none; }
   .is-stack .door .door__desc { font-size: .95rem; line-height: 1.45; }
   .is-stack .cover { padding-bottom: 14px; }
-  .is-stack .cover h1 { font-size: 1.6rem; margin-top: 8px; }
+  .is-stack .cover h1 { font-size: 2.8rem; }
   .is-stack .cover-line { display: none; }
   .is-stack .cover .contact-btn { min-height: 46px; margin-top: 12px; }
 }

@@ -4,13 +4,13 @@ This repository holds five portfolio sites, each with its own visual world. This
 
 ## The hub — five doors
 
-The hub (`index.html`, `hub/stack.css`, `hub/stack.js`) is neutral ground: warm black `#15110e`, cream `#f1e6d2`, quiet text `#b9ab95`, Onest. The only big neutral things are the headline and the contact button. Everything else belongs to a door, and a door uses only its own site's palette, type and one object (bowl, teletext page, departure board, tea wrapper, watch).
+The hub (`index.html`, `hub/stack.css`, `hub/stack.js`) is neutral ground: warm black `#15110e`, cream `#f1e6d2`, quiet text `#b9ab95`, Onest. The only big neutral things are the name and the contact button. Everything else belongs to a door, and a door uses only its own site's palette, type and one object (bowl, teletext page, departure board, tea wrapper, watch).
 
 - **Upright phones and tablets:** a stack of cards on one sticky screen (`.is-stack`). The cover shows the name and all five doors; each swipe opens one card, the others fold to 40–46px strips that stay as navigation. A tap on a strip opens it, a tap on the open card enters the site. The script writes only transforms and custom properties while scrolling. The scroll snaps one card per swipe.
 - **Wide screens:** five posters under the name, a large picture and a wordmark. The words rise on hover or keyboard focus; on touch screens the first tap opens a door and the second enters.
 - **No script, reduced motion, phones on their side, very low screens:** a plain column of doors.
 - **Turning models** (`.turn3d`, `hub/turn3d.js`, `hub/turn/`): the bowl, the teapot and the watch are the sites' own 3D models rendered all the way round, 48 views in a sheet, so they show on phones without WebGL. A sharp still stands at rest. Each goes once round while its card opens, on hover, and now and then by itself; with reduced motion only the still shows.
-- **The cover says what, for whom and where** in Swedish, and carries the one solid cream button, "Kontakta mig" (`hub/contact.css`, `hub/contact.js`). It opens a cream panel under the header (a bottom sheet up to 960px) with the email and Telegram; on phones a small copy stays in the top corner once the cover has scrolled away.
+- **The cover is the name and a quiet line** in Swedish, and carries the one solid cream button, "Kontakta mig" (`hub/contact.css`, `hub/contact.js`). It opens a cream panel under the header (a bottom sheet up to 960px) with the email and Telegram; on phones a small copy stays in the top corner once the cover has scrolled away.
 - **Fonts are served from `hub/fonts/`**, cut down to the letters the hub uses. A new word in a wordmark needs a new cut (see the README there).
 - Text never sits on Valvskolan's vines: the drawing is wider than its card so the stems run along the edges.
 - Pages cross-fade between the hub and the sites (`@view-transition`); Hearthnet cuts, like a TV.
