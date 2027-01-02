@@ -42,14 +42,24 @@ export function makeStage(canvas, { calm, onPaint }) {
     fragmentShader: "uniform vec3 tint; varying float a; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(tint, a * .36 * (smoothstep(1., .55, d) * .55 + .45 * exp(-d * d * 3.))); }" }));
   mist.visible = false; mist.frustumCulled = false; mist.renderOrder = 9; mist.layers.set(2); scene.add(mist);
 
+  // dust that hangs in the shafts of light
+  const D = 110, dpos = new Float32Array(D * 3), dseed = new Float32Array(D * 4); for (let i = 0; i < D; i++) { dpos[i * 3] = Math.random() * 2 - 1; dpos[i * 3 + 1] = Math.random() * 2 - 1; for (let j = 0; j < 4; j++) dseed[i * 4 + j] = Math.random(); }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(dpos, 3)); dg.setAttribute("seed", new THREE.BufferAttribute(dseed, 4));
+  const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { uT: studio.shared.uT, air: { value: studio.rays.texture }, uHi: studio.shared.uHi, px: { value: 1 } },
+    vertexShader: `attribute vec4 seed; uniform float uT, px; uniform sampler2D air; varying float a;
+      void main(){ vec2 q = position.xy + vec2(sin(uT * .13 * (.4 + seed.x) + seed.y * 40.) * .09 - uT * .006 * seed.z, sin(uT * .1 + seed.z * 30.) * .06 - uT * .009 * (.3 + seed.x)); q = mod(q + 1., 2.) - 1.;
+        float glow = textureLod(air, q * .5 + .5, 0.).r; a = glow * (.35 + .65 * sin(uT * (.5 + seed.w) + seed.x * 50.) * .5 + .3) * (.35 + .65 * seed.y); gl_PointSize = px * (1.4 + pow(seed.w, 4.) * 9.); gl_Position = vec4(q, 0., 1.); }`,
+    fragmentShader: "uniform vec3 uHi; varying float a; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(mix(pow(uHi, vec3(.45)), vec3(1.), .6), a * 1.5 * smoothstep(1., .2, d)); }" }));
+  dust.frustumCulled = false; dust.renderOrder = 8; dust.layers.set(2); scene.add(dust);
+
   let W = 1, H = 1, viewH = 1, viewW = 1, bottle = null, leaving = null, scent = null, metal = "guld", words = "";
-  let swap = 1, swapDir = 1, turn = -.3, goal = -.3, speed = 0, spin = 0, pull = null, spray = 9, pose = { x: .5, y: .5, h: .7, word: 1, e: 0 }, seen = true, raf = 0, last = 0, idle = 0, slow = 0, frames = 0, aim = { x: 0, y: 0 }, moved = -9;
+  let swap = 1, swapDir = 1, turn = .3, goal = .3, speed = 0, spin = 0, pull = null, spray = 9, pose = { x: .5, y: .5, h: .7, word: 1, e: 0 }, seen = true, raf = 0, last = 0, idle = 0, slow = 0, frames = 0, aim = { x: 0, y: 0 }, moved = -9;
   const dye = { a: new THREE.Color(), b: new THREE.Color(), c: new THREE.Color(), hi: new THREE.Color() }, sh = studio.shared;
 
   function size() {
     const r = canvas.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height;
     studio.size(W, H, dpr); cam.aspect = W / H; cam.updateProjectionMatrix();
-    viewH = 2 * 13 * Math.tan(THREE.MathUtils.degToRad(12)); viewW = viewH * cam.aspect; mist.material.uniforms.px.value = H * dpr * .05;
+    viewH = 2 * 13 * Math.tan(THREE.MathUtils.degToRad(12)); viewW = viewH * cam.aspect; mist.material.uniforms.px.value = H * dpr * .05; dust.material.uniforms.px.value = dpr * Math.min(1.3, H / 800);
     wake();
   }
   const from = new THREE.Vector3();
@@ -82,14 +92,14 @@ export function makeStage(canvas, { calm, onPaint }) {
       const k = bottle.root.scale.x, tall = (bottle.height * k) / viewH; mist.position.set(bottle.root.position.x - .25 * k, bottle.root.position.y + (bottle.top + .58) * k, .3); mist.scale.setScalar(k);
       if (leaving) { if (swap >= 1) { scene.remove(leaving.root); leaving.dispose(); leaving = null; } else place(leaving, s, -swapDir, dt); }
       // the lamp decides where the shadow goes
-      U.fall.value.set(((.085 - L.x * .07) * tall * H) / W, -(.085 + L.y * .03) * tall); U.spot.value.set(pose.x, 1 - pose.y);
+      studio.lamp.value.set((W < H ? 1.12 : 1.02) + L.x * .07, 1.12 + L.y * .05); U.far.value = .165 * tall; U.spot.value.set(pose.x, 1 - pose.y);
     }
     const wide = W / H > 1, ww = Math.min(wide ? .98 : 1.02, (1.55 * H) / W); // the word never grows taller than the room has space for
     U.rect.value.set(.5, 1 - (wide ? .53 : pose.y - .015), ww / 2, (ww * W * 1000) / 2048 / H / 2); U.rise.value = (1 - pose.word) * 2.2; U.words.value = pose.word > .01 ? 1 : 0;
     U.lod.value = Math.max(0, Math.log2(2048 / (ww * W * dpr)) - .3); U.swap.value = swap; U.dir.value = swapDir;
     studio.render(scene, cam, { soft: .55 + .75 * pose.h }); onPaint?.();
-    // a slow device gets fewer pixels, not fewer frames: the average of 45 frames decides
-    slow += dt; if (++frames >= 45) { if (slow / frames > .0225 && dpr > 1) { dpr = Math.max(1, dpr * .84); size(); } slow = frames = 0; }
+    // a slow device gets fewer pixels, not fewer frames: the average of 45 calm frames decides
+    if (idle > 2 && swap >= 1) slow += dt, frames++; if (frames >= 45) { if (slow / frames > .0225 && dpr > 1) { dpr = Math.max(1, dpr * .84); size(); } slow = frames = 0; }
     return busy || !calm || Math.abs(goal - turn) > .002 || Math.abs(spin) > .002;
   }
   const loop = (t) => { raf = 0; if (!seen || document.hidden) { last = 0; return; } if (paint(t)) wake(); else if (!raf) last = 0; };
@@ -107,7 +117,7 @@ export function makeStage(canvas, { calm, onPaint }) {
       if (leaving) { scene.remove(leaving.root); leaving.dispose(); }
       leaving = bottle; bottle = makeBottle(s, studio); bottle.engrave(words); scene.add(bottle.root);
       [now, old] = [old, now]; now.write(s.name); U.w1.value = now.tex; U.l1.value = now.map; U.w0.value = old.tex; U.l0.value = old.map;
-      swapDir = dir; swap = first ? 1 : 0; goal = turn = -.3; spin = 0; // every perfume arrives with its name towards you
+      swapDir = dir; swap = first ? 1 : 0; goal = turn = .3; spin = 0; // every perfume arrives with its name towards you
        spray = 9; mist.visible = false; if (first) { studio.dye(s); bottle.slosh.vx = 2.6; }
       wake();
     },
@@ -115,7 +125,7 @@ export function makeStage(canvas, { calm, onPaint }) {
     engrave(w) { words = w; bottle?.engrave(w); wake(); },
     spray() { if (spray > 1.9) spray = 0; wake(); },
     pose(p) { pose = p; wake(); },
-    face() { goal = -.12; wake(); },
+    face() { goal = .12; wake(); },
     grab(x) { pull = { x, goal }; }, drag(x) { if (pull) { goal = pull.goal + (x - pull.x) / 130; wake(); } }, drop() { pull = null; },
     nudge(d) { goal += d; wake(); },
     // where a part is on the page, for the lines to its name

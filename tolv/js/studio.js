@@ -16,19 +16,35 @@ export const COMMON = `
     vec3 r = normalize(cross(vec3(0., 1., .001), c)), u = cross(c, r); vec2 p = vec2(dot(d, r), dot(d, u)) / t;
     vec2 q = smoothstep(s + k, s - k, abs(p)); return q.x * q.y * (.35 + .65 * smoothstep(-s.y, s.y, p.y));
   }
+  // the lamp is a tall window, upper right; its bars show in every reflection
+  float window(vec3 d, vec3 c, vec2 s, float k){
+    c = normalize(c); float t = dot(d, c); if (t <= .02) return 0.;
+    vec3 r = normalize(cross(vec3(0., 1., .001), c)), u = cross(c, r); vec2 p = vec2(dot(d, r), dot(d, u)) / t;
+    vec2 q = smoothstep(s + k, s - k, abs(p)), bar = smoothstep(.018 - k, .03 + k, abs(p - vec2(0., .12)));
+    return q.x * q.y * mix(1., bar.x * bar.y, smoothstep(.2, .05, k)) * (.4 + .6 * smoothstep(-s.y, s.y, p.y));
+  }
   // the room as a mirror sees it: dark behind the camera, so that the front of the glass stays clear
   vec3 room(vec3 d, float k){
     float h = d.y * .5 + .5;
-    vec3 c = mix(uC * .5, mix(uB, uA, .6) * .8, h * h);
-    c += uA * .5 * smoothstep(.1, -.9, d.z);
+    vec3 c = mix(uC * .3, mix(uB, uA, .55) * .6, h * h) + uA * .42 * smoothstep(.1, -.9, d.z);
+    c *= mix(.4, 1.3, smoothstep(-.9, .9, d.x));
     vec3 warm = vec3(1., .965, .91), cool = vec3(.86, .93, 1.);
-    c += warm * 9. * box(d, vec3(-.86 + uL.x * .35, .42 + uL.y * .2, .42), vec2(.42, .78), k);
-    c += cool * 6.5 * box(d, vec3(.95 + uL.x * .25, .12, .34), vec2(.17, 1.2), k);
-    c += warm * 5. * box(d, vec3(.1 + uL.x * .5, 1., .28), vec2(.8, .3), k);
-    c += cool * 4. * box(d, vec3(-.75, .1, -.8), vec2(.3, 1.1), k * 2.) + warm * 4. * box(d, vec3(.7, .25, -.85), vec2(.34, 1.1), k * 2.);
-    c += warm * 1.5 * box(d, vec3(.34, -.62, .7), vec2(.26, .12), k * 2.);
-    return c;
+    c += warm * 13. * window(d, vec3(.84 + uL.x * .22, .5 + uL.y * .16, .42), vec2(.44, .7), k);
+    c += warm * 6. * box(d, vec3(.4 + uL.x * .3, 1., .22), vec2(.66, .24), k);
+    c += warm * 7. * box(d, vec3(.78, .35, -.76), vec2(.34, 1.1), k * 2.);
+    c += cool * 4.2 * box(d, vec3(-.95, .08, .26), vec2(.06, 1.15), k) + cool * 1.7 * box(d, vec3(-.75, .1, -.8), vec2(.26, 1.), k * 2.);
+    c += (uA * .5 + .5) * 1.5 * box(d, vec3(-.72, .34, .5), vec2(.36, .5), k + .22);       // a white board on the left throws some of it back
+    c += uA * .5 * smoothstep(-.02 - k, .03 + k, d.y) * smoothstep(.75, 0., d.y) - uB * .1 * smoothstep(.0, -.3, d.y);  // the edge of the floor
+    c += warm * 1.2 * box(d, vec3(-.3, -.64, .7), vec2(.24, .1), k * 2.);
+    return max(c, 0.);
   }
+  // two narrow tubes of light beside the window: the crisp slanting stripes on polished glass
+  float stripes(vec3 d){
+    vec3 c = normalize(vec3(.53 + uL.x * .08, .16, .83)); float t = dot(d, c); if (t < .3) return 0.;
+    vec3 r = normalize(cross(vec3(0., 1., 0.), c)), u = cross(c, r); vec2 p = vec2(dot(d, r), dot(d, u)) / t; p.x += p.y * .3; float w = fwidth(p.x) * 1.5 + .0015;
+    return (smoothstep(.03 + w, .03 - w, abs(p.x)) * .62 + smoothstep(.0065 + w, .0065 - w, abs(p.x - .052)) ) * smoothstep(2.4, .5, abs(p.y));
+  }
+  const vec3 SUN = vec3(.62, .6, .5);
   // light bent by moving water: bright threads that wander
   float threads(vec2 p, float t, float fine){
     p += .55 * sin(p.yx * 1.7 + vec2(t, -t * .8)); p += .33 * sin(p.yx * 3.3 + vec2(-t * 1.25, t * 1.1)); p += .16 * sin(p.yx * 6.1 + vec2(t * .7, t * 1.6));
@@ -47,19 +63,30 @@ export class Studio {
     const shared = (this.shared = { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uC: { value: new THREE.Color() }, uHi: { value: new THREE.Color() }, uL: { value: new THREE.Vector2(0, 0) }, uT: { value: 0 } });
     this.col = { value: new THREE.Color("#ffcd74") }; this.rough = { value: .03 }; // one metal for all its parts
     const rt = (o) => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, ...o });
-    this.back = rt({ depthBuffer: true }); this.shade = [rt(), rt()];
-    for (const t of [this.back, ...this.shade]) t.texture.colorSpace = THREE.NoColorSpace;
+    this.back = rt({ depthBuffer: true }); this.shade = [rt(), rt()]; this.rays = rt();
+    for (const t of [this.back, this.rays, ...this.shade]) t.texture.colorSpace = THREE.NoColorSpace;
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false;
     this.flatScene = new THREE.Scene(); this.flatScene.add(this.quad);
+    this.lamp = { value: new THREE.Vector2(1.02, 1.12) }; // where the lamp hangs, in parts of the picture
     const mat = (uniforms, fragmentShader, o) => new THREE.ShaderMaterial({ uniforms, vertexShader: QUAD, fragmentShader, depthTest: false, depthWrite: false, ...o });
     this.blurMat = mat({ tex: { value: null }, stp: { value: new THREE.Vector2() } }, `varying vec2 p; uniform sampler2D tex; uniform vec2 stp;
       void main(){ vec4 c = texture2D(tex, p) * .1964; for (int i = 1; i < 7; i++) { float f = float(i), w = exp(-f * f / 12.) * .1964; c += (texture2D(tex, p + stp * f) + texture2D(tex, p - stp * f)) * w; } gl_FragColor = c / 1.18; }`);
+    // light you can see in the air: shafts from the lamp, and the bottle standing in them
+    this.airMat = mat({ ...shared, sh: { value: this.shade[0].texture }, lamp: this.lamp, ratio: { value: 1 } }, `${COMMON} varying vec2 p; uniform sampler2D sh; uniform vec2 lamp; uniform float ratio;
+      float h1(float x){ return fract(sin(x * 91.7) * 4375.85); } float n1(float x){ float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.), f * f * (3. - 2. * f)); }
+      void main(){
+        vec2 d = lamp - p, q = d * vec2(max(ratio, 1.15), 1.); float far = length(q) * mix(1.42, 1., smoothstep(.6, .9, ratio)), a = atan(q.x, q.y); vec2 stop = vec2(0.);
+        for (int i = 0; i < 20; i++) stop += texture2D(sh, p + d * (float(i) + .5) / 20. * .6).rg;
+        stop = min(stop / 20. * vec2(3.1, 2.4), 1.);
+        float shaft = .6 * n1(a * 9. + uT * .07) + .4 * n1(a * 23. - uT * .11 + 4.); shaft = .16 + 1.1 * smoothstep(.3, .82, shaft);
+        float reach = exp(-far * 1.05) * smoothstep(0., .25, far); gl_FragColor = vec4(shaft * reach * (1. - stop.x * .92), stop.y * (.4 + .6 * shaft) * reach, 0., 1.);
+      }`);
     this.copyMat = mat({ tex: { value: this.back.texture } }, "varying vec2 p; uniform sampler2D tex; void main(){ gl_FragColor = vec4(texture2D(tex, p).rgb, 1.); }");
-    const W = (this.wall = { ...shared, sh: { value: this.shade[0].texture }, fall: { value: new THREE.Vector2(.05, -.05) }, ratio: { value: 1 }, spot: { value: new THREE.Vector2(.5, .5) }, flat3: { value: new THREE.Vector4(0, 0, 0, 0) }, lit: { value: 1 },
+    const W = (this.wall = { ...shared, sh: { value: this.shade[0].texture }, air: { value: this.rays.texture }, lamp: this.lamp, far: { value: .11 }, ratio: { value: 1 }, spot: { value: new THREE.Vector2(.5, .5) }, flat3: { value: new THREE.Vector4(0, 0, 0, 0) }, lit: { value: 1 },
       w0: { value: null }, w1: { value: null }, l0: { value: null }, l1: { value: null }, rect: { value: new THREE.Vector4(.5, .5, .5, .3) }, swap: { value: 1 }, dir: { value: 1 }, rise: { value: 0 }, words: { value: 0 }, lod: { value: 0 } });
     this.wallMat = mat(W, `${COMMON} varying vec2 p;
-      uniform sampler2D sh, w0, w1, l0, l1; uniform vec2 fall, spot; uniform vec4 rect, flat3; uniform float ratio, swap, dir, rise, words, lit, lod;
+      uniform sampler2D sh, air, w0, w1, l0, l1; uniform vec2 lamp, spot; uniform float far; uniform vec4 rect, flat3; uniform float ratio, swap, dir, rise, words, lit, lod;
       float letter(sampler2D w, vec2 q){ vec2 in2 = step(0., q) * step(q, vec2(1.)); return textureLod(w, clamp(q, 0., 1.), lod).a * in2.x * in2.y; }
       float grain(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
       // letters leave and arrive one after another, smeared while they are fast
@@ -71,30 +98,29 @@ export class Studio {
       void main(){
         if (flat3.a > .5) { gl_FragColor = vec4(flat3.rgb, 1.); return; }
         vec2 s = vec2(ratio, 1.);
-        // a big lamp above, a little to the right; it follows the pointer
-        vec2 q = (p - vec2(.62 + max(uL.x, -.5) * .16, 1.12 + uL.y * .05)) * vec2(max(ratio, 1.15), 1.); float d = length(q * vec2(.8, 1.)), pool = exp(-d * d * 2.5), core = exp(-d * d * 9.);
-        vec3 c = mix(uC, uB, smoothstep(-.02, 1.02, p.y + .2 * (1. - abs(p.x - .5) * 2.)));
-        c = mix(c, uA, pool * .66); c += (uA * .6 + uHi * .4) * core * .5;
-        float beam = pow(max(0., 1. - abs(q.x + q.y * .28) * 1.5 / (.35 - q.y)), 2.) * smoothstep(-1.3, 0., q.y); c += uA * beam * .1;
-        c += uB * .4 * exp(-dot((p - spot) * s, (p - spot) * s) * 5.);
-        vec2 e = abs(p - .5) * 2.; c *= 1. - .42 * pow(max(e.x, .0), 3.) * (1. - pool) - .2 * pow(1. - p.y, 3.);
-        c *= 1. - (ratio < 1. ? .6 * smoothstep(1.05, .35, p.x) : .26 * smoothstep(.62, .1, p.x)) * smoothstep(.62, .84, p.y) * words; // the shop's words stand up there
+        // the lamp hangs outside the picture, upper right; the wall sinks into the dark away from it
+        vec2 q = (p - lamp) * vec2(max(ratio, 1.15), 1.); float d = length(q) * mix(1.42, 1., smoothstep(.6, .9, ratio)), pool = exp(-d * d * 1.25), core = exp(-d * d * 7.);
+        vec3 c = mix(uC * .6, uB * .8, smoothstep(1.75, .1, d)); c = mix(c, uA, pool * .36); c += (uA * .6 + uHi * .4) * core * .6;
+        c += uB * .12 * exp(-dot((p - spot) * s, (p - spot) * s) * 5.);
+        c *= 1. - .25 * pow(1. - p.y, 3.);
         float ink = 0.;
         if (words > .5) { vec2 w = (p - rect.xy) / (rect.zw * 2.) + .5; w.y -= rise; ink = word(w1, l1, w, 1.); if (swap < 1.) ink = max(ink, word(w0, l0, w, 0.)); }
-        vec3 paint = mix(vec3(.97, .96, 1.), uHi + .1, .1) * (.8 + .5 * pool + .1 * p.y); c = mix(c, paint, ink);
+        vec3 paint = mix(vec3(.97, .96, 1.), uHi + .1, .1) * (.4 + .72 * smoothstep(1.95, .2, d)); c = mix(c, paint, ink);
         // what stands in the light
-        vec2 near = texture2D(sh, p - fall).rg, far = texture2D(sh, p - fall * 1.9).rg;
-        float dark = clamp(near.r * .78 + far.r * .34, 0., .86), tint = clamp(near.g * .7 + far.g * .75, 0., 1.);
+        // a shadow is the outline seen from the lamp: it slides away from it and grows
+        vec2 s1 = texture2D(sh, mix(p, lamp, far)).rg, s2 = texture2D(sh, mix(p, lamp, far * 1.8)).rg;
+        float dark = clamp(s1.r * .84 + s2.r * .4, 0., .9), tint = clamp(s1.g * .7 + s2.g * .75, 0., 1.);
         c *= 1. - dark * lit * (1. - tint * .45);
         if (tint > .01) { float wob = .7 + .9 * threads(p * s * 7. + vec2(uT * .1, 0.), uT * .7, 3.);
-        c += uHi * (uHi * .6 + .4 * uA) * tint * tint * wob * .5 * lit; }
+        c += uHi * (uHi * .6 + .4 * uA) * tint * tint * wob * .5 * lit * (1. - .88 * words * smoothstep(.36, .2, p.x) * smoothstep(.36, .25, p.y)); } // the price stands down there
+        vec2 w2 = texture2D(air, p).rg; c += ((uA * .75 + uHi * .2 + .035) * w2.r * .54 + uHi * uHi * w2.g * .5) * lit;
         gl_FragColor = vec4(tone(c) + (grain(gl_FragCoord.xy) - .5) / 90., 1.);
       }`);
   }
   size(w, h, dpr) {
     this.r.setPixelRatio(dpr); this.r.setSize(w, h, false);
     const W = Math.round(w * dpr), H = Math.round(h * dpr); this.back.setSize(W, H);
-    const k = 300 / H; this.sw = Math.round(W * k); this.shade.forEach((t) => t.setSize(this.sw, 300)); this.wall.ratio.value = W / H;
+    const k = 300 / H; this.sw = Math.round(W * k); this.shade.forEach((t) => t.setSize(this.sw, 300)); this.rays.setSize(Math.round(this.sw * .6), 180); this.wall.ratio.value = this.airMat.uniforms.ratio.value = W / H;
   }
   dye(s) { const u = this.shared; u.uA.value.set(s.a); u.uB.value.set(s.b); u.uC.value.set(s.c); u.uHi.value.set(s.hi); }
   pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.flatScene, this.cam); }
@@ -108,6 +134,7 @@ export class Studio {
         this.blurMat.uniforms.tex.value = s0.texture; this.blurMat.uniforms.stp.value.set((k * soft) / this.sw, 0); this.pass(this.blurMat, s1);
         this.blurMat.uniforms.tex.value = s1.texture; this.blurMat.uniforms.stp.value.set(0, (k * soft) / 300); this.pass(this.blurMat, s0);
       }
+      this.pass(this.airMat, this.rays);
     }
     r.setRenderTarget(this.back); r.clear(); this.pass(this.wallMat, this.back);
     cam.layers.set(1); r.render(scene, cam);
@@ -117,9 +144,10 @@ export class Studio {
   // ---- what a bottle is made of
   materials(s) {
     const sh = this.shared, uK = { value: 1 }, hi = { value: new THREE.Color(s.hi) }, lo = { value: new THREE.Color(s.lo) };
-    const base = { ...sh, uK };
+    const base = { ...sh, uK, air: { value: this.rays.texture }, lit: this.wall.lit };
     const add = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
-    const M = (uniforms, fragmentShader, o = {}) => new THREE.ShaderMaterial({ uniforms: { ...base, ...uniforms }, vertexShader: SOLID, fragmentShader: `${COMMON} ${MATS} uniform float uK; ${BODY} ${EDGE} ${fragmentShader}`, ...o });
+    const M = (uniforms, fragmentShader, o = {}) => new THREE.ShaderMaterial({ uniforms: { ...base, ...uniforms }, vertexShader: SOLID, fragmentShader: `${COMMON} ${MATS} uniform float uK, lit; uniform sampler2D air; ${BODY} ${EDGE} vec3 mist(){ vec4 c = projectionMatrix * viewMatrix * vec4(vP, 1.); return (uA * .75 + uHi * .2 + .05) * texture2D(air, c.xy / c.w * .5 + .5).r * lit; }
+${fragmentShader}`, ...o });
     const liquid = { hi, lo, mid: { value: new THREE.Vector3() }, up: { value: new THREE.Vector3(0, 1, 0) }, rip: { value: 0 }, lens: { value: new THREE.Vector3(1, 1, 2) }, span: { value: new THREE.Vector2(0, 1) } };
     const metal = () => ({ col: this.col, rough: this.rough, knurl: { value: 0 }, shut: { value: 0 } });
     return {
@@ -142,10 +170,10 @@ export class Studio {
           if (h > 0.) { // air above it
             vec3 c = hi * .55 + lo * .25 + rim * (hi * .7 + .25) + glint * .05; float a = sky * .82;
             vec3 g = vec3(.9) * e * .5 + glint * .12 * fr; gl_FragColor = vec4(tone(mix(g, c, a)), max(a, clamp(e * .4 + fr * .25, 0., 1.))); return; }
-          float y = clamp((vO.y - span.x) / (span.y - span.x), 0., 1.); vec2 b = vec2(r.x / lens.x, y * 1.5 - .58);
+          float y = clamp((vO.y - span.x) / (span.y - span.x), 0., 1.); vec2 b = vec2(r.x / lens.x + .24, y * 1.5 - .55);
           float glow = exp(-dot(b, b) * .95);
           vec3 c = mix(lo * .3, lo * 1.15, smoothstep(.05, .95, glow)); c = mix(c, hi, pow(glow, 3.) * .15);
-          c *= .8 + .4 * smoothstep(-.4, .9, dot(N, normalize(vec3(-.5 + uL.x, .5, .7)))); c *= 1. - .42 * smoothstep(.55, 1., y) * (1. - sky);
+          c *= .62 + .6 * smoothstep(-.5, .95, dot(N, normalize(SUN))); c += hi * .2 * smoothstep(.35, 1., r.x / lens.x) * smoothstep(.2, .9, y); c *= 1. - .42 * smoothstep(.55, 1., y) * (1. - sky);
           float lace = threads(vec2(r.x * 2.6, r.y * 2.2 + N.x) + vec2(up.x * 3., 0.), uT * .9, 6.); c += (hi * .4 + lo * .9) * lace * (.05 + .4 * glow) * (1. - .6 * y);
           c = mix(c, hi * .62 + lo * .5 + .03, sky * .62); c += (hi * .8 + .2) * rim * .75;       // the surface from below, and its far rim
           c += (hi * .75 + .3) * (1. - smoothstep(.006, .012 + px * 1.5, -h)) * .95;                 // the line where it meets the glass
@@ -162,8 +190,8 @@ export class Studio {
           vec2 o = (viewMatrix * vec4(T, 0.)).xy * vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * .5 * uK * 1.15 / c0.w;
           vec3 b = vec3(texture2D(tex, clamp(at + o * .972, .002, .998)).r, texture2D(tex, clamp(at + o, .002, .998)).g, texture2D(tex, clamp(at + o * 1.03, .002, .998)).b);
           b = lin(b); float side = 1. - abs(dot(F0, V)); b *= mix(vec3(1.), mix(uB, vec3(.72), .55) * .9, smoothstep(.25, .95, side) * .62);
-          vec3 k = room(reflect(-V, N), .025); k *= mix(.1, 1., smoothstep(.1, .55, side)); vec3 c = b * (1. - f) + k * f;
-          if (e > .01) c += e * (.07 + room(reflect(-V, S), .12) * .12); c += pow(side, 3.) * uA * .1;
+          vec3 k = room(reflect(-V, N), .025); k *= mix(.14, .85, smoothstep(.08, .5, side)); vec3 c = b * (1. - f) + k * f;
+          if (e > .01) c += e * (.07 + room(reflect(-V, S), .12) * .12); c += pow(side, 3.) * uA * .1; c += vec3(1., .98, .95) * stripes(reflect(-V, F0)) * .2; c += mist() * .2;
           gl_FragColor = vec4(tone(c), 1.); }`),
       gold: (o = {}) => { const u = metal(); Object.assign(u.knurl, { value: o.knurl ? 1 : 0 }); u.shut.value = o.shut || 0;
         return M(u, `uniform vec3 col; uniform float rough, knurl, shut;
@@ -173,8 +201,8 @@ export class Studio {
           float nv = max(dot(N, V), 0.); vec3 R = reflect(-V, N), F = mix(col, vec3(1.), pow(1. - nv, 5.));
           vec3 k = room(R, blur); k = k / (1. + k * .22);                        // metal shows the lamps, not only their glare
           float low = mix(.3, 1., smoothstep(-.95, .15, N.y)), under = mix(1., .35 + .65 * smoothstep(0., .13, .28 - vO.y), shut);
-          vec3 c = F * k * .62 * low * under + col * col * (.05 + .16 * max(dot(N, normalize(vec3(-.4 + uL.x, .8, .5))), 0.)) * low;
-          c += e * F * (.1 + room(reflect(-V, S), .1) * .09); gl_FragColor = vec4(tone(c), 1.); }`); },
+          float day = mix(.38, 1.2, smoothstep(-.65, .8, dot(N, normalize(SUN)))); vec3 c = F * k * .64 * low * under * day + col * col * (.05 + .16 * max(dot(N, normalize(SUN)), 0.)) * low;
+          c += e * F * (.07 + room(reflect(-V, S), .1) * .1) * (.5 + .5 * day) + F * stripes(R) * .75 * day + mist() * .2; gl_FragColor = vec4(tone(c), 1.); }`); },
       shadow: (r, g) => new THREE.ShaderMaterial({ vertexShader: "void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: `void main(){ gl_FragColor = vec4(${r.toFixed(2)}, ${g.toFixed(2)}, 0., 1.); }`, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }),
     };
   }

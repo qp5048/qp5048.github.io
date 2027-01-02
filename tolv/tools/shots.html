@@ -22,8 +22,8 @@ function setUp(id, turn, W, H, tall, y = .5, tilt = .05) {
   b.root.scale.setScalar(k); b.root.rotation.set(0, turn, 0); b.root.position.set(0, (.5 - y) * view - (b.height * k) / 2, 0); b.slosh.x = tilt; b.slosh.e = .004; b.settle(); scene.add(b.root); return b;
 }
 const grab = (o) => { studio.render(scene, cam, o); const c = canvas(r.domElement.width, r.domElement.height), g = c.getContext("2d"); g.drawImage(r.domElement, 0, 0); return c; };
-window.lit = (id, W = 720, H = 760, tall = .74, y = .52) => { const b = setUp(id, -.36, W, H, tall, y); studio.wall.fall.value.set(.1 * tall * H / W, -.09 * tall); studio.wall.spot.value.set(.5, .5); const c = grab({ soft: 1.1 }); scene.remove(b.root); b.dispose(); return c; };
-window.cut = (id, turn = -.36, W = 600, H = 800, tall = .92) => {
+window.lit = (id, W = 720, H = 760, tall = .74, y = .52) => { const b = setUp(id, .36, W, H, tall, y); studio.lamp.value.set(1.04, 1.1); studio.wall.far.value = .15 * tall; studio.wall.spot.value.set(.5, .5); const c = grab({ soft: 1.1 }); scene.remove(b.root); b.dispose(); return c; };
+window.cut = (id, turn = .36, W = 600, H = 800, tall = .92) => {
   const b = setUp(id, turn, W, H, tall), d = (v) => { const c = grab({ flat: v }); return c.getContext("2d").getImageData(0, 0, W, H).data; }, k = d(0), w = d(1), out = new ImageData(W, H);
   for (let i = 0; i < k.length; i += 4) { const a = 1 - Math.max(0, Math.min(1, (w[i] - k[i] + w[i + 1] - k[i + 1] + w[i + 2] - k[i + 2]) / 765)); for (let j = 0; j < 3; j++) out.data[i + j] = a > .004 ? Math.min(255, k[i + j] / a) : 0; out.data[i + 3] = a * 255; }
   const c = canvas(W, H); c.getContext("2d").putImageData(out, 0, 0); scene.remove(b.root); b.dispose(); return c;
@@ -31,7 +31,7 @@ window.cut = (id, turn = -.36, W = 600, H = 800, tall = .92) => {
 window.small = (c, w, h) => { const s = canvas(w, h), g = s.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, w, h); return s; };
 // all the way round, for the hub: 48 views in one sheet (hub/turn3d.js)
 window.sheet = (id) => { const c = canvas(8 * 380, 6 * 380), g = c.getContext("2d"); g.imageSmoothingQuality = "high";
-  for (let i = 0; i < 48; i++) g.drawImage(cut(id, -.36 + i / 48 * Math.PI * 2, 760, 760), (i % 8) * 380, Math.floor(i / 8) * 380, 380, 380); return c; };
+  for (let i = 0; i < 48; i++) g.drawImage(cut(id, .36 + i / 48 * Math.PI * 2, 760, 760), (i % 8) * 380, Math.floor(i / 8) * 380, 380, 380); return c; };
 if (location.hash === "#all") { document.body.style.cssText = "display:grid;grid-template-columns:repeat(6,300px)"; for (const s of SCENTS) { const c = lit(s.id, 600, 800, .72, .5); c.style.cssText = "width:300px;height:400px"; document.body.append(c); } }
 window.ready = true;
 </script>

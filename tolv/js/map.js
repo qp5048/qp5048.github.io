@@ -13,17 +13,18 @@ uniform sampler2D uH, uC; uniform vec2 uRes, uD, uV, uS[4], uPick; uniform float
 float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 float land(vec2 p){ return texture(uH, p / uRes).r; }
-const vec2 SUN = vec2(-.55, -.83);
+const vec2 SUN = vec2(.62, -.78);
 vec3 ground(vec2 p, vec2 flow){
   vec2 w = p + (flow - .5) * 9.; float h = land(w), lv = h * uN, id = floor(lv), px = 1. / uPx;
   // the colours run into each other like wet ink
   vec2 run = vec2(noise(p / 210. + vec2(uT * .11, -uT * .07)), noise(p / 190. + vec2(7.3 - uT * .09, uT * .1))) - .5;
   vec4 dye = texture(uC, (p + run * 130.) / uRes), dye2 = texture(uC, (p - run.yx * 90.) / uRes);
-  vec2 u = p / uRes; vec2 l = (u - vec2(.56, -.06)) * vec2(uRes.x / uRes.y, 1.); float pool = exp(-dot(l, l) * 2.2);
-  vec3 c = mix(mix(uB, uDark, smoothstep(.1, 1., u.y)), uA, pool * .62);
+  vec2 u = p / uRes; vec2 l = (u - vec2(1.02, -.1)) * vec2(uRes.x / uRes.y, 1.); float far = length(l), pool = exp(-far * far * 1.1), a = atan(-l.x, l.y);
+  float shaft = smoothstep(.35, .85, .6 * noise(vec2(a * 9., uT * .07)) + .4 * noise(vec2(a * 23., 4. - uT * .1))) * exp(-far * .95);
+  vec3 c = mix(mix(uB, uDark * .8, smoothstep(.1, 1.5, far)), uA, pool * .5);
   vec3 tint = mix(dye.rgb, dye2.rgb, .35 + .3 * sin(uT * .5 + p.x / 170. + p.y / 230.)); c = mix(c, tint, max(dye.a, dye2.a) * .92);
   // every layer a little closer to the lamp; the one above throws its shadow down
-  c *= .36 + .6 * (id + 1.) / uN + .1 * fract(lv);
+  c *= (.3 + .6 * (id + 1.) / uN + .1 * fract(lv)) * mix(.7, 1.12, smoothstep(1.7, .2, far));
   float sh = 0.; for (int i = 1; i < 6; i++) { float f = float(i); sh += step(id + .999, floor(land(w + SUN * (f * f * .7 + 1.2)) * uN)) * (1. - f / 6.5); }
   c *= 1. - min(.64, sh * .3);
   float g = max(length(vec2(land(w + vec2(1.5, 0.)) - h, land(w + vec2(0., 1.5)) - h)) / 1.5 * uN, 1e-4), d = min(fract(lv), 1. - fract(lv)) / g, top = fract(lv) / g;
@@ -32,7 +33,7 @@ vec3 ground(vec2 p, vec2 flow){
   float wave = pow(.5 + .5 * sin(h * 15. - uT * 1.5 + flow.x * 7.), 5.);
   c += (tint * .7 + .22) * (1. - smoothstep(0., 5., top)) * .17 * there * (1. - min(1., sh));
   c = mix(c, tint * .35 + .68, thin * there * (main * (.34 + .5 * wave) + .07 + .1 * wave));
-  c += tint * tint * wave * .17 * dye.a;
+  c += tint * tint * wave * .17 * dye.a + (uA * .6 + tint * .3 + .05) * shaft * .42;
   return c;
 }
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
@@ -60,11 +61,11 @@ void main(){
     vec3 m = mix(thru * (k * .9 + .35), k, .5) * (.72 + .5 * smoothstep(-.7, .9, dot(n.xy, -SUN)));             // light gathers on the far side
     m += k * .5 * smoothstep(.35, 1., dot(n.xy, -SUN)) * (1. - t) + fres * (k * .55 + .18);
     vec3 H = normalize(vec3(SUN * .8, 1.) + vec3(0., 0., 1.)); float s = max(dot(n, H), 0.);
-    m += vec3(1., .98, .95) * (smoothstep(.972, .99, s) * .95 + pow(s, 18.) * .28); m += vec3(.8, .9, 1.) * smoothstep(.93, .97, dot(n, normalize(vec3(.62, .5, .72)))) * .3;
+    m += vec3(1., .98, .95) * (smoothstep(.972, .99, s) * .95 + pow(s, 18.) * .28); m += vec3(.8, .9, 1.) * smoothstep(.93, .97, dot(n, normalize(vec3(-.62, .5, .72)))) * .3;
     c = m; if (sd > -px) c = mix(c, ground(p, flow) * .6, smoothstep(-px, px, sd));
   } else {
     c = ground(p, flow);
-    float s1 = drop(p - vec2(9., 15.), no); c *= 1. - .5 * smoothstep(20., -10., s1); vec3 k = uHi; for (int i = 0; i < 4; i++) k = mix(k, uK[i], no[i]);
+    float s1 = drop(p - vec2(-11., 14.), no); c *= 1. - .5 * smoothstep(20., -10., s1); vec3 k = uHi; for (int i = 0; i < 4; i++) k = mix(k, uK[i], no[i]);
     c += k * .3 * smoothstep(6., -16., s1) + k * .17 * exp(-max(sd, 0.) / 26.);   // and coloured light falls through it
   }
   float r = length(p - uPick); c += uHi * .2 * exp(-r * r / 5200.) * (.8 + .2 * sin(uT * 2.));
