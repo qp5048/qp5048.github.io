@@ -1,7 +1,6 @@
 // Twelve bottles, drawn in code. Each one is a stack of rings (or a flat outline
 // with depth); the liquid is the same form set in from the glass and cut at its level.
 import * as THREE from "three";
-import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { facets } from "./studio.js";
 
 const TAU = Math.PI * 2;
@@ -29,9 +28,7 @@ function loft(rings, crease) {
     const m = [0, 1, 2].map((k) => ring.reduce((s, p) => s + p[k], 0) / n);
     for (let i = 0; i < n; i++) up ? tri(m, ring[i], ring[(i + 1) % n]) : tri(m, ring[(i + 1) % n], ring[i]);
   }
-  let g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-  return facets(toCreasedNormals(g, crease), Math.max(.2, crease));
+  return facets(new Float32Array(v), crease, Math.max(.2, crease));
 }
 
 // ---- forms standing up: rows of [height, half width, half depth, twist]
@@ -165,9 +162,9 @@ export function makeBottle(s, studio) {
   const height = y0 + .29 + capGeo.boundingBox.max.y, rest = { collar: collar.position.y, pump: pump.position.y, cap: cap.position.y }, mid = new THREE.Vector3();
   const slosh = { x: 0, vx: 0, z: 0, vz: 0, e: 0 };
   return {
-    root, height, top: y0, parts: { cap, pump, collar, body }, slosh,
-    // e: 0 whole .. 1 taken apart, lift: the cap alone
-    explode(e, lift = 0) { collar.position.y = rest.collar + e * .42; pump.position.y = rest.pump + e * .98; cap.position.y = rest.cap + e * 1.62 + lift * .5; },
+    root, height, width: glassGeo.boundingBox.max.x - glassGeo.boundingBox.min.x, top: y0, parts: { cap, pump, collar, body }, slosh,
+    // e: 0 whole .. 1 taken apart
+    explode(e) { collar.position.y = rest.collar + e * .42; pump.position.y = rest.pump + e * .98; cap.position.y = rest.cap + e * 1.62; },
     // the liquid is heavy: it answers every push late, swings past level and comes to rest
     push(dt, ax, az) {
       for (let left = Math.min(dt, .05); left > 0; left -= .008) { const h = Math.min(.008, left);

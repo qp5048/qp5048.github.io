@@ -18,18 +18,18 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" media="print" onload="this.media='all'">
   <link rel="preload" href="../hub/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/cut/syren.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="../hub/fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+  <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js"}}</script>
   <!-- the 3D part starts when the page has loaded; its files may come in quietly before that -->
   <link rel="modulepreload" href="js/stage.js" fetchpriority="low">
   <link rel="modulepreload" href="js/studio.js" fetchpriority="low">
   <link rel="modulepreload" href="js/bottle.js" fetchpriority="low">
   <link rel="modulepreload" href="../vendor/three/three.module.min.js" fetchpriority="low">
-  <link rel="modulepreload" href="../vendor/three/addons/utils/BufferGeometryUtils.js" fetchpriority="low">
+  <link rel="modulepreload" href="js/pace.js" fetchpriority="low">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -37,12 +37,14 @@
 
   <header class="top">
     <a class="logo" href="#start" aria-label="Tolv, till början">Tolv</a>
-    <nav class="top__nav" aria-label="Huvudmeny">
+    <nav class="top__nav" id="meny" aria-label="Huvudmeny">
       <a href="#kollektion">Parfymer</a>
+      <a href="#din">Gravera</a>
       <a href="#doftkarta">Doftkarta</a>
       <a href="#prova">Prova hemma</a>
       <a href="#fragor">Frågor</a>
     </nav>
+    <button class="menubtn" type="button" data-menu aria-expanded="false" aria-controls="meny">Meny</button>
     <button class="bagbtn" type="button" data-open-bag aria-haspopup="dialog">Väska <span data-bag-count>0</span></button>
   </header>
 
@@ -64,7 +66,6 @@
           <p class="hero__price"><b data-f="price">1 390 kr</b> för 50 ml</p>
           <div class="row">
             <button class="btn" type="button" data-hero-add>Lägg i väskan</button>
-            <button class="btn btn--line" type="button" data-spray>Spraya</button>
             <button class="btn btn--line" type="button" data-hero-more>Läs mer</button>
           </div>
         </div>
@@ -119,7 +120,7 @@
         <div class="opts" data-presets>
           <button type="button" data-go=".14,.3">Till jobbet</button>
           <button type="button" data-go=".71,.88">En kväll ute</button>
-          <button type="button" data-go=".47,.13">En varm dag</button>
+          <button type="button" data-go=".52,.13">En varm dag</button>
           <button type="button" data-go=".89,.5">Något mjukt</button>
         </div>
       </div>
@@ -148,11 +149,56 @@
     <section class="faq" id="fragor" aria-labelledby="faq-title">
       <h2 id="faq-title">Innan du beställer</h2>
       <div>
-        <details open><summary>Vad kostar frakten?</summary><p>49 kr till ombud och 89 kr hem till dörren. Handlar du för 800 kr eller mer är ombud gratis.</p></details>
-        <details><summary>Kan jag lämna tillbaka?</summary><p>Ja, inom 30 dagar om flaskan är oöppnad. Graverade flaskor kan vi inte ta tillbaka, så prova gärna doften i ett provset först.</p></details>
-        <details><summary>Hur länge håller en flaska?</summary><p>Ungefär tre år oöppnad och ett och ett halvt år efter första trycket. Förvara den mörkt och svalt, inte i badrumsfönstret.</p></details>
-        <details><summary>Kan jag använda flaskan igen?</summary><p>Ja. Kragen skruvas av för hand, så när parfymen är slut går flaskan att diska och fylla med något annat.</p></details>
-        <details><summary>Innehåller parfymerna allergener?</summary><p>Ja, som all parfym gör de det. Linalool, limonen och kumarin är vanligast. Har du känslig hud, testa på armvecket ett dygn innan.</p></details>
+        <details open><summary>Vad kostar frakten?</summary><div class="answer">
+          <ul>
+            <li><b>Till ombud, 49 kr.</b> Framme på 2–4 dagar. Gratis när du handlar för 800 kr eller mer.</li>
+            <li><b>Hem till dörren, 89 kr.</b> Framme på 1–3 dagar, lämnas mot underskrift.</li>
+          </ul>
+          <p>Beställer du före klockan 14 på en vardag packar vi samma dag. Graverade flaskor tar en dag extra. Du får ett mejl när paketet är på väg och ett till när det finns att hämta, och hos ombudet ligger det kvar i 14 dagar.</p>
+          <p>Parfym innehåller alkohol och får därför åka bil men inte flyg. Till Gotland och norra Norrland kan det ta någon dag längre. Vi skickar bara inom Sverige.</p>
+        </div></details>
+        <details><summary>Kan jag lämna tillbaka?</summary><div class="answer">
+          <p>Ja. Lagen ger dig 14 dagars ångerrätt när du handlar på nätet, hos oss har du 30 dagar från det att paketet kom fram. Flaskan ska vara oöppnad med förseglingen hel, eftersom vi inte kan sälja en parfym som någon annan har provat.</p>
+          <ul>
+            <li>Mejla ditt ordernummer så skickar vi en returetikett.</li>
+            <li>Lämna paketet hos närmaste ombud. Returen kostar 49 kr och dras av från beloppet.</li>
+            <li>Pengarna är tillbaka på kontot inom 14 dagar.</li>
+          </ul>
+          <p>Graverade flaskor är gjorda för dig och går inte att lämna tillbaka. Kom flaskan fram trasig, eller fick du fel doft, skickar vi en ny och står för frakten, även om den är graverad.</p>
+        </div></details>
+        <details><summary>Hur fungerar provsetet?</summary><div class="answer">
+          <p>Du väljer fyra dofter. Varje provrör rymmer 2 ml, ungefär 20 tryck, så du hinner bära varje doft i flera dagar och inte bara lukta på den en gång.</p>
+          <p>Prova en doft åt gången och på huden, inte på papper. Den första kvarten känner du toppnoterna, efter en halvtimme kommer hjärtat och till kvällen det som sitter kvar. Dricker du kaffe eller äter starkt emellan blir näsan trött, så ta gärna en doft per dag.</p>
+          <p>I paketet ligger en kod på 245 kr, lika mycket som setet kostade. Den gäller i 90 dagar på en hel flaska i valfri storlek.</p>
+        </div></details>
+        <details><summary>Vilken storlek ska jag välja?</summary><div class="answer">
+          <p>Ett tryck är 0,1 ml. Med fyra tryck om dagen räcker flaskorna ungefär så här länge:</p>
+          <ul>
+            <li><b>30 ml,</b> 300 tryck: två och en halv månad. Får plats i handbagaget.</li>
+            <li><b>50 ml,</b> 500 tryck: fyra månader. Lagom för en doft du använder varje dag.</li>
+            <li><b>100 ml,</b> 1&nbsp;000 tryck: drygt åtta månader. Lägst pris per milliliter.</li>
+          </ul>
+          <p>Tjära, Bärnsten och Glögg är så kraftiga att två tryck brukar räcka. Nysnö och Midsommar är lättare och tål fler.</p>
+        </div></details>
+        <details><summary>Hur länge håller en flaska?</summary><div class="answer">
+          <p>Oöppnad håller den i ungefär tre år. Efter det första trycket är doften som bäst i ett och ett halvt år.</p>
+          <p>Det är ljus, värme och fukt som bryter ner en parfym. Låt den stå upprätt i ett skåp eller i sin kartong, gärna svalare än 20 grader, och inte i badrumsfönstret. Kylskåp går bra men behövs inte.</p>
+          <p>Har vätskan mörknat mycket, eller luktar den syrligt de första sekunderna, är den på väg att bli gammal. Den är inte farlig, men doften är inte längre den du köpte.</p>
+        </div></details>
+        <details><summary>Kan jag använda flaskan igen?</summary><div class="answer">
+          <p>Ja, det är därför kragen skruvas av för hand. Så gör du när parfymen är slut:</p>
+          <ul>
+            <li>Skruva av kapsyl, pump och krage.</li>
+            <li>Skölj flaskan med varmt vatten och sedan med lite ren alkohol. Spraya rent vatten genom pumpen tills doften är borta.</li>
+            <li>Låt alla delar lufttorka ett dygn innan du fyller på med något nytt, eller ställ en kvist i den och ha den som vas.</li>
+          </ul>
+          <p>Vill du hellre återvinna den lägger du glaset bland glasförpackningar och kapsylen och kragen i metall. Är det parfym kvar i flaskan räknas den som farligt avfall och lämnas på återvinningscentralen.</p>
+        </div></details>
+        <details><summary>Innehåller parfymerna allergener?</summary><div class="answer">
+          <p>Ja, som all parfym gör de det. Vanligast hos oss är linalool, limonen, kumarin, geraniol och citronellol. De finns naturligt i blommor, citrusskal och tonkaböna, och hela listan för varje doft står på kartongen.</p>
+          <p>Har du känslig hud, spraya en gång i armvecket och vänta ett dygn. Blir det rött eller börjar klia ska du inte använda doften. Spraya aldrig på nyrakad, sårig eller solbränd hud, och håll dig borta från ögonen.</p>
+          <p>Har du astma eller en känd parfymallergi, fråga din läkare först. Parfymerna innehåller alkohol, så förvara dem utom räckhåll för barn och långt från öppen eld.</p>
+        </div></details>
       </div>
     </section>
   </main>

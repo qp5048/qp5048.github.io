@@ -3,6 +3,9 @@
 //   2. the wall with the big word, the shadow on top of it, then the inside of the bottle
 //   3. the finished picture: gold, and thick clear glass that bends picture 2
 import * as THREE from "three";
+import { touch } from "./pace.js";
+
+const STEPS = touch ? 12 : 20; // how finely the light in the air is followed
 
 // colours are worked out in linear light and written the way a screen wants them
 export const COMMON = `
@@ -59,7 +62,7 @@ const QUAD = "varying vec2 p; void main(){ p = uv; gl_Position = vec4(position.x
 
 export class Studio {
   constructor(renderer) {
-    this.r = renderer; renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping;
+    this.r = renderer; renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // our shaders write finished colours
     const shared = (this.shared = { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uC: { value: new THREE.Color() }, uHi: { value: new THREE.Color() }, uL: { value: new THREE.Vector2(0, 0) }, uT: { value: 0 } });
     this.col = { value: new THREE.Color("#ffcd74") }; this.rough = { value: .03 }; // one metal for all its parts
     const rt = (o) => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, ...o });
@@ -77,8 +80,8 @@ export class Studio {
       float h1(float x){ return fract(sin(x * 91.7) * 4375.85); } float n1(float x){ float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.), f * f * (3. - 2. * f)); }
       void main(){
         vec2 d = lamp - p, q = d * vec2(max(ratio, 1.15), 1.); float far = length(q) * mix(1.42, 1., smoothstep(.6, .9, ratio)), a = atan(q.x, q.y); vec2 stop = vec2(0.);
-        for (int i = 0; i < 20; i++) stop += texture2D(sh, p + d * (float(i) + .5) / 20. * .6).rg;
-        stop = min(stop / 20. * vec2(3.1, 2.4), 1.);
+        for (int i = 0; i < ${STEPS}; i++) stop += texture2D(sh, p + d * (float(i) + .5) / ${STEPS}. * .6).rg;
+        stop = min(stop / ${STEPS}. * vec2(3.1, 2.4), 1.);
         float shaft = .6 * n1(a * 9. + uT * .07) + .4 * n1(a * 23. - uT * .11 + 4.); shaft = .16 + 1.1 * smoothstep(.3, .82, shaft);
         float reach = exp(-far * 1.05) * smoothstep(0., .25, far); gl_FragColor = vec4(shaft * reach * (1. - stop.x * .92), stop.y * (.4 + .6 * shaft) * reach, 0., 1.);
       }`);
@@ -116,6 +119,11 @@ export class Studio {
         vec2 w2 = texture2D(air, p).rg; c += ((uA * .75 + uHi * .2 + .035) * w2.r * .54 + uHi * uHi * w2.g * .5) * lit;
         gl_FragColor = vec4(tone(c) + (grain(gl_FragCoord.xy) - .5) / 90., 1.);
       }`);
+  }
+  // have the graphics card translate every shader in the background before the first picture
+  async warm(scene, cam) {
+    for (const m of [this.blurMat, this.airMat, this.wallMat, this.copyMat]) { this.quad.material = m; await this.r.compileAsync(this.flatScene, this.cam); }
+    await this.r.compileAsync(scene, cam);
   }
   size(w, h, dpr) {
     this.r.setPixelRatio(dpr); this.r.setSize(w, h, false);
@@ -209,25 +217,33 @@ ${fragmentShader}`, ...o });
   metal(name) { const [c, r] = { guld: ["#ffcd74", .03], silver: ["#eef2f8", .03], koppar: ["#ff9d78", .05], svart: ["#3b3742", .08] }[name]; this.col.value.set(c); this.rough.value = r; }
 }
 
-// gives every corner its distance to the cut edges of its triangle and a rounded normal
-export function facets(g, sharp) {
-  g = g.index ? g.toNonIndexed() : g; const P = g.attributes.position, n = P.count, key = (i) => `${Math.round(P.getX(i) * 2e3)},${Math.round(P.getY(i) * 2e3)},${Math.round(P.getZ(i) * 2e3)}`;
-  const v = Array.from({ length: n }, (_, i) => new THREE.Vector3().fromBufferAttribute(P, i)), K = v.map((_, i) => key(i)), faces = [], sides = new Map(), sum = new Map();
-  for (let i = 0; i < n; i += 3) {
-    const f = new THREE.Vector3().subVectors(v[i + 1], v[i]).cross(new THREE.Vector3().subVectors(v[i + 2], v[i])), area = f.length() / 2; f.normalize(); faces.push([f, area]);
-    if (area < 1e-7) continue;
-    for (let j = 0; j < 3; j++) { const a = K[i + j], b = K[i + (j + 1) % 3], k = a < b ? a + "|" + b : b + "|" + a; (sides.get(k) || sides.set(k, []).get(k)).push(f); }
+// Turns loose triangles into a body the shaders can light: a normal that is smooth across
+// soft bends and hard at cut edges, a rounded normal for the edges themselves, and for every
+// corner its distance to the cut edges of its triangle.
+export function facets(pos, crease, sharp) {
+  const n = pos.length / 3, F = n / 3, ids = new Int32Array(n), seen = new Map(), fn = new Float32Array(F * 3), area = new Float32Array(F);
+  for (let i = 0; i < n; i++) { const k = ((Math.round(pos[i * 3] * 2e3) + 8192) * 16384 + Math.round(pos[i * 3 + 1] * 2e3) + 8192) * 16384 + Math.round(pos[i * 3 + 2] * 2e3) + 8192; let id = seen.get(k); if (id === undefined) seen.set(k, (id = seen.size)); ids[i] = id; }
+  const V = seen.size, head = new Int32Array(V).fill(-1), next = new Int32Array(n);
+  for (let f = 0; f < F; f++) {
+    const a = f * 9, ux = pos[a + 3] - pos[a], uy = pos[a + 4] - pos[a + 1], uz = pos[a + 5] - pos[a + 2], vx = pos[a + 6] - pos[a], vy = pos[a + 7] - pos[a + 1], vz = pos[a + 8] - pos[a + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z); area[f] = l / 2;
+    if (l > 2e-7) { fn[f * 3] = x / l; fn[f * 3 + 1] = y / l; fn[f * 3 + 2] = z / l; for (let j = 0; j < 3; j++) { const i = f * 3 + j; next[i] = head[ids[i]]; head[ids[i]] = i; } }
   }
+  const dot = (f, g) => fn[f * 3] * fn[g * 3] + fn[f * 3 + 1] * fn[g * 3 + 1] + fn[f * 3 + 2] * fn[g * 3 + 2];
+  const normal = new Float32Array(n * 3), soft = new Float32Array(n * 3), ed = new Float32Array(n * 3).fill(9), round = new Float32Array(V * 3), cc = Math.cos(crease), cs = Math.cos(sharp);
   // a rounded normal counts each direction once, not once per triangle
-  for (let i = 0; i < n; i++) { const [f, area] = faces[(i / 3) | 0]; if (area < 1e-7) continue; const l = sum.get(K[i]) || sum.set(K[i], []).get(K[i]); if (!l.some((o) => o.dot(f) > .995)) l.push(f); }
-  const ed = new Float32Array(n * 3).fill(9), soft = new Float32Array(n * 3);
-  for (let i = 0; i < n; i += 3) {
-    const [f, area] = faces[i / 3];
-    for (let j = 0; j < 3; j++) {
-      const a = i + j, b = i + (j + 1) % 3, c = i + (j + 2) % 3, k = K[a] < K[b] ? K[a] + "|" + K[b] : K[b] + "|" + K[a], two = sides.get(k) || [], len = v[a].distanceTo(v[b]);
-      if (len > 1e-5 && two.length > 1 && two.some((o) => o.dot(f) < Math.cos(sharp))) { ed[a * 3 + j] = 0; ed[b * 3 + j] = 0; ed[c * 3 + j] = (2 * area) / len; }
-      const s = new THREE.Vector3(); (sum.get(K[a]) || [f]).forEach((o) => s.add(o)); (s.lengthSq() < 1e-6 ? s.copy(f) : s.normalize()).toArray(soft, a * 3);
-    }
+  for (let v = 0; v < V; v++) { const list = []; let x = 0, y = 0, z = 0; for (let i = head[v]; i >= 0; i = next[i]) { const f = (i / 3) | 0; if (!list.some((g) => dot(f, g) > .995)) { list.push(f); x += fn[f * 3]; y += fn[f * 3 + 1]; z += fn[f * 3 + 2]; } } const l = Math.hypot(x, y, z) || 1; round[v * 3] = x / l; round[v * 3 + 1] = y / l; round[v * 3 + 2] = z / l; }
+  for (let i = 0; i < n; i++) {
+    const f = (i / 3) | 0, v = ids[i]; let x = 0, y = 0, z = 0;
+    for (let j = head[v]; j >= 0; j = next[j]) { const g = (j / 3) | 0; if (dot(f, g) > cc) { x += fn[g * 3]; y += fn[g * 3 + 1]; z += fn[g * 3 + 2]; } }
+    const l = Math.hypot(x, y, z); for (let k = 0; k < 3; k++) { normal[i * 3 + k] = l ? [x, y, z][k] / l : fn[f * 3 + k]; soft[i * 3 + k] = round[v * 3 + k]; }
   }
-  g.setAttribute("ed", new THREE.BufferAttribute(ed, 3)); g.setAttribute("soft", new THREE.BufferAttribute(soft, 3)); return g;
+  for (let f = 0; f < F; f++) { if (area[f] < 1e-7) continue;
+    for (let j = 0; j < 3; j++) {
+      const a = f * 3 + j, b = f * 3 + (j + 1) % 3, c = f * 3 + (j + 2) % 3; let cut = false;
+      for (let i = head[ids[a]]; i >= 0 && !cut; i = next[i]) { const g = (i / 3) | 0; if (g !== f && dot(f, g) < cs && (ids[g * 3] === ids[b] || ids[g * 3 + 1] === ids[b] || ids[g * 3 + 2] === ids[b])) cut = true; }
+      const len = Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]);
+      if (cut && len > 1e-5) { ed[a * 3 + j] = 0; ed[b * 3 + j] = 0; ed[c * 3 + j] = (2 * area[f]) / len; }
+    } }
+  const g = new THREE.BufferGeometry(); for (const [k, v] of [["position", pos], ["normal", normal], ["soft", soft], ["ed", ed]]) g.setAttribute(k, new THREE.BufferAttribute(v, 3)); return g;
 }

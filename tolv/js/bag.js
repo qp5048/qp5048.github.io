@@ -34,7 +34,7 @@ function list() {
   if (!items.length) { box.innerHTML = head("Väskan är tom") + `<div class="bag__body"><p>Vet du inte var du ska börja? Lägg fyra prover i väskan och känn efter hemma.</p><a class="btn" href="#prova" data-close>Välj fyra prover</a></div>`; return; }
   const left = FREE_FROM - goods();
   box.innerHTML = head("Din väska") + `<ul class="bag__list">${items.map((i, n) => { const s = i.set ? null : byId(i.id); return `<li>
-      <span class="bag__pic" style="--ca:${(s || byId(i.set[0])).a};--cb:${(s || byId(i.set[1])).b}"><img src="img/s/${s ? s.id : i.set[0]}.webp" alt="" width="60" height="80"></span>
+      <span class="bag__pic" style="--ca:${(s || byId(i.set[0])).a};--cb:${(s || byId(i.set[1])).b}"><img src="img/xs/${s ? s.id : i.set[0]}.webp" alt="" width="60" height="80"></span>
       <div><b>${s ? s.name : "Provset, 4 × 2 ml"}</b><p>${s ? `${i.ml} ml, ${METALS[i.metal][0].toLowerCase()}${i.words ? `, graverad ”${safe(i.words)}”` : ""}` : i.set.map((x) => byId(x).name).join(", ")}</p>
       <div class="step"><button type="button" data-n="${n}" data-d="-1" aria-label="${i.qty > 1 ? "Minska" : "Ta bort"}">−</button><span>${i.qty}</span><button type="button" data-n="${n}" data-d="1" aria-label="Öka" ${i.qty > 8 ? "disabled" : ""}>+</button></div></div>
       <span class="bag__price">${kr(each(i) * i.qty)}</span></li>`; }).join("")}</ul>
@@ -43,9 +43,9 @@ function list() {
 function pay() {
   box.innerHTML = head("Kassa") + `<form class="bag__body" novalidate>
     <p class="bag__demo">Det här är en demo. Inget skickas, sparas eller betalas.</p>
-    <label class="field">Namn<input name="name" autocomplete="name" required></label>
-    <label class="field">E-post<input name="email" type="email" autocomplete="email" required></label>
-    <div class="two"><label class="field">Postnummer<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="\\d{3} ?\\d{2}" required></label><label class="field">Ort<input name="city" autocomplete="address-level2" required></label></div>
+    <label class="field">Namn<input name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required></label>
+    <label class="field">E-post<input name="email" type="email" autocomplete="email" enterkeyhint="next" required></label>
+    <div class="two"><label class="field">Postnummer<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="\\d{3} ?\\d{2}" enterkeyhint="next" required></label><label class="field">Ort<input name="city" autocomplete="address-level2" enterkeyhint="done" required></label></div>
     <fieldset><legend>Leverans</legend>${Object.entries(SHIPPING).map(([k, [n, p]]) => `<label class="pick"><input type="radio" name="ship" value="${k}" ${k === ship ? "checked" : ""}><span>${n}</span><b>${k === "ombud" && goods() >= FREE_FROM ? "Gratis" : kr(p)}</b></label>`).join("")}</fieldset>
     <div data-total>${total()}</div><button class="btn" type="submit">Beställ</button><button class="link" type="button" data-step="list">Tillbaka till väskan</button></form>`;
   const f = box.querySelector("form"), wrong = { name: "Skriv ditt namn", email: "Skriv en e-postadress, till exempel elsa@exempel.se", zip: "Skriv fem siffror, till exempel 602 24", city: "Skriv din ort" };

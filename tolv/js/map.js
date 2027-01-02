@@ -3,6 +3,7 @@
 // the perfumes that stand on them, with the colours drifting into one another. A drop of
 // perfume is carried over it and stretches threads to the perfumes it is closest to.
 import { SCENTS } from "./data.js";
+import { makePace, touch } from "./pace.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -109,7 +110,8 @@ function painter(canvas) {
 export function makeMap(section, onPick) {
   const root = section.querySelector("[data-map]"), canvas = section.querySelector("[data-sea]"), drop = root.querySelector("[data-drop]"), spots = [...root.querySelectorAll("[data-spot]")]; let gl = null;
   const marks = { x: root.querySelector("[data-mark-x]"), y: root.querySelector("[data-mark-y]"), v: root.querySelector("[data-line-v]"), h: root.querySelector("[data-line-h]") };
-  let W = 1, H = 1, ox = 0, oy = 0, SW = 1, SH = 1, pad = { l: .08, r: .06, t: .13, b: .13 }, at = { x: .46, y: .56 }, near = null, held = false, seen = false, raf = 0, last = 0, time = 0, dpr = Math.min(1.5, Math.max(1, devicePixelRatio)), slow = 0, frames = 0;
+  let W = 1, H = 1, ox = 0, oy = 0, SW = 1, SH = 1, pad = { l: .08, r: .06, t: .13, b: .13 }, at = { x: .46, y: .56 }, near = null, held = false, seen = false, raf = 0, last = 0, time = 0;
+  const pace = makePace(Math.min(1.5, Math.max(1, devicePixelRatio)), touch ? 1 : .8, () => {});
   const px = (x) => (pad.l + x * (1 - pad.l - pad.r)) * W, py = (y) => (1 - pad.b - y * (1 - pad.t - pad.b)) * H;
   const pts = () => SCENTS.map((s) => ({ s, X: px(s.x), Y: py(s.y) }));
   // the body of the drop hangs behind the finger on a spring, the small drops behind the body
@@ -122,7 +124,7 @@ export function makeMap(section, onPick) {
     marks.x.style.transform = `translateX(${X}px)`; marks.y.style.transform = `translateY(${Y}px)`; marks.v.style.transform = `translate(${X}px, ${Y}px) scaleY(${(H - Y) / 100})`; marks.h.style.transform = `translateY(${Y}px) scaleX(${X / 100})`;
     // a bottle makes room when the drop comes close, so the drop is never lost behind it
     spots.forEach((el) => { const q = by.find((o) => o.s.id === el.dataset.spot), room = W < 600 ? 62 : 96, dx = q.X - X, dy = q.Y - 12 - Y, d = Math.hypot(dx, dy) || 1, go = Math.max(0, room - d); el.style.translate = go ? `${((dx / d) * go).toFixed(1)}px ${((d < 2 ? -1 : dy / d) * go).toFixed(1)}px` : ""; el.classList.toggle("is-near", q === by[0]); }); drop.setAttribute("aria-valuetext", `Närmast ${by[0].s.name}`);
-    const key = by.slice(0, 3).map((q) => q.s.id).join(); if (key !== near) { near = key; to = by[0].s; onPick(by.slice(0, 3).map((q) => q.s), at); } wake();
+    const key = by.slice(0, 3).map((q) => q.s.id).join(); if (key !== near) { near = key; to = by[0].s; onPick(by.slice(0, 3).map((q) => q.s), at); } stir();
   }
   const spring = (o, x, y, k, c, dt) => { for (let l = dt; l > 0; l -= .008) { const h = Math.min(.008, l); o.vx += ((x - o.x) * k - o.vx * c) * h; o.vy += ((y - o.y) * k - o.vy * c) * h; o.x += o.vx * h; o.y += o.vy * h; } };
   function paint(t) {
@@ -134,13 +136,13 @@ export function makeMap(section, onPick) {
     const f = still ? 1 : 1 - Math.exp(-dt * 4); dyeOf(to).forEach((c, i) => c.forEach((v, j) => { dye[i][j] += (v - dye[i][j]) * f; }));
     if (gl) {
       const arms = SCENTS.map((s, i) => ({ s, i, w: hold[i] })).sort((a, b) => b.w - a.w).slice(0, 4).sort((a, b) => a.i - b.i), pick = SCENTS.indexOf(to);
-      gl.draw(SW, SH, dpr, { uT: time, uR: W < 600 ? 20 : 29, uN: 15, uD: [body.x + ox, body.y + oy], uV: [body.vx, body.vy], uS: { n: 2, v: tail.flatMap((o) => [o.x + ox, o.y + oy]) }, uPick: [px(to.x) + ox, py(to.y) + oy],
+      gl.draw(SW, SH, pace.dpr, { uT: time, uR: W < 600 ? 20 : 29, uN: 15, uD: [body.x + ox, body.y + oy], uV: [body.vx, body.vy], uS: { n: 2, v: tail.flatMap((o) => [o.x + ox, o.y + oy]) }, uPick: [px(to.x) + ox, py(to.y) + oy],
         uE: { n: 4, v: arms.flatMap((q) => [px(q.s.x) + ox, py(q.s.y) + oy + 14, q.w, q.i % 2 ? 1 : -1]) }, uK: { n: 3, v: arms.flatMap((q) => rgb(q.s.hi)) }, uA: { n: 3, v: dye[0] }, uB: { n: 3, v: dye[1] }, uDark: { n: 3, v: dye[2] }, uHi: { n: 3, v: dye[3] } });
-      slow += dt; if (++frames >= 45) { if (slow / frames > .0225 && dpr > .8) dpr = Math.max(.8, dpr * .82); slow = frames = 0; }
     }
-    return !still;
+    return !still && !(pace.weak && performance.now() - woke > 2500);
   }
-  const loop = (t) => { raf = 0; if (!seen || document.hidden) { last = 0; return; } if (paint(t) && gl) wake(); };
+  const loop = (t) => { raf = 0; if (!seen || document.hidden) { last = 0; return; } if (gl && !calm.matches) { if (pace.rest()) return wake(); pace.tick(t); } if (paint(t) && gl) wake(); };
+  let woke = 0; const stir = () => { woke = performance.now(); pace.poke(); wake(); };
   function wake() { if (!raf) raf = requestAnimationFrame(loop); }
   function size() {
     const r = root.getBoundingClientRect(), s = section.getBoundingClientRect(), c = canvas.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height; ox = r.left - c.left; oy = r.top - c.top; SW = c.width; SH = c.height;
@@ -152,6 +154,9 @@ export function makeMap(section, onPick) {
   function shape() { gl?.land(SW, SH, pts().map((q) => [q.X + ox, q.Y + oy]), Math.sqrt(W * H) * .2); }
   // the land is made when the visitor is a screen away from it, not while the page loads
   new IntersectionObserver(([e], me) => { if (!e.isIntersecting) return; me.disconnect(); gl = painter(canvas); if (!gl) section.classList.add("no-sea"); shape(); wake(); }, { rootMargin: "120% 0px" }).observe(section);
+  // a phone may take the graphics card away from a page in the background and give it back later
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); gl = null; });
+  canvas.addEventListener("webglcontextrestored", () => { gl = painter(canvas); shape(); stir(); });
   let glide = 0;
   function go(x, y, soft = true) {
     cancelAnimationFrame(glide); x = Math.min(1.03, Math.max(-.03, x)); y = Math.min(1.03, Math.max(-.03, y));
@@ -165,7 +170,7 @@ export function makeMap(section, onPick) {
   for (const t of ["pointerup", "pointercancel"]) drop.addEventListener(t, () => { held = false; });
   root.addEventListener("click", (e) => { const s = e.target.closest("[data-spot]"); if (s) { const q = SCENTS.find((a) => a.id === s.dataset.spot); go(q.x, q.y); } else if (!e.target.closest("[data-drop]")) go(...unit(e)); });
   drop.addEventListener("keydown", (e) => { delete drop.dataset.by; const d = { ArrowLeft: [-.04, 0], ArrowRight: [.04, 0], ArrowUp: [0, .04], ArrowDown: [0, -.04] }[e.key]; if (d) { e.preventDefault(); go(at.x + d[0], at.y + d[1], false); } });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(canvas); document.addEventListener("visibilitychange", wake);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) stir(); }).observe(canvas); document.addEventListener("visibilitychange", wake);
   new ResizeObserver(size).observe(root); size();
   return { go };
 }
