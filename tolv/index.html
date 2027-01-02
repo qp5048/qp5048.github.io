@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tolv | Parfym för varje månad på året</title>
+  <meta name="description" content="Tolv svenska parfymer, en för varje månad. Välj flakong, gravera den och prova fyra dofter hemma först. Ett påhittat parfymhus, byggt som portfolio av Zakharii.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:url" content="https://qp5048.github.io/tolv/">
+  <meta property="og:title" content="Tolv | Parfym för varje månad på året">
+  <meta property="og:description" content="Tolv svenska parfymer, en för varje månad. Välj flakong, gravera den och prova fyra dofter hemma först.">
+  <meta property="og:image" content="https://qp5048.github.io/hub/og/tolv.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#8a3cf0">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap">
+  <link rel="preload" href="../hub/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="img/syren.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="../hub/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#kollektion">Hoppa till parfymerna</a>
+
+  <header class="top">
+    <a class="logo" href="#start" aria-label="Tolv, till början">Tolv</a>
+    <nav class="top__nav" aria-label="Huvudmeny">
+      <a href="#kollektion">Parfymer</a>
+      <a href="#doftkarta">Doftkarta</a>
+      <a href="#prova">Prova hemma</a>
+      <a href="#fragor">Frågor</a>
+    </nav>
+    <button class="bagbtn" type="button" data-open-bag aria-haspopup="dialog">Väska <span data-bag-count>0</span></button>
+  </header>
+
+  <main>
+    <div class="stage" id="start">
+      <div class="stage__track" aria-hidden="true"><div class="stage__room">
+        <span class="stage__word" data-word>Syren</span>
+        <img class="stage__still" data-still src="img/syren.webp" alt="" width="600" height="800">
+        <canvas></canvas>
+      </div></div>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title">Tolv parfymer,<br>en för varje månad</h1>
+        <div class="hero__turn" data-turn tabindex="0" role="slider" aria-label="Vrid flakongen" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></div>
+        <div class="hero__buy" aria-live="polite">
+          <p class="hero__month" data-f="month">Maj</p>
+          <h2 data-f="name">Syren</h2>
+          <p data-f="notes">Syrenknopp, heliotrop och mandel</p>
+          <p class="hero__price"><b data-f="price">1 390 kr</b> för 50 ml</p>
+          <div class="row">
+            <button class="btn" type="button" data-hero-add>Lägg i väskan</button>
+            <button class="btn btn--line" type="button" data-spray>Spraya</button>
+            <button class="btn btn--line" type="button" data-hero-more>Läs mer</button>
+          </div>
+        </div>
+        <div class="picker" role="radiogroup" aria-label="Välj parfym" data-picker></div>
+      </section>
+
+      <section class="parts" id="flakongen" aria-labelledby="parts-title">
+        <div class="parts__view">
+          <h2 id="parts-title">Fyra delar du kan skruva isär</h2>
+          <svg class="parts__lines" aria-hidden="true"></svg>
+          <ol class="parts__list">
+            <li data-part="cap"><b>Kapsyl</b><span>Gjuten zink, 64 gram. Stängs med magnet.</span></li>
+            <li data-part="pump"><b>Spraypump</b><span>0,1 ml per tryck, 500 tryck på 50 ml.</span></li>
+            <li data-part="collar"><b>Krage</b><span>Skruvas av för hand, utan verktyg.</span></li>
+            <li data-part="body"><b>Flakong</b><span>Tjockt glas, egen form för varje månad.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="make" id="din" aria-labelledby="make-title">
+        <form class="make__panel" data-make>
+          <h2 id="make-title">Gör <span data-f="name">Syren</span> till din</h2>
+          <fieldset><legend>Storlek</legend><div class="opts" data-sizes></div></fieldset>
+          <fieldset><legend>Metall</legend><div class="opts" data-metals></div></fieldset>
+          <label class="field">Gravyr, högst 14 tecken (150 kr)
+            <input name="words" maxlength="14" autocomplete="off" placeholder="Till Elsa">
+          </label>
+          <div class="make__sum"><p><b data-make-price>1 390 kr</b><span data-make-what>50 ml, guld</span></p><button class="btn" type="submit">Lägg i väskan</button></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="shelf" id="kollektion" aria-labelledby="shelf-title">
+      <div class="shelf__head">
+        <h2 id="shelf-title">Alla tolv</h2>
+        <div class="shelf__tools">
+          <div class="opts" role="group" aria-label="Visa" data-filters></div>
+          <label class="sort">Sortera
+            <select data-sort><option value="year">Januari till december</option><option value="cheap">Lägsta pris först</option><option value="strong">Starkast först</option><option value="long">Sitter längst</option></select>
+          </label>
+        </div>
+      </div>
+      <ul class="cards" data-cards></ul>
+      <noscript><p>Butiken behöver JavaScript för att visa parfymerna.</p></noscript>
+    </section>
+
+    <section class="map" id="doftkarta" aria-labelledby="map-title">
+      <div class="map__head">
+        <h2 id="map-title">Hitta din på doftkartan</h2>
+        <p>Dra droppen dit du känner dig hemma. Ju närmare en flakong, desto mer liknar doften det du söker.</p>
+        <div class="opts" data-presets>
+          <button type="button" data-go=".2,.3">Till jobbet</button>
+          <button type="button" data-go=".7,.85">En kväll ute</button>
+          <button type="button" data-go=".5,.12">En varm dag</button>
+          <button type="button" data-go=".9,.55">Något mjukt</button>
+        </div>
+      </div>
+      <div class="map__field" data-map>
+        <svg aria-hidden="true"><defs data-defs><filter id="goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs><g data-blobs></g><g data-lines fill="none" stroke="currentColor"></g><g data-goo filter="url(#goo)"></g></svg>
+        <span class="axis axis--l" aria-hidden="true">Friskt</span><span class="axis axis--r" aria-hidden="true">Varmt</span><span class="axis axis--t" aria-hidden="true">Kraftigt</span><span class="axis axis--b" aria-hidden="true">Lätt</span>
+        <div data-spots></div>
+        <div class="drop" data-drop role="slider" tabindex="0" aria-label="Droppen på doftkartan, flytta med piltangenterna" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+      </div>
+      <div class="map__card" data-map-card aria-live="polite"></div>
+    </section>
+
+    <section class="try" id="prova" aria-labelledby="try-title">
+      <div>
+        <h2 id="try-title">Prova fyra hemma först</h2>
+        <p>Välj fyra dofter så skickar vi dem i provrör om 2 ml. Setet kostar 245 kr. I paketet ligger en kod som ger samma summa i avdrag på en hel flaska.</p>
+        <div class="opts try__pick" data-try-pick role="group" aria-label="Välj fyra dofter"></div>
+      </div>
+      <div class="tray">
+        <ol class="tray__tubes" data-tubes></ol>
+        <div class="tray__foot"><p data-try-note aria-live="polite"></p><button class="btn" type="button" data-try-add>Lägg provsetet i väskan</button></div>
+      </div>
+    </section>
+
+    <section class="faq" id="fragor" aria-labelledby="faq-title">
+      <h2 id="faq-title">Innan du beställer</h2>
+      <div>
+        <details open><summary>Vad kostar frakten?</summary><p>49 kr till ombud och 89 kr hem till dörren. Handlar du för 800 kr eller mer är ombud gratis.</p></details>
+        <details><summary>Kan jag lämna tillbaka?</summary><p>Ja, inom 30 dagar om flaskan är oöppnad. Graverade flaskor kan vi inte ta tillbaka, så prova gärna doften i ett provset först.</p></details>
+        <details><summary>Hur länge håller en flaska?</summary><p>Ungefär tre år oöppnad och ett och ett halvt år efter första trycket. Förvara den mörkt och svalt, inte i badrumsfönstret.</p></details>
+        <details><summary>Kan jag använda flaskan igen?</summary><p>Ja. Kragen skruvas av för hand, så när parfymen är slut går flaskan att diska och fylla med något annat.</p></details>
+        <details><summary>Innehåller parfymerna allergener?</summary><p>Ja, som all parfym gör de det. Linalool, limonen och kumarin är vanligast. Har du känslig hud, testa på armvecket ett dygn innan.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__word" aria-hidden="true">Tolv</p>
+    <p>Tolv är ett påhittat parfymhus. Dofter, priser och villkor är exempel, inget säljs och inget skickas.</p>
+    <p>Gjord av Zakharii. <a href="../">Alla projekt</a></p>
+  </footer>
+
+  <dialog class="product" data-product aria-labelledby="product-title"></dialog>
+  <dialog class="bag" data-bag aria-labelledby="bag-title"></dialog>
+  <p class="toast" data-toast role="status"></p>
+</body>
+</html>

@@ -1,17 +1,17 @@
 # Design
 
-This repository holds five portfolio sites, each with its own visual world. This file records all five: Yue Lou (`yue-lou/`) and Velmont (`velmont/`), recorded from their shipped code; Valvskolan (`skolan/`), built from its direction contract in `.impeccable/surfaces/skolan-index-html.md`; Hui Ji (`tea/`), recorded from the shipped `tea/` code; and Hearthnet (`hearthnet/`), a black-screen teletext service recorded from the shipped `hearthnet/` code and the hub card `.door--hearth` (direction contract in `.impeccable/surfaces/hearthnet-index-html.md`). Each world's tokens live in its own stylesheet (`css/style.css`, or `ui.css` for Velmont); nothing is shared between worlds.
+This repository holds six portfolio sites, each with its own visual world. This file records all six: Yue Lou (`yue-lou/`) and Velmont (`velmont/`), recorded from their shipped code; Valvskolan (`skolan/`), built from its direction contract in `.impeccable/surfaces/skolan-index-html.md`; Hui Ji (`tea/`), recorded from the shipped `tea/` code; Tolv (`tolv/`), recorded at the end; and Hearthnet (`hearthnet/`), a black-screen teletext service recorded from the shipped `hearthnet/` code and the hub card `.door--hearth` (direction contract in `.impeccable/surfaces/hearthnet-index-html.md`). Each world's tokens live in its own stylesheet (`css/style.css`, or `ui.css` for Velmont); nothing is shared between worlds.
 
-## The hub — five doors
+## The hub — six doors
 
-The hub (`index.html`, `hub/stack.css`, `hub/stack.js`) is neutral ground: warm black `#15110e`, cream `#f1e6d2`, quiet text `#b9ab95`, Onest. The only big neutral things are the name and the contact button. Everything else belongs to a door, and a door uses only its own site's palette, type and one object (bowl, teletext page, departure board, tea wrapper, watch).
+The hub (`index.html`, `hub/stack.css`, `hub/stack.js`) is neutral ground: warm black `#15110e`, cream `#f1e6d2`, quiet text `#b9ab95`, Onest. The only big neutral things are the name and the contact button. Everything else belongs to a door, and a door uses only its own site's palette, type and one object (bowl, teletext page, departure board, tea wrapper, watch, perfume bottle).
 
-- **Upright phones and tablets:** a stack of cards on one sticky screen (`.is-stack`). The cover shows the name and all five doors; each swipe opens one card, the others fold to 40–46px strips that stay as navigation. A tap on a strip opens it, a tap on the open card enters the site. The script writes only transforms and custom properties while scrolling. The scroll snaps one card per swipe.
-- **Wide screens:** five posters under the name, a large picture and a wordmark. The words rise on hover or keyboard focus; on touch screens the first tap opens a door and the second enters.
+- **Upright phones and tablets:** a stack of cards on one sticky screen (`.is-stack`). The cover shows the name and all six doors; each swipe opens one card, the others fold to 40–46px strips that stay as navigation. A tap on a strip opens it, a tap on the open card enters the site. The script writes only transforms and custom properties while scrolling. The scroll snaps one card per swipe.
+- **Wide screens:** six posters under the name, a large picture and a wordmark. The words rise on hover or keyboard focus; on touch screens the first tap opens a door and the second enters.
 - **No script, reduced motion, phones on their side, very low screens:** a plain column of doors.
-- **Turning models** (`.turn3d`, `hub/turn3d.js`, `hub/turn/`): the bowl, the teapot and the watch are the sites' own 3D models rendered all the way round, 48 views in a sheet, so they show on phones without WebGL. A sharp still stands at rest. Each goes once round while its card opens, on hover, and now and then by itself; with reduced motion only the still shows.
+- **Turning models** (`.turn3d`, `hub/turn3d.js`, `hub/turn/`): the bowl, the teapot, the watch and the perfume bottle are the sites' own 3D models rendered all the way round, 48 views in a sheet, so they show on phones without WebGL. A sharp still stands at rest. Each goes once round while its card opens, on hover, and now and then by itself; with reduced motion only the still shows.
 - **The cover is the name and a quiet line** in Swedish, and carries the one solid cream button, "Kontakta mig" (`hub/contact.css`, `hub/contact.js`). It opens a cream panel under the header (a bottom sheet up to 960px) with the email and Telegram; on phones a small copy stays in the top corner once the cover has scrolled away.
-- **Fonts are served from `hub/fonts/`**, cut down to the letters the hub uses. A new word in a wordmark needs a new cut (see the README there).
+- **Fonts are served from `hub/fonts/`**, cut down to the letters the hub uses. A new word in a wordmark needs a new cut (see the README there). The one exception is the word "Tolv", four letters fetched from Google Fonts without holding anything up.
 - Text never sits on Valvskolan's vines: the drawing is wider than its card so the stems run along the edges.
 - Pages cross-fade between the hub and the sites (`@view-transition`); Hearthnet cuts, like a TV.
 
@@ -430,3 +430,15 @@ Flat dark grounds, one gold. No gradients, glitter or glow.
 
 ### Layout
 Max width 1680px. Buttons and plates are square or 3px. Collection: three columns, two on phones. On phones the first screen fits watch, name, price, straps and both buttons.
+
+## Tolv — a perfume shop dyed by the perfume
+
+Twelve scents for twelve months, in Swedish, prices in kronor. The page has no colour of its own: `--a`, `--b` and `--ink` on `<html>` come from the chosen scent in `tolv/js/data.js` and everything else (pills, lines, buttons) is mixed from them. Pale scents (Nysnö, Midsommar, Hjortron) take dark ink. Cards, the product dialog and the map card set the same three values for themselves. The bag is white, because money should look the same whatever you are smelling.
+
+- **Type:** Libre Caslon Display for names and headings, Onest for everything you read or press. The scent's name is set as wide as the screen and stands *in* the 3D scene, so the glass bends it.
+- **Bottles** (`js/bottle.js`) are code, no model files: a body is a stack of rings or a flat outline with depth, the liquid is the same form set in from the glass and cut at its level. Gold, glass and light are shared, the form and the cap belong to the month.
+- **The stage** (`js/stage.js`) is one sticky canvas behind three screens: the hero, the bottle taken apart by the scroll, and size, metal and engraving. Words never cross the bottle. Below it the shop is ordinary HTML.
+- **Pictures** in `img/` are made with `tools/shots.html`: the same bottle on black and on white, and the difference gives the transparency.
+- **The scent map** (`js/map.js`): fresh to warm, light to strong. Contour lines are computed from where the perfumes stand, the drop sends threads to the nearest three.
+- **Slow devices** get fewer pixels, not fewer frames. Without WebGL the picture and the word stay and the page scrolls normally. Reduced motion stops the sway.
+- The shop is a demo: the bag lives in `localStorage`, the checkout sends nothing and says so.

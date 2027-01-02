@@ -1,4 +1,4 @@
-// The hub on an upright phone. All five doors share one screen as a stack of
+// The hub on an upright phone. All six doors share one screen as a stack of
 // cards; scrolling (or a tap on a closed card) opens them one at a time.
 // Only transforms and custom properties change while a finger is moving.
 (() => {
@@ -14,8 +14,8 @@
   const noHover = matchMedia("(hover: none) and (min-width: 961px)");
   const N = doors.length;
   // how far a picture may outgrow the gap it stands in (the watch file has wide empty margins)
-  const BLEED = [1.75, 1, 1, 1.1, 1.6];
-  const WIDE = [1.2, .86, .86, .86, .86], COVER = [.72, .42, .42, .42, .5];
+  const BLEED = [1.75, 1, 1, 1.1, 1.6, 1.25];
+  const WIDE = [1.2, .86, .86, .86, .86, 1], COVER = [.72, .42, .42, .42, .5, .46];
   const mix = (a, b, t) => a + (b - a) * t;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   // rest on both ends of a step, so a half-finished swipe still shows one clear card
@@ -26,7 +26,7 @@
   function measure() {
     W = track.clientWidth;
     H = innerHeight;
-    strip = H < 640 ? 40 : 46;
+    strip = H < 760 ? 40 : 46;
     // the cover takes the height its words and button need, the closed cards share the rest
     head.style.height = "auto";
     headH = Math.max(head.offsetHeight, Math.round(H - Math.min(150, H * .155) * N));
@@ -54,8 +54,8 @@
       d.oxOpen = d.i ? W / 2 : Math.max(W / 2, W + 4 - (pw * d.osOpen) / 2);
       d.oyOpen = from + room / 2;
       d.osCover = Math.min((row * (d.i ? 1.5 : 2.2)) / ph, (W * COVER[d.i]) / pw);
-      d.oxCover = W + [54, 12, 12, 12, 6][d.i] - (pw * d.osCover) / 2;
-      d.oyCover = [-46, 14, 14, 14, -6][d.i] + (ph * d.osCover) / 2;
+      d.oxCover = W + [54, 12, 12, 12, 6, 2][d.i] - (pw * d.osCover) / 2;
+      d.oyCover = [-46, 14, 14, 14, -6, -4][d.i] + (ph * d.osCover) / 2;
     }
   }
 

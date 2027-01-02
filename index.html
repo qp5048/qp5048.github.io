@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Moderna hemsidor för företag i Norrköping | Zakharii</title>
-  <meta name="description" content="Jag skapar moderna hemsidor för företag i Norrköping. Se fem exempel: restaurang, webbstudio, skola, tehus och klockbutik. Snabba, mobilvänliga och byggda för hand.">
+  <meta name="description" content="Jag skapar moderna hemsidor för företag i Norrköping. Se exempel: restaurang, webbstudio, skola, tehus, klockbutik och parfymbutik. Snabba, mobilvänliga och byggda för hand.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="sv_SE">
   <meta property="og:url" content="https://qp5048.github.io/">
   <meta property="og:title" content="Moderna hemsidor för företag i Norrköping | Zakharii">
-  <meta property="og:description" content="Jag skapar moderna hemsidor för företag i Norrköping. Se fem exempel: restaurang, webbstudio, skola, tehus och klockbutik. Snabba, mobilvänliga och byggda för hand.">
+  <meta property="og:description" content="Jag skapar moderna hemsidor för företag i Norrköping. Se exempel: restaurang, webbstudio, skola, tehus, klockbutik och parfymbutik. Snabba, mobilvänliga och byggda för hand.">
   <meta property="og:image" content="https://qp5048.github.io/hub/og/hub-sv.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -19,11 +19,13 @@
 
   <link rel="preload" href="hub/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="hub/fonts/fonts.css">
+  <!-- four letters for the sixth door; nothing waits for them -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&text=Tolv&display=swap" media="print" onload="this.media='all'">
 
   <style>
     /* pages fade into one another; it has to be in the head to count on the first paint */
     @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-    /* Five projects, five worlds: every door carries its site's own palette and type. */
+    /* Six projects, six worlds: every door carries its site's own palette and type. */
     :root {
       --night: #15110e;
       --night-text: #f1e6d2;
@@ -58,7 +60,7 @@
 
     .page { position: relative; display: flex; flex-direction: column; min-height: 100%; }
 
-    /* ---- the five doors ---- */
+    /* ---- the six doors ---- */
     .doors { flex: 1; display: flex; min-height: 100vh; min-height: 100svh; }
     .door {
       --grow: 1;
@@ -226,12 +228,20 @@
     /* Door 5: Velmont — black velvet, gold leaf, a watch in the light */
     @font-face { font-family: "Velmont Cormorant"; src: url("velmont/cormorant.woff2") format("woff2"); font-display: swap; }
     .door--velmont { background: #070707 url("hub/velvet-door.webp") 50% 50% / cover; color: #f5e9d2; }
-    .door--velmont .door__title { font-family: "Velmont Cormorant", Georgia, serif; font-weight: 400; letter-spacing: -.03em; color: #f5e5c4; font-size: clamp(2.8rem, 4.4vw, 5.2rem); }
+    .door--velmont .door__title { font-family: "Velmont Cormorant", Georgia, serif; font-weight: 400; letter-spacing: -.03em; color: #f5e5c4; font-size: clamp(2.2rem, 3.7vw, 5rem); }
     .door--velmont .door__desc { color: #c7c1b6; opacity: 1; }
     .door--velmont .door__tags li { border-radius: 0; background: none; box-shadow: 0 0 0 1px #cba86770 inset; color: #e4c185; letter-spacing: .04em; }
     .door--velmont .door__cta { border-radius: 0; background: none; box-shadow: 0 0 0 1px #e4c185 inset; color: #e4c185; font-weight: 500; letter-spacing: .04em; }
     .velmont__watch { position: absolute; z-index: -1; left: 50%; top: 24%; width: min(60%, 250px); height: auto; translate: -50% -50%; filter: drop-shadow(0 24px 30px rgb(0 0 0 / .6)); transition: transform 1.2s var(--ease); }
     @media (hover: hover) { .door--velmont:hover .velmont__watch { transform: scale(1.05); } }
+
+    /* Door 6: Tolv — dyed in the colour of the lilac perfume */
+    .door--tolv { background: radial-gradient(circle at 50% 36%, #8f42f4, #4510ad 78%); color: #fbf5ff; }
+    .door--tolv .door__title { font-family: "Libre Caslon Display", Georgia, serif; font-weight: 400; letter-spacing: -.02em; font-size: clamp(3.4rem, 6vw, 7rem); }
+    .door--tolv .door__desc { opacity: 1; }
+    .door--tolv .door__tags li { background: rgb(255 255 255 / .16); }
+    .door--tolv .door__cta { background: #fbf5ff; color: #4510ad; }
+    .tolv__bottle { position: absolute; z-index: -1; left: 50%; top: 24%; width: min(70%, 290px); translate: -50% -50%; filter: drop-shadow(0 24px 26px rgb(30 0 90 / .45)); transition: transform 1.2s var(--ease); }
 
     /* ---- wide screens: one row under the name ---- */
     @media (min-width: 961px) {
@@ -243,15 +253,15 @@
       .foot { position: absolute; right: calc(clamp(22px, 2.2vw, 40px) + 12.5rem); top: calc(var(--bar) / 2); translate: 0 -50%; padding: 0; }
       .door { padding: 0 clamp(20px, 2.2vw, 48px) 40px; }
       .door__cta { white-space: nowrap; padding-inline: 1.3em; }
-      .hearth__tv { width: 330px; scale: .72; }
-      .valv__board { width: 290px; scale: .8; }
+      .hearth__tv { width: 330px; scale: .62; }
+      .valv__board { width: 290px; scale: .68; }
       /* the vines climb the edges of the door and stay off the words */
       .valv__vine { inset: 0 auto auto -32px; width: calc(100% + 64px); }
     }
     @media (min-width: 961px) and (max-width: 1320px) {
-      .hearth__tv { scale: .52; } .valv__board { scale: .6; }
+      .hearth__tv { scale: .44; } .valv__board { scale: .5; }
     }
-    @media (min-width: 1720px) { .hearth__tv, .valv__board { scale: 1; } }
+    @media (min-width: 1720px) { .hearth__tv, .valv__board { scale: .84; } }
 
     /* the doors are posters: a big picture and a name; the words come up under the pointer,
        or on the first tap where there is none (hub/stack.js) */
@@ -261,13 +271,14 @@
       .door.is-open { --grow: 1.7; }
       .door__title, .door__kind { transition: transform .7s var(--ease), opacity .3s; }
       .door__kind { display: block; margin-top: 14px; font-size: 1.05rem; opacity: .85; white-space: nowrap; }
-      .door__body { position: absolute; left: clamp(20px, 2.2vw, 48px); bottom: 40px; width: min(24vw, 400px); opacity: 0; transform: translateY(40px); transition: transform .7s var(--ease), opacity .25s; }
+      .door__body { position: absolute; left: clamp(20px, 2.2vw, 48px); bottom: 40px; width: min(18.4vw, 400px); opacity: 0; transform: translateY(40px); transition: transform .7s var(--ease), opacity .25s; }
       .door__body .door__tags li:first-child { display: none; }
       .door .door__pic { top: 38%; transition: top .8s var(--ease), left .8s var(--ease), transform 1.2s var(--ease); }
       .door--yue .yue__bowl { width: min(31vw, 64vh, 600px); left: 50%; }
       .door--huiji .huiji__wrapper { width: min(17.6vw, 40vh, 380px); }
-      .door--velmont .velmont__watch { width: min(31vw, 62vh, 560px); left: 54%; }
-      .door--valv .door__title { font-size: clamp(1.5rem, 2.45vw, 4.4rem); }
+      .door--velmont .velmont__watch { width: min(28vw, 62vh, 560px); left: 54%; }
+      .door--tolv .tolv__bottle { width: min(25vw, 56vh, 500px); }
+      .door--valv .door__title { font-size: clamp(1.3rem, 2.15vw, 4.2rem); }
 
       .door:is(:focus-visible, .is-open) .door__title { transform: translateY(calc(-1 * var(--lift, 260px))); }
       @media (hover: hover) { .door:hover .door__title { transform: translateY(calc(-1 * var(--lift, 260px))); } }
@@ -283,6 +294,8 @@
       @media (hover: hover) { .door--huiji:hover .huiji__wrapper { transform: scale(.9); rotate: 0deg; } }
       .door--velmont:is(:focus-visible, .is-open) .velmont__watch { transform: scale(.9); }
       @media (hover: hover) { .door--velmont:hover .velmont__watch { transform: scale(.9); } }
+      .door--tolv:is(:focus-visible, .is-open) .tolv__bottle { transform: scale(.84); }
+      @media (hover: hover) { .door--tolv:hover .tolv__bottle { transform: scale(.84); } }
     }
     @media (min-width: 961px) and (max-width: 1240px) {
       .door--yue .door__title { font-size: 2.7vw; }
@@ -320,13 +333,14 @@
       .door--valv { padding-inline: 48px; }
       .huiji__wrapper { top: 180px; width: 230px; }
       .velmont__watch { top: 175px; width: 230px; }
+      .tolv__bottle { top: 172px; width: 330px; }
     }
     /* phones turned sideways: picture on the left half, words on the right, one door per screen */
     @media (max-width: 960px) and (orientation: landscape) and (max-height: 560px) {
       .door, .door--hearth { min-height: 100svh; justify-content: center; padding: 72px max(28px, env(safe-area-inset-right, 0px)) 40px 52%; }
       .cover { padding-block: 16px 20px; }
       .door--valv { padding-inline: 52% 40px; }
-      .yue__bowl, .hearth__tv, .valv__board, .huiji__wrapper, .velmont__watch { top: 54%; left: 26%; }
+      .yue__bowl, .hearth__tv, .valv__board, .huiji__wrapper, .velmont__watch, .tolv__bottle { top: 54%; left: 26%; }
       .hearth__tv { width: min(44%, 330px); }
       .yue__bowl { width: min(50%, 390px); }
       .door__title { font-size: clamp(2rem, 6vw, 3rem); }
@@ -341,10 +355,11 @@
       .door--valv > * { animation: rise .9s .3s var(--ease) backwards; }
       .door--huiji > * { animation: rise .9s .45s var(--ease) backwards; }
       .door--velmont > * { animation: rise .9s .6s var(--ease) backwards; }
+      .door--tolv > * { animation: rise .9s .75s var(--ease) backwards; }
       @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
     }
     @media (prefers-reduced-motion: reduce) {
-      .door, .yue__bowl, .yue__kanji, .hearth__tv, .velmont__watch { transition: none; }
+      .door, .yue__bowl, .yue__kanji, .hearth__tv, .velmont__watch, .tolv__bottle { transition: none; }
     }
   </style>
   <link rel="stylesheet" href="hub/stack.css">
@@ -353,11 +368,11 @@
 <body>
   <div class="page">
     <main class="doors" aria-label="Välj ett exempel">
-      <span class="stack__stop" style="--n:0"></span><span class="stack__stop" style="--n:1"></span><span class="stack__stop" style="--n:2"></span><span class="stack__stop" style="--n:3"></span><span class="stack__stop" style="--n:4"></span><span class="stack__stop" style="--n:5"></span>
+      <span class="stack__stop" style="--n:0"></span><span class="stack__stop" style="--n:1"></span><span class="stack__stop" style="--n:2"></span><span class="stack__stop" style="--n:3"></span><span class="stack__stop" style="--n:4"></span><span class="stack__stop" style="--n:5"></span><span class="stack__stop" style="--n:6"></span>
       <div class="stack__stage">
       <header class="cover">
         <h1>Zakharii</h1>
-        <p class="cover-line">Webbutvecklare. Fem exempel med påhittade företag.</p>
+        <p class="cover-line">Webbutvecklare. Exempel med påhittade företag.</p>
         <a class="contact-btn" href="mailto:Zaharij729@gmail.com" aria-haspopup="dialog">Kontakta mig</a>
       </header>
 
@@ -453,6 +468,21 @@
         <p class="door__desc">Sex mekaniska klockor i 3D som visar din egen tid. Starta kronografen, se kvällens måne och gravera baksidan.</p>
         <ul class="door__tags">
           <li>Klockbutik</li><li>WebGL</li><li>6 modeller i 3D</li>
+        </ul>
+        <span class="door__cta">Öppna butiken
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+        </div>
+      </a>
+      <!-- Button 6: the perfume shop -->
+      <a class="door door--tolv" href="tolv/">
+        <span class="tolv__bottle door__pic turn3d" data-sheet="hub/turn/perfume-turn.webp" aria-hidden="true"><img src="hub/turn/perfume.webp" alt="" width="1000" height="1000"><canvas width="380" height="380" hidden></canvas></span>
+        <h2 class="door__title">Tolv</h2>
+        <span class="door__kind" aria-hidden="true">Parfymbutik</span>
+        <div class="door__body">
+        <p class="door__desc">Tolv parfymer i 3D, en för varje månad. Vrid flakongen, gravera den, dra en droppe över doftkartan och packa ett eget provset.</p>
+        <ul class="door__tags">
+          <li>Parfymbutik</li><li>Three.js</li><li>12 flakonger i 3D</li>
         </ul>
         <span class="door__cta">Öppna butiken
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

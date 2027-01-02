@@ -10,6 +10,7 @@
   <meta name="theme-color" content="#15110E">
   <link rel="icon" href="/hub/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/hub/fonts/fonts.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&text=Tolv&display=swap" media="print" onload="this.media='all'">
   <style>
     /* GitHub Pages serves this page at any depth, so every path is absolute. */
     @font-face { font-family: "Bedstead Double"; src: url("/hearthnet/assets/fonts/bedstead-double.woff2") format("woff2"); font-display: swap; }
@@ -44,8 +45,8 @@
     .code { margin: 0; font-weight: 600; font-size: clamp(4.5rem, 14vw, 9rem); line-height: .9; letter-spacing: -.04em; }
     .lead { max-width: 40ch; margin: 0; font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.5; color: rgb(241 230 210 / .82); }
 
-    /* the five doors from the hub, shut down to a row of narrow ones */
-    .doors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    /* the six doors from the hub, shut down to a row of narrow ones */
+    .doors { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
     .doors a {
       display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
       min-height: 170px; padding: 18px; text-decoration: none; overflow: hidden;
@@ -66,6 +67,9 @@
     .huiji b { font-family: "League Gothic", "Arial Narrow", sans-serif; text-transform: uppercase; align-self: flex-start; padding: .06em .22em 0; background: #a6321f; color: #f8ecd8; rotate: -1.5deg; font-size: clamp(1.8rem, 2.8vw, 2.5rem); }
     .velmont { background: #070707 url("/hub/velvet-door.webp") 60% 50% / cover; color: #f5e9d2; box-shadow: 0 0 0 1px #cba86740 inset; }
     .velmont b { font-family: "Velmont Cormorant", Georgia, serif; color: #f5e5c4; letter-spacing: -.02em; }
+
+    .tolv { background: linear-gradient(160deg, #8a3cf0, #4510ad); color: #fbf5ff; }
+    .tolv b { font-family: "Libre Caslon Display", Georgia, serif; }
 
     .back { justify-self: start; padding: .9em 1.6em; border-radius: 999px; background: #f1e6d2; color: var(--night); font-weight: 600; text-decoration: none; transition: transform .4s var(--ease); }
     @media (hover: hover) { .back:hover { transform: translateY(-2px); } }
@@ -97,13 +101,14 @@
   </header>
   <main>
     <h1 class="code">404</h1>
-    <p class="lead">Det finns ingen sida på den här adressen. Den kan ha flyttat, eller så saknas en bokstav i länken. De här fem är öppna:</p>
+    <p class="lead">Det finns ingen sida på den här adressen. Den kan ha flyttat, eller så saknas en bokstav i länken. De här är öppna:</p>
     <ul class="doors" aria-label="Exempel">
       <li><a class="yue" href="/yue-lou/"><b>Yue Lou</b><small>Kinesisk restaurang i Paris</small></a></li>
       <li><a class="hearth" href="/hearthnet/"><b>Hearthnet</b><small>Webbstudio som text-tv</small></a></li>
       <li><a class="valv" href="/skolan/"><b>Valvskolan</b><small>Skola i berget</small></a></li>
       <li><a class="huiji" href="/tea/"><b>Hui Ji</b><small>Tehus</small></a></li>
       <li><a class="velmont" href="/velmont/"><b>Velmont</b><small>Klockbutik</small></a></li>
+      <li><a class="tolv" href="/tolv/"><b>Tolv</b><small>Parfymbutik</small></a></li>
     </ul>
     <a class="back" href="/">Till startsidan</a>
   </main>
