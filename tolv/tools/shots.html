@@ -4,35 +4,34 @@
 <style>body{margin:0;background:#444}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/addons/"}}</script>
 <script type="module">
-// img/s/ holds the same pictures at 150 x 200.
-// Renders every bottle to a cut-out picture: once on black and once on white, and the
-// difference between the two is how much of the background the glass lets through.
+// Makes the shop's pictures with the shop's own light.
+//   lit(id)  a card: wall, shadow and bottle (img/)
+//   cut(id)  a cut-out: the same bottle on black and on white, and the difference between
+//            the two is how much of the background the glass lets through (img/cut/, img/s/)
 import * as THREE from "three";
-import { makeBottle, studio } from "../js/bottle.js";
+import { Studio } from "../js/studio.js";
+import { makeBottle } from "../js/bottle.js";
 import { SCENTS } from "../js/data.js";
-let W = 600, H = 800; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-r.setSize(W, H, false); r.toneMapping = THREE.NeutralToneMapping; r.transmissionResolutionScale = 2;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, W / H, .1, 60);
-scene.environment = studio(r);
-await Promise.all([document.fonts.load('40px "Libre Caslon Display"', "Syrenå"), document.fonts.load("500 30px Onest", "Tolv")]);
-const grab = (bg) => { scene.background = new THREE.Color(bg); r.render(scene, cam); const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, W, H); };
-window.shoot = (id, turn = -.42, side = 0) => {
-  W = side || 600; H = side || 800; r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
-  const b = makeBottle(SCENTS.find((s) => s.id === id)); scene.add(b.root); b.root.rotation.y = turn;
-  cam.position.set(0, b.height / 2 + .5, 10.6); cam.lookAt(0, b.height / 2, 0);
-  const k = grab("#000"), w = grab("#fff"), out = new ImageData(W, H);
-  for (let i = 0; i < k.data.length; i += 4) {
-    const a = 1 - Math.max(0, Math.min(1, ((w.data[i] - k.data[i]) + (w.data[i + 1] - k.data[i + 1]) + (w.data[i + 2] - k.data[i + 2])) / 765));
-    for (let j = 0; j < 3; j++) out.data[i + j] = a ? Math.min(255, k.data[i + j] / a) : 0;
-    out.data[i + 3] = a * 255;
-  }
-  const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").putImageData(out, 0, 0);
-  scene.remove(b.root); b.dispose(); return c;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), studio = new Studio(r), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, .1, 60);
+studio.metal("guld"); studio.shared.uT.value = 2.2;
+await Promise.all([document.fonts.load('40px "Libre Caslon Display"', "Syrenåäö"), document.fonts.load("500 30px Onest", "Tolv")]);
+const canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+function setUp(id, turn, W, H, tall, y = .5, tilt = .05) {
+  const s = SCENTS.find((q) => q.id === id), b = makeBottle(s, studio); studio.dye(s); studio.size(W, H, 1); cam.aspect = W / H; cam.updateProjectionMatrix();
+  const view = 2 * 10.6 * Math.tan(THREE.MathUtils.degToRad(11)), k = (tall * view) / b.height; cam.position.set(0, .25, 10.6); cam.lookAt(0, 0, 0);
+  b.root.scale.setScalar(k); b.root.rotation.set(0, turn, 0); b.root.position.set(0, (.5 - y) * view - (b.height * k) / 2, 0); b.slosh.x = tilt; b.slosh.e = .004; b.settle(); scene.add(b.root); return b;
+}
+const grab = (o) => { studio.render(scene, cam, o); const c = canvas(r.domElement.width, r.domElement.height), g = c.getContext("2d"); g.drawImage(r.domElement, 0, 0); return c; };
+window.lit = (id, W = 720, H = 760, tall = .74, y = .52) => { const b = setUp(id, -.36, W, H, tall, y); studio.wall.fall.value.set(.1 * tall * H / W, -.09 * tall); studio.wall.spot.value.set(.5, .5); const c = grab({ soft: 1.1 }); scene.remove(b.root); b.dispose(); return c; };
+window.cut = (id, turn = -.36, W = 600, H = 800, tall = .92) => {
+  const b = setUp(id, turn, W, H, tall), d = (v) => { const c = grab({ flat: v }); return c.getContext("2d").getImageData(0, 0, W, H).data; }, k = d(0), w = d(1), out = new ImageData(W, H);
+  for (let i = 0; i < k.length; i += 4) { const a = 1 - Math.max(0, Math.min(1, (w[i] - k[i] + w[i + 1] - k[i + 1] + w[i + 2] - k[i + 2]) / 765)); for (let j = 0; j < 3; j++) out.data[i + j] = a > .004 ? Math.min(255, k[i + j] / a) : 0; out.data[i + 3] = a * 255; }
+  const c = canvas(W, H); c.getContext("2d").putImageData(out, 0, 0); scene.remove(b.root); b.dispose(); return c;
 };
-if (location.hash === "#all") { document.body.style.cssText = "display:grid;grid-template-columns:repeat(6,300px)";
-  for (const s of SCENTS) { const c = shoot(s.id); c.style.cssText = `width:300px;height:400px;background:linear-gradient(160deg,${s.a},${s.b})`; document.body.append(c); } }
+window.small = (c, w, h) => { const s = canvas(w, h), g = s.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, w, h); return s; };
 // all the way round, for the hub: 48 views in one sheet (hub/turn3d.js)
-window.sheet = (id) => { const c = document.createElement("canvas"); c.width = 8 * 380; c.height = 6 * 380; const g = c.getContext("2d");
-  for (let i = 0; i < 48; i++) g.drawImage(shoot(id, -.3 + i / 48 * Math.PI * 2, 760), (i % 8) * 380, Math.floor(i / 8) * 380, 380, 380); return c; };
+window.sheet = (id) => { const c = canvas(8 * 380, 6 * 380), g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+  for (let i = 0; i < 48; i++) g.drawImage(cut(id, -.36 + i / 48 * Math.PI * 2, 760, 760), (i % 8) * 380, Math.floor(i / 8) * 380, 380, 380); return c; };
+if (location.hash === "#all") { document.body.style.cssText = "display:grid;grid-template-columns:repeat(6,300px)"; for (const s of SCENTS) { const c = lit(s.id, 600, 800, .72, .5); c.style.cssText = "width:300px;height:400px"; document.body.append(c); } }
 window.ready = true;
 </script>

@@ -4,16 +4,17 @@ import { makeMap } from "./map.js";
 
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
-const pic = (s, w = 150) => `<img src="img/${w < 100 ? "s/" : ""}${s.id}.webp" alt="" width="${w}" height="${Math.round(w * 4 / 3)}" ${w === 48 ? "" : `loading="lazy"`} decoding="async">`;
-const colours = (s) => `--ca:${s.a};--cb:${s.b};--ci:${s.ink};--hi:${s.hi};--lo:${s.lo}`;
+const img = (src, w, h, lazy = true) => `<img src="img/${src}.webp" alt="" width="${w}" height="${h}" ${lazy ? `loading="lazy" ` : ""}decoding="async">`;
+const thumb = (s, w = 48, lazy) => img("s/" + s.id, w, Math.round(w * 4 / 3), lazy), lit = (s) => img(s.id, 720, 760), cut = (s) => img("cut/" + s.id, 300, 400);
+const colours = (s) => `--ca:${s.a};--cb:${s.b};--cc:${s.c};--hi:${s.hi};--lo:${s.lo}`;
 const first = (t) => t.split(", ")[0].toLowerCase();
 const notes = (s) => `${s.top.split(", ")[0]}, ${s.heart.split(", ")[1]} och ${first(s.base)}`;
 
 let scent = byId("syren"), stage = null, mine = { ml: 50, metal: "guld", words: "" };
 
 function paintPage(s) {
-  root.style.setProperty("--a", s.a); root.style.setProperty("--b", s.b); root.style.setProperty("--ink", s.ink);
-  $('meta[name="theme-color"]').content = s.a;
+  for (const k of ["a", "b", "c", "hi"]) root.style.setProperty("--" + k, s[k]);
+  $('meta[name="theme-color"]').content = s.b;
 }
 function choose(s, dir) {
   if (s === scent) return paintPage(s);
@@ -26,7 +27,7 @@ function choose(s, dir) {
 function tell() {
   const t = { month: scent.month, name: scent.name, notes: notes(scent), price: kr(price(scent, 50)) };
   for (const el of $$("[data-f]")) el.textContent = t[el.dataset.f];
-  $("[data-word]").textContent = scent.name; $("[data-still]").src = `img/${scent.id}.webp`;
+  $("[data-word]").textContent = scent.name; if (!stage) $("[data-still]").src = `img/cut/${scent.id}.webp`;
   sum();
 }
 function sum() {
@@ -35,7 +36,7 @@ function sum() {
 }
 
 // ---- the picker
-$("[data-picker]").innerHTML = SCENTS.map((s) => `<label style="${colours(s)}" title="${s.name}"><input type="radio" name="scent" value="${s.id}" ${s === scent ? "checked" : ""}>${pic(s, 48)}<span class="sr">${s.name}, ${s.month}</span></label>`).join("");
+$("[data-picker]").innerHTML = SCENTS.map((s) => `<label style="${colours(s)}" title="${s.name}"><input type="radio" name="scent" value="${s.id}" ${s === scent ? "checked" : ""}>${thumb(s, 48, false)}<span class="sr">${s.name}, ${s.month}</span></label>`).join("");
 $("[data-picker]").addEventListener("change", (e) => choose(byId(e.target.value)));
 $("[data-hero-add]").onclick = () => bag.add({ id: scent.id, ml: 50, metal: mine.metal });
 $("[data-hero-more]").onclick = () => product(scent);
@@ -51,11 +52,13 @@ turn.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight:
 // ---- size, metal, engraving
 const radio = (name, v, label, on) => `<label><input type="radio" name="${name}" value="${v}" ${on ? "checked" : ""}><span>${label}</span></label>`;
 $("[data-sizes]").innerHTML = SIZES.map((m) => radio("ml", m, `${m} ml`, m === 50)).join("");
-$("[data-metals]").innerHTML = Object.entries(METALS).map(([k, [n, c]]) => radio("metal", k, `<i style="background:${c}"></i>${n}`, k === "guld")).join("");
+$("[data-metals]").innerHTML = Object.entries(METALS).map(([k, [n, c]]) => radio("metal", k, `<i style="--m:${c}"></i>${n}`, k === "guld")).join("");
+const dots = $("[data-hero-metals]"); dots.innerHTML = Object.entries(METALS).map(([k, [n, c]]) => `<button type="button" data-metal="${k}" aria-pressed="${k === "guld"}" aria-label="${n}" title="${n}" style="--m:${c}"></button>`).join("");
+dots.onclick = (e) => { const k = e.target.dataset.metal; if (k) $(`[name=metal][value=${k}]`).click(); };
 const make = $("[data-make]");
 make.addEventListener("input", () => {
   const f = new FormData(make), m = f.get("metal"), w = f.get("words").trim();
-  if (m !== mine.metal) stage?.metal(m);
+  if (m !== mine.metal) { stage?.metal(m); for (const b of $$("[data-metal]")) b.setAttribute("aria-pressed", b.dataset.metal === m); }
   if (w !== mine.words) { stage?.engrave(w); stage?.face(); }
   mine = { ml: +f.get("ml"), metal: m, words: w }; sum();
 });
@@ -69,7 +72,7 @@ const cards = $("[data-cards]");
 function shelf() {
   const list = SCENTS.filter((s) => family === "alla" || s.family === family).sort(order[$("[data-sort]").value]);
   cards.innerHTML = list.map((s) => `<li class="card" style="${colours(s)}">
-    <button class="card__open" type="button" data-more="${s.id}" aria-label="${s.name}, läs mer">${pic(s, 300)}</button>
+    <button class="card__open" type="button" data-more="${s.id}" aria-label="${s.name}, läs mer">${lit(s)}</button>
     <h3>${s.name}</h3><p class="card__month">${s.month}</p><p class="card__notes">${notes(s)}</p>
     <div class="card__buy"><p>${kr(s.p50)}<small>50 ml</small></p><button class="btn" type="button" data-add="${s.id}" aria-label="Lägg ${s.name} i väskan">Köp</button></div></li>`).join("");
 }
@@ -86,7 +89,7 @@ const sheet = $("[data-product]");
 function product(s) {
   sheet.style.cssText = colours(s);
   sheet.innerHTML = `<button class="x" type="button" data-close aria-label="Stäng"></button>
-    <div class="product__pic">${pic(s, 480)}</div>
+    <div class="product__pic">${lit(s)}</div>
     <form class="product__text"><p>${s.month}, ${FAMILIES[s.family].toLowerCase()}</p><h2 id="product-title">${s.name}</h2><p class="product__line">${s.line}</p>
       <dl><div><dt>Först</dt><dd>${s.top}</dd></div><div><dt>Efter en halvtimme</dt><dd>${s.heart}</dd></div><div><dt>Sitter kvar</dt><dd>${s.base}</dd></div><div><dt>Håller</dt><dd>Ungefär ${s.hours} timmar på huden</dd></div></dl>
       <fieldset><legend>Storlek</legend><div class="opts">${SIZES.map((m) => radio("pml", m, `${m} ml`, m === 50)).join("")}</div></fieldset>
@@ -102,15 +105,16 @@ for (const d of $$("dialog")) d.addEventListener("click", (e) => { if (e.target 
 $("[data-open-bag]").onclick = openBag;
 
 // ---- the map
-$("[data-spots]").innerHTML = SCENTS.map((s) => `<button class="spot" type="button" data-spot="${s.id}" tabindex="-1">${pic(s, 66)}<span>${s.name}</span></button>`).join("");
-$("[data-defs]").insertAdjacentHTML("beforeend", SCENTS.map((s) => `<radialGradient id="blob-${s.id}"><stop stop-color="${s.hi}" stop-opacity=".62"/><stop offset=".45" stop-color="${s.lo}" stop-opacity=".34"/><stop offset="1" stop-color="${s.lo}" stop-opacity="0"/></radialGradient>`).join(""));
+$("[data-spots]").innerHTML = SCENTS.map((s) => `<button class="spot" type="button" data-spot="${s.id}" tabindex="-1" style="--size:${(.72 + s.hours * .045).toFixed(2)};--lo:${s.lo}">${thumb(s, 90)}<span>${s.name}</span></button>`).join("");
 let mapTouched = false;
-const map = makeMap($("[data-map]"), ([s, ...more]) => {
+// how the perfume differs from the place where the drop lies
+const compare = (s, at) => { const dx = s.x - at.x, dy = s.y - at.y, w = [Math.abs(dx) > .07 && (dx > 0 ? "varmare" : "friskare"), Math.abs(dy) > .07 && (dy > 0 ? "kraftigare" : "lättare")].filter(Boolean); return w.length ? `Lite ${w.join(" och ")} än din punkt.` : "Precis där du lade droppen."; };
+const map = makeMap($("#doftkarta"), ([s, ...more], at) => {
   if (mapTouched) choose(s);
   const c = $("[data-map-card]"); c.style.cssText = colours(s);
-  c.innerHTML = `${pic(s, 150)}<div><h3>${s.name}</h3><p>${s.line}</p><p class="map__price"><b>${kr(s.p50)}</b> för 50 ml</p>
+  c.innerHTML = `${cut(s)}<h3>${s.name}</h3><p>${s.line}</p><p class="map__diff">${compare(s, at)}</p><p class="map__price"><b>${kr(s.p50)}</b> för 50 ml, sitter ${s.hours} timmar</p>
     <div class="row"><button class="btn" type="button" data-add="${s.id}">Lägg i väskan</button><button class="btn btn--line" type="button" data-more="${s.id}">Läs mer</button></div>
-    <p class="map__also">Liknar också ${more.map((q) => `<button class="link" type="button" data-more="${q.id}">${q.name}</button>`).join(" och ")}</p></div>`;
+    <div class="map__also"><p>Också nära droppen</p>${more.map((q) => `<button type="button" data-more="${q.id}" style="${colours(q)}">${thumb(q, 30)}${q.name}</button>`).join("")}</div>`;
 });
 for (const t of ["pointerdown", "keydown"]) $("#doftkarta").addEventListener(t, (e) => { if (e.target.closest("[data-map], [data-presets]")) mapTouched = true; }, true);
 $("[data-presets]").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) { mapTouched = true; map.go(...b.dataset.go.split(",").map(Number)); } });
@@ -118,16 +122,17 @@ $("[data-presets]").addEventListener("click", (e) => { const b = e.target.closes
 // ---- four samples
 let set = ["nysno", "syren", "hjortron"];
 $("[data-try-pick]").innerHTML = SCENTS.map((s) => `<button type="button" data-try="${s.id}" style="${colours(s)}"><i></i>${s.name}</button>`).join("");
+let fresh = -1; // the tube that was just filled
 function tray() {
   for (const b of $$("[data-try]")) b.setAttribute("aria-pressed", set.includes(b.dataset.try));
-  $("[data-tubes]").innerHTML = Array.from({ length: SAMPLES }, (_, i) => { const s = byId(set[i]); return s ? `<li style="${colours(s)}"><span class="tube is-full"></span>${s.name}</li>` : `<li><span class="tube"></span>Tomt</li>`; }).join("");
+  $("[data-tubes]").innerHTML = Array.from({ length: SAMPLES }, (_, i) => { const s = byId(set[i]); return s ? `<li style="${colours(s)};--h:${s.hi}"><span class="tube is-full${i === fresh ? " is-new" : ""}"></span>${s.name}</li>` : `<li><span class="tube"></span>Tomt</li>`; }).join("");
   const left = SAMPLES - set.length;
   $("[data-try-note]").textContent = left ? `Välj ${left === 1 ? "en doft" : left + " dofter"} till` : `${kr(SAMPLE_SET)}, dras av med koden i paketet`;
   $("[data-try-add]").disabled = left > 0;
 }
 $("[data-try-pick]").addEventListener("click", (e) => {
   const id = e.target.closest("[data-try]")?.dataset.try; if (!id) return;
-  if (set.includes(id)) set = set.filter((x) => x !== id); else if (set.length < SAMPLES) set.push(id); else return say("Setet är fullt. Ta bort en doft först.");
+  fresh = -1; if (set.includes(id)) set = set.filter((x) => x !== id); else if (set.length < SAMPLES) fresh = set.push(id) - 1; else return say("Setet är fullt. Ta bort en doft först.");
   tray();
 });
 $("[data-try-add]").onclick = () => bag.add({ set: [...set] });

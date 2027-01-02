@@ -14,16 +14,22 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#8a3cf0">
+  <meta name="theme-color" content="#4410bb">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap">
   <link rel="preload" href="../hub/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="img/syren.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="img/cut/syren.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="../hub/fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+  <!-- the 3D part starts when the page has loaded; its files may come in quietly before that -->
+  <link rel="modulepreload" href="js/stage.js" fetchpriority="low">
+  <link rel="modulepreload" href="js/studio.js" fetchpriority="low">
+  <link rel="modulepreload" href="js/bottle.js" fetchpriority="low">
+  <link rel="modulepreload" href="../vendor/three/three.module.min.js" fetchpriority="low">
+  <link rel="modulepreload" href="../vendor/three/addons/utils/BufferGeometryUtils.js" fetchpriority="low">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -44,7 +50,7 @@
     <div class="stage" id="start">
       <div class="stage__track" aria-hidden="true"><div class="stage__room">
         <span class="stage__word" data-word>Syren</span>
-        <img class="stage__still" data-still src="img/syren.webp" alt="" width="600" height="800">
+        <img class="stage__still" data-still src="img/cut/syren.webp" alt="" width="600" height="800">
         <canvas></canvas>
       </div></div>
 
@@ -62,7 +68,7 @@
             <button class="btn btn--line" type="button" data-hero-more>Läs mer</button>
           </div>
         </div>
-        <div class="picker" role="radiogroup" aria-label="Välj parfym" data-picker></div>
+        <div class="picks"><div class="picker" role="radiogroup" aria-label="Välj parfym" data-picker></div><div class="metals" role="group" aria-label="Metall" data-hero-metals></div></div>
       </section>
 
       <section class="parts" id="flakongen" aria-labelledby="parts-title">
@@ -106,19 +112,21 @@
     </section>
 
     <section class="map" id="doftkarta" aria-labelledby="map-title">
+      <canvas class="map__sea" data-sea aria-hidden="true"></canvas>
       <div class="map__head">
         <h2 id="map-title">Hitta din på doftkartan</h2>
-        <p>Dra droppen dit du känner dig hemma. Ju närmare en flakong, desto mer liknar doften det du söker.</p>
+        <p>Dra droppen dit du känner dig hemma. Ju större flakong, desto längre sitter doften på huden.</p>
         <div class="opts" data-presets>
-          <button type="button" data-go=".2,.3">Till jobbet</button>
-          <button type="button" data-go=".7,.85">En kväll ute</button>
-          <button type="button" data-go=".5,.12">En varm dag</button>
-          <button type="button" data-go=".9,.55">Något mjukt</button>
+          <button type="button" data-go=".14,.3">Till jobbet</button>
+          <button type="button" data-go=".71,.88">En kväll ute</button>
+          <button type="button" data-go=".47,.13">En varm dag</button>
+          <button type="button" data-go=".89,.5">Något mjukt</button>
         </div>
       </div>
       <div class="map__field" data-map>
-        <svg aria-hidden="true"><defs data-defs><filter id="goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs><g data-blobs></g><g data-lines fill="none" stroke="currentColor"></g><g data-goo filter="url(#goo)"></g></svg>
-        <span class="axis axis--l" aria-hidden="true">Friskt</span><span class="axis axis--r" aria-hidden="true">Varmt</span><span class="axis axis--t" aria-hidden="true">Kraftigt</span><span class="axis axis--b" aria-hidden="true">Lätt</span>
+        <i class="map__line map__line--v" data-line-v></i><i class="map__line map__line--h" data-line-h></i>
+        <div class="axis axis--x" aria-hidden="true"><span>Friskt</span><span>Varmt</span><i data-mark-x></i></div>
+        <div class="axis axis--y" aria-hidden="true"><span>Kraftigt</span><span>Lätt</span><i data-mark-y></i></div>
         <div data-spots></div>
         <div class="drop" data-drop role="slider" tabindex="0" aria-label="Droppen på doftkartan, flytta med piltangenterna" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
       </div>

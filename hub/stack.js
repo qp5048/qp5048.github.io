@@ -14,7 +14,7 @@
   const noHover = matchMedia("(hover: none) and (min-width: 961px)");
   const N = doors.length;
   // how far a picture may outgrow the gap it stands in (the watch file has wide empty margins)
-  const BLEED = [1.75, 1, 1, 1.1, 1.6, 1.25];
+  const BLEED = [1.75, 1, 1, 1.1, 1.6, 1];
   const WIDE = [1.2, .86, .86, .86, .86, 1], COVER = [.72, .42, .42, .42, .5, .46];
   const mix = (a, b, t) => a + (b - a) * t;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

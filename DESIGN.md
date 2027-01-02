@@ -431,14 +431,17 @@ Flat dark grounds, one gold. No gradients, glitter or glow.
 ### Layout
 Max width 1680px. Buttons and plates are square or 3px. Collection: three columns, two on phones. On phones the first screen fits watch, name, price, straps and both buttons.
 
-## Tolv — a perfume shop dyed by the perfume
+## Tolv — a dark room lit by the perfume
 
-Twelve scents for twelve months, in Swedish, prices in kronor. The page has no colour of its own: `--a`, `--b` and `--ink` on `<html>` come from the chosen scent in `tolv/js/data.js` and everything else (pills, lines, buttons) is mixed from them. Pale scents (Nysnö, Midsommar, Hjortron) take dark ink. Cards, the product dialog and the map card set the same three values for themselves. The bag is white, because money should look the same whatever you are smelling.
+Twelve scents for twelve months, in Swedish, prices in kronor. The page is a dark room with one lamp above it, and the lamp, the wall and the shade take their colour from the chosen scent: `--a` (where the light falls), `--b` (the wall), `--c` (the dark) and `--hi` (the liquid against the light) on `<html>`, from `tolv/js/data.js`. Words are always near-white. Cards, the product window and the map card set the same values for themselves. The bag is white, because money should look the same whatever you are smelling.
 
-- **Type:** Libre Caslon Display for names and headings, Onest for everything you read or press. The scent's name is set as wide as the screen and stands *in* the 3D scene, so the glass bends it.
-- **Bottles** (`js/bottle.js`) are code, no model files: a body is a stack of rings or a flat outline with depth, the liquid is the same form set in from the glass and cut at its level. Gold, glass and light are shared, the form and the cap belong to the month.
-- **The stage** (`js/stage.js`) is one sticky canvas behind three screens: the hero, the bottle taken apart by the scroll, and size, metal and engraving. Words never cross the bottle. Below it the shop is ordinary HTML.
-- **Pictures** in `img/` are made with `tools/shots.html`: the same bottle on black and on white, and the difference gives the transparency.
-- **The scent map** (`js/map.js`): fresh to warm, light to strong. Contour lines are computed from where the perfumes stand, the drop sends threads to the nearest three.
-- **Slow devices** get fewer pixels, not fewer frames. Without WebGL the picture and the word stay and the page scrolls normally. Reduced motion stops the sway.
+- **Light is the rule.** Everything that stands in the room throws a shadow down and to the right, and liquid lets coloured light through its shadow. In the 3D scene it is computed, in pictures it is rendered in, in plain HTML (tubes, map bottles) it is `box-shadow` and `drop-shadow` in the same direction.
+- **Type:** Libre Caslon Display for names and headings, Onest for everything you read or press. The scent's name is painted on the wall: the glass bends it and the shadow falls on it.
+- **Corners are cut** like crystal (`corner-shape: bevel`); browsers without it show small round ones.
+- **Bottles** (`js/bottle.js`) are code, no model files: a body is a stack of rings or a flat outline with depth, the hollow inside is the same form set in from the glass. `facets()` in `js/studio.js` finds the cut edges, so the shaders can catch light on them.
+- **Light, glass, gold and liquid** (`js/studio.js`) are our own shaders, not three.js materials: first a blurred shadow picture, then the wall with word and shadow and the inside of the bottle, then gold and glass, which bends that picture. The liquid is filled up to a plane that hangs on a spring: it answers every push late, swings past level and comes to rest.
+- **The stage** (`js/stage.js`) is one sticky canvas behind three screens: the hero, the bottle taken apart by the scroll, and size, metal and engraving. The lamp follows the pointer.
+- **The scent map** (`js/map.js`) is one WebGL2 shader: layers of paper with shadows, dyed by the perfumes standing on them, colours drifting into one another, light running out along the contour lines. The drop is liquid on springs and stretches threads to the three nearest perfumes. Bigger bottles last longer on the skin.
+- **Pictures** are made with `tools/shots.html` under the same light: `img/` lit cards, `img/cut/` and `img/s/` cut-outs.
+- **Slow devices** get fewer pixels, not fewer frames. Without WebGL the picture and the word stay and the page scrolls normally. Reduced motion stops the sway, the liquid and the drift.
 - The shop is a demo: the bag lives in `localStorage`, the checkout sends nothing and says so.
